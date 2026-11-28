@@ -1,5 +1,4 @@
 import { pool } from '@/config/database';
-import type mysql from 'mysql2/promise';
 
 export interface AgendamentoRow {
   id: string;
@@ -56,6 +55,8 @@ export async function verificarConflitoAgendamento(
   return (rows as Array<{ 1: number }>).length > 0;
 }
 
+import { v4 as uuidv4 } from 'uuid';
+
 export async function criarAgendamentoComItens(
   data: {
     estabelecimentoId: string;
@@ -72,20 +73,21 @@ export async function criarAgendamentoComItens(
   try {
     await conn.beginTransaction();
 
-    const [result] = await conn.execute(
-      `INSERT INTO agendamentos (estabelecimento_id, profissional_id, cliente_id, data_hora_inicio, data_hora_fim,
+    const agendamentoId = uuidv4();
+
+    await conn.execute(
+      `INSERT INTO agendamentos (id, estabelecimento_id, profissional_id, cliente_id, data_hora_inicio, data_hora_fim,
          status, observacoes, valor_total)
-       VALUES (?, ?, ?, ?, ?, 'agendado', ?, ?)`,
-      [data.estabelecimentoId, data.profissionalId, data.clienteId, data.dataHoraInicio, data.dataHoraFim,
+       VALUES (?, ?, ?, ?, ?, ?, 'agendado', ?, ?)`,
+      [agendamentoId, data.estabelecimentoId, data.profissionalId, data.clienteId, data.dataHoraInicio, data.dataHoraFim,
        data.observacoes, data.valorTotal] as QueryParams
     );
-    const agendamentoId = (result as mysql.ResultSetHeader).insertId;
 
     for (const item of data.itens) {
       await conn.execute(
-        `INSERT INTO item_agendamento (agendamento_id, servico_id, quantidade, preco_unitario, subtotal)
-         VALUES (?, ?, ?, ?, ?)`,
-        [agendamentoId, item.servicoId, item.quantidade, item.precoUnitario, item.subtotal] as QueryParams
+        `INSERT INTO item_agendamento (id, agendamento_id, servico_id, quantidade, preco_unitario, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [uuidv4(), agendamentoId, item.servicoId, item.quantidade, item.precoUnitario, item.subtotal] as QueryParams
       );
     }
 
@@ -133,6 +135,32 @@ export async function listarPorEstabelecimento(
   if (filtros?.profissionalId) {
     query += ' AND profissional_id = ?';
     params.push(filtros.profissionalId);
+  }
+
+  query += ' ORDER BY data_hora_inicio DESC';
+
+  const [rows] = await pool.execute(query, params);
+  return rows as AgendamentoRow[];
+}
+
+export async function listarPorCliente(
+  clienteId: string,
+  filtros?: { status?: string; dataInicio?: Date; dataFim?: Date }
+): Promise<AgendamentoRow[]> {
+  let query = 'SELECT * FROM agendamentos WHERE cliente_id = ?';
+  const params: QueryParams = [clienteId];
+
+  if (filtros?.status) {
+    query += ' AND status = ?';
+    params.push(filtros.status);
+  }
+  if (filtros?.dataInicio) {
+    query += ' AND data_hora_inicio >= ?';
+    params.push(filtros.dataInicio);
+  }
+  if (filtros?.dataFim) {
+    query += ' AND data_hora_inicio <= ?';
+    params.push(filtros.dataFim);
   }
 
   query += ' ORDER BY data_hora_inicio DESC';

@@ -1,6 +1,6 @@
 import { pool } from '@/config/database';
-import type mysql from 'mysql2/promise';
 import type { EstabelecimentoInput } from '@/validators/schemas';
+import { v4 as uuidv4 } from 'uuid';
 
 type QueryParams = (string | number | Date | null | boolean)[];
 
@@ -34,13 +34,14 @@ export interface EstabelecimentoRow {
 }
 
 export async function criarEstabelecimento(data: EstabelecimentoInput, _usuarioId: string): Promise<EstabelecimentoRow> {
-  const [result] = await pool.execute(
-    `INSERT INTO estabelecimentos (slug, nome, responsavel, cidade, nicho, whatsapp, endereco, sobre, latitude, longitude,
+  const id = uuidv4();
+  await pool.execute(
+    `INSERT INTO estabelecimentos (id, slug, nome, responsavel, cidade, nicho, whatsapp, endereco, sobre, latitude, longitude,
        tema_cor, tema_layout, tema_titulo, tema_subtitulo, tempo_medio_atendimento, horario_funcionamento,
        permite_auto_edicao, configuracao_pix_modo, configuracao_pix_chave, configuracao_pix_percentual_sinal, taxa_fidelidade)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      data.slug, data.nome, data.responsavel, data.cidade, data.nicho, data.whatsapp, data.endereco,
+      id, data.slug, data.nome, data.responsavel, data.cidade, data.nicho, data.whatsapp, data.endereco,
       data.sobre ?? null, data.latitude ?? null, data.longitude ?? null,
       data.temaCor ?? null, data.temaLayout ?? null, data.temaTitulo ?? null, data.temaSubtitulo ?? null,
       data.tempoMedioAtendimento ?? null, data.horarioFuncionamento ? JSON.stringify(data.horarioFuncionamento) : null,
@@ -48,8 +49,7 @@ export async function criarEstabelecimento(data: EstabelecimentoInput, _usuarioI
       data.configuracaoPixPercentualSinal ?? 0, data.taxaFidelidade ?? 0
     ] as QueryParams
   );
-  const insertId = (result as mysql.ResultSetHeader).insertId;
-  const [rows] = await pool.execute('SELECT * FROM estabelecimentos WHERE id = ?', [insertId]);
+  const [rows] = await pool.execute('SELECT * FROM estabelecimentos WHERE id = ?', [id]);
   return (rows as EstabelecimentoRow[])[0];
 }
 

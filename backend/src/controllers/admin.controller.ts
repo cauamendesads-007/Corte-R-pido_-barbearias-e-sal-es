@@ -148,6 +148,6 @@ export const moderarEstabelecimentoController = asyncHandler(async (req: Authent
 
   const { id } = req.params;
   const data = adminModeracaoSchema.parse({ ...req.body, estabelecimentoId: id });
-  const resultado = await moderarEstabelecimentoService(data.estabelecimentoId, data.acao, data.motivo);
+  const resultado = await moderarEstabelecimentoService(data.estabelecimentoId!, data.acao, data.motivo);
   res.json(resultado);
 });

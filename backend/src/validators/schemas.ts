@@ -56,38 +56,40 @@ export const profissionalSchema = z.object({
 });
 
 export const agendamentoSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
-  profissionalId: z.string().uuid(),
+  estabelecimentoId: z.string().length(36).optional(),
+  profissionalId: z.string().length(36).optional(),
+  servicoId: z.string().length(36).optional(),
   servicos: z.array(z.object({
-    servicoId: z.string().uuid(),
+    servicoId: z.string().length(36),
     quantidade: z.number().int().positive().default(1),
-  })).min(1),
-  dataHoraInicio: z.string().datetime(),
+  })).min(1).optional(),
+  dataHora: z.string().datetime().optional(),
+  dataHoraInicio: z.string().datetime().optional(),
   observacoes: z.string().max(500).optional(),
 });
 
 export const avaliacaoSchema = z.object({
-  agendamentoId: z.string().uuid(),
+  agendamentoId: z.string().length(36),
   estrelas: z.number().int().min(1).max(5),
   comentario: z.string().max(500).optional(),
 });
 
 export const pagamentoSchema = z.object({
-  agendamentoId: z.string().uuid(),
+  agendamentoId: z.string().length(36),
   valor: z.number().positive(),
   metodo: z.enum(['pix', 'cartao_credito', 'cartao_debito', 'dinheiro']),
   status: z.enum(['pendente', 'pago', 'estornado', 'falhou']).default('pendente'),
 });
 
 export const publicacaoSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
+  estabelecimentoId: z.string().length(36),
   legenda: z.string().max(500).optional(),
   arquivoUrl: z.string().url().optional(),
   tipo: z.enum(['imagem', 'video']),
 });
 
 export const notificacaoSchema = z.object({
-  usuarioId: z.string().uuid(),
+  usuarioId: z.string().length(36),
   tipo: z.enum(['agendamento', 'pagamento', 'avaliacao', 'mensagem', 'sistema']),
   titulo: z.string().min(1).max(100),
   mensagem: z.string().min(1).max(500),
@@ -106,8 +108,8 @@ export const planoAssinaturaSchema = z.object({
 });
 
 export const assinaturaSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
-  planoId: z.string().uuid(),
+  estabelecimentoId: z.string().length(36),
+  planoId: z.string().length(36),
   ciclo: z.enum(['mensal', 'anual']).default('mensal'),
   formaPagamento: z.enum(['cartao', 'pix', 'boleto']).optional(),
 });
@@ -118,18 +120,18 @@ export const relatorioFaturamentoSchema = z.object({
 });
 
 export const relatorioAgendaSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
+  estabelecimentoId: z.string().length(36),
   data: z.string().date(),
-  profissionalId: z.string().uuid().optional(),
+  profissionalId: z.string().length(36).optional(),
 });
 
 export const relatorioServicosSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
+  estabelecimentoId: z.string().length(36),
   dias: z.number().int().positive().max(365).default(30),
 });
 
 export const relatorioClientesFieisSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
+  estabelecimentoId: z.string().length(36),
   limite: z.number().int().positive().max(100).default(10),
 });
 
@@ -146,7 +148,7 @@ export const relatorioAuditoriaPrecosSchema = z.object({
 });
 
 export const adminModeracaoSchema = z.object({
-  estabelecimentoId: z.string().uuid(),
+  estabelecimentoId: z.string().uuid().optional(),
   acao: z.enum(['aprovar', 'rejeitar', 'suspender', 'reativar']),
   motivo: z.string().max(500).optional(),
 });

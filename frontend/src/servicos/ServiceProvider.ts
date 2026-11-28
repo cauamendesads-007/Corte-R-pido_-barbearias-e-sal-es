@@ -1,9 +1,8 @@
 // ============================================================================
 // SERVICE PROVIDER - Dependency Injection Container
-// Seleciona entre: MySQL Backend (VITE_API_URL) > Supabase (VITE_SUPABASE_URL) > Mocks
+// Seleciona entre: MySQL Backend (VITE_API_URL) > Mock (fallback para testes offline)
 // ============================================================================
 
-import { isMockMode, initSupabase } from './supabase/client';
 import type {
   ResultadoServico,
   SessaoUsuario,
@@ -27,10 +26,9 @@ import type {
   StatusAgendamento,
 } from '@/tipos';
 
-// Verifica qual backend usar
-function getBackendMode(): 'mysql' | 'supabase' | 'mock' {
+// Verifica qual backend usar: MySQL (padrão) ou Mock (apenas testes offline)
+function getBackendMode(): 'mysql' | 'mock' {
   if (import.meta.env.VITE_API_URL) return 'mysql';
-  if (import.meta.env.VITE_SUPABASE_URL) return 'supabase';
   return 'mock';
 }
 
@@ -223,11 +221,6 @@ let _notificacoesService: INotificacoesService | null = null;
 let _barbeiroService: IBarbeiroService | null = null;
 let _adminService: IAdminService | null = null;
 
-// Inicializa Supabase no primeiro uso
-function ensureSupabaseInit() {
-  initSupabase();
-}
-
 async function getAuthService(): Promise<IAuthService> {
   if (_authService) return _authService;
 
@@ -236,10 +229,6 @@ async function getAuthService(): Promise<IAuthService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _authService = mysqlApi.autenticacao as unknown as IAuthService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseAuthService } = await import('./supabase/SupabaseAuthService');
-    _authService = SupabaseAuthService as unknown as IAuthService;
   } else {
     const { api } = await import('./api');
     _authService = api.autenticacao as unknown as IAuthService;
@@ -256,10 +245,6 @@ async function getEstabelecimentosService(): Promise<IEstabelecimentosService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _estabelecimentosService = mysqlApi.estabelecimentos as unknown as IEstabelecimentosService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseEstabelecimentosService } = await import('./supabase/SupabaseEstabelecimentosService');
-    _estabelecimentosService = SupabaseEstabelecimentosService as unknown as IEstabelecimentosService;
   } else {
     const { api } = await import('./api');
     _estabelecimentosService = api.estabelecimentos as unknown as IEstabelecimentosService;
@@ -276,10 +261,6 @@ async function getAgendamentosService(): Promise<IAgendamentosService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _agendamentosService = mysqlApi.agendamentos as unknown as IAgendamentosService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseAgendamentosService } = await import('./supabase/SupabaseAgendamentosService');
-    _agendamentosService = SupabaseAgendamentosService as unknown as IAgendamentosService;
   } else {
     const { api } = await import('./api');
     _agendamentosService = api.agendamentos as unknown as IAgendamentosService;
@@ -296,10 +277,6 @@ async function getFeedService(): Promise<IFeedService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _feedService = mysqlApi.feed as unknown as IFeedService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseFeedService } = await import('./supabase/SupabaseFeedService');
-    _feedService = SupabaseFeedService as unknown as IFeedService;
   } else {
     const { api } = await import('./api');
     _feedService = api.feed as unknown as IFeedService;
@@ -316,10 +293,6 @@ async function getNotificacoesService(): Promise<INotificacoesService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _notificacoesService = mysqlApi.notificacoes as unknown as INotificacoesService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseNotificacoesService } = await import('./supabase/SupabaseNotificacoesService');
-    _notificacoesService = SupabaseNotificacoesService as unknown as INotificacoesService;
   } else {
     const { api } = await import('./api');
     _notificacoesService = api.notificacoes as unknown as INotificacoesService;
@@ -336,10 +309,6 @@ async function getBarbeiroService(): Promise<IBarbeiroService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _barbeiroService = mysqlApi.barbeiro as unknown as IBarbeiroService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseBarbeiroService } = await import('./supabase/SupabaseBarbeiroService');
-    _barbeiroService = SupabaseBarbeiroService as unknown as IBarbeiroService;
   } else {
     const { api } = await import('./api');
     _barbeiroService = api.barbeiro as unknown as IBarbeiroService;
@@ -356,10 +325,6 @@ async function getAdminService(): Promise<IAdminService> {
   if (mode === 'mysql') {
     const { mysqlApi } = await import('./mysqlApi');
     _adminService = mysqlApi.admin as unknown as IAdminService;
-  } else if (mode === 'supabase') {
-    ensureSupabaseInit();
-    const { SupabaseAdminService } = await import('./supabase/SupabaseAdminService');
-    _adminService = SupabaseAdminService as unknown as IAdminService;
   } else {
     const { api } = await import('./api');
     _adminService = api.admin as unknown as IAdminService;
@@ -433,7 +398,6 @@ const serviceProxy = {
       get(_, prop) {
         return async (...args: any[]) => {
           const service = await getAuthService();
-          // perfil usa métodos do auth service
           const map: Record<string, string> = {
             obter: 'obterSessao',
             atualizar: 'atualizarPerfilCliente',
@@ -508,17 +472,6 @@ export async function getService<T>(domain: 'autenticacao' | 'estabelecimentos' 
 
 // Helper para forçar modo mock (útil para testes)
 export function forceMockMode(): void {
-  _authService = null;
-  _estabelecimentosService = null;
-  _agendamentosService = null;
-  _feedService = null;
-  _notificacoesService = null;
-  _barbeiroService = null;
-  _adminService = null;
-}
-
-// Helper para forçar modo Supabase (útil para testes de integração)
-export function forceSupabaseMode(): void {
   _authService = null;
   _estabelecimentosService = null;
   _agendamentosService = null;

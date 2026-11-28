@@ -1,15 +1,20 @@
-import { verificarConflitoAgendamento, criarAgendamentoComItens, buscarAgendamentoPorId, buscarItensAgendamento, listarPorEstabelecimento, atualizarStatus, calcularSlotsLivres } from '@/repositories/agendamento.repository';
+import { verificarConflitoAgendamento, criarAgendamentoComItens, buscarAgendamentoPorId, buscarItensAgendamento, listarPorEstabelecimento, listarPorCliente, atualizarStatus, calcularSlotsLivres } from '@/repositories/agendamento.repository';
 import { buscarPorId as buscarServico } from '@/repositories/servico.repository';
 import { buscarPorId as buscarProfissional } from '@/repositories/profissional.repository';
 import type { AgendamentoInput } from '@/validators/schemas';
 import { AppError } from '@/middlewares/errorHandler';
 
 export async function criar(clienteId: string, data: AgendamentoInput) {
-  const profissional = await buscarProfissional(data.profissionalId);
+  const profissionalId = data.profissionalId!;
+  const estabelecimentoId = data.estabelecimentoId!;
+  const dataHoraInicioStr = data.dataHoraInicio!;
+  const servicos = data.servicos!;
+
+  const profissional = await buscarProfissional(profissionalId);
   if (!profissional) {
     throw new AppError(404, 'Profissional não encontrado', 'NOT_FOUND');
   }
-  if (profissional.estabelecimento_id !== data.estabelecimentoId) {
+  if (profissional.estabelecimento_id !== estabelecimentoId) {
     throw new AppError(400, 'Profissional não pertence a este estabelecimento', 'INVALID_PROFESSIONAL');
   }
 
@@ -17,9 +22,9 @@ export async function criar(clienteId: string, data: AgendamentoInput) {
   let valorTotal = 0;
   let duracaoTotal = 0;
 
-  for (const item of data.servicos) {
+  for (const item of servicos) {
     const servico = await buscarServico(item.servicoId);
-    if (!servico || !servico.ativo || servico.estabelecimento_id !== data.estabelecimentoId) {
+    if (!servico || !servico.ativo || servico.estabelecimento_id !== estabelecimentoId) {
       throw new AppError(400, `Serviço ${item.servicoId} inválido ou não disponível`, 'INVALID_SERVICE');
     }
     const subtotal = servico.preco * item.quantidade;
@@ -33,18 +38,18 @@ export async function criar(clienteId: string, data: AgendamentoInput) {
     duracaoTotal += servico.duracao_minutos * item.quantidade;
   }
 
-  const dataHoraInicio = new Date(data.dataHoraInicio);
+  const dataHoraInicio = new Date(dataHoraInicioStr);
   const dataHoraFim = new Date(dataHoraInicio);
   dataHoraFim.setMinutes(dataHoraFim.getMinutes() + duracaoTotal);
 
-  const temConflito = await verificarConflitoAgendamento(data.profissionalId, dataHoraInicio, dataHoraFim);
+  const temConflito = await verificarConflitoAgendamento(profissionalId, dataHoraInicio, dataHoraFim);
   if (temConflito) {
     throw new AppError(409, 'Horário indisponível para este profissional', 'CONFLICT');
   }
 
   return criarAgendamentoComItens({
-    estabelecimentoId: data.estabelecimentoId,
-    profissionalId: data.profissionalId,
+    estabelecimentoId,
+    profissionalId,
     clienteId,
     dataHoraInicio,
     dataHoraFim,
@@ -65,6 +70,10 @@ export async function buscar(id: string) {
 
 export async function listar(estabelecimentoId: string, filtros?: { status?: string; dataInicio?: Date; dataFim?: Date; profissionalId?: string }) {
   return listarPorEstabelecimento(estabelecimentoId, filtros);
+}
+
+export async function listarPorClienteService(clienteId: string, filtros?: { status?: string; dataInicio?: Date; dataFim?: Date }) {
+  return listarPorCliente(clienteId, filtros);
 }
 
 export async function atualizarStatusAgendamento(id: string, status: 'agendado' | 'confirmado' | 'em_andamento' | 'concluido' | 'cancelado' | 'nao_compareceu') {

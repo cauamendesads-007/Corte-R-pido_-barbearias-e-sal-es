@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 import type { AuthenticatedRequest, TipoUsuario } from '@/middlewares/auth';
 import { asyncHandler } from '@/middlewares/errorHandler';
-import { criar, buscar, listar, atualizarStatusAgendamento, slotsLivres } from '@/services/agendamento.service';
+import { criar, buscar, listar, listarPorClienteService, atualizarStatusAgendamento, slotsLivres } from '@/services/agendamento.service';
 import { agendamentoSchema } from '@/validators/schemas';
 import { AppError } from '@/middlewares/errorHandler';
 
@@ -15,7 +15,14 @@ export const criarAgendamentoController = asyncHandler(async (req: Authenticated
   if (!req.user || req.user.tipo !== 'cliente') {
     throw new AppError(403, 'Apenas clientes podem agendar', 'FORBIDDEN');
   }
-  const data = agendamentoSchema.parse(req.body);
+  const { estabelecimentoId } = req.params;
+  const body = {
+    ...req.body,
+    estabelecimentoId,
+    servicos: req.body.servicoId ? [{ servicoId: req.body.servicoId, quantidade: 1 }] : req.body.servicos,
+    dataHoraInicio: req.body.dataHora ?? req.body.dataHoraInicio,
+  };
+  const data = agendamentoSchema.parse(body);
   const agendamento = await criar(req.user.sub, data);
   res.status(201).json(agendamento);
 });
@@ -59,6 +66,26 @@ export const listarAgendamentosController = asyncHandler(async (req: Authenticat
   };
 
   const agendamentos = await listar(estabelecimentoId, filtros);
+  res.json(agendamentos);
+});
+
+export const listarAgendamentosClienteController = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  if (!req.user || req.user.tipo !== 'cliente') {
+    throw new AppError(403, 'Acesso negado', 'FORBIDDEN');
+  }
+  const { status, dataInicio, dataFim } = req.query as {
+    status?: string;
+    dataInicio?: string;
+    dataFim?: string;
+  };
+
+  const filtros = {
+    status,
+    dataInicio: dataInicio ? new Date(dataInicio) : undefined,
+    dataFim: dataFim ? new Date(dataFim) : undefined,
+  };
+
+  const agendamentos = await listarPorClienteService(req.user.sub, filtros);
   res.json(agendamentos);
 });
 
