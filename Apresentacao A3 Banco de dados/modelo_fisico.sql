@@ -21,6 +21,7 @@ CREATE TABLE usuarios (
     email VARCHAR(150) NOT NULL UNIQUE,
     senha_hash VARCHAR(255) NOT NULL,
     telefone VARCHAR(20),
+    cpf VARCHAR(255), -- LGPD: AES-256-GCM encrypted (base64: iv:authTag:encrypted)
     tipo ENUM('cliente', 'profissional', 'estabelecimento', 'admin') NOT NULL DEFAULT 'cliente',
     estabelecimento_id CHAR(36),
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
@@ -54,7 +55,7 @@ CREATE TABLE estabelecimentos (
     horario_funcionamento JSON,
     permite_auto_edicao BOOLEAN DEFAULT FALSE,
     configuracao_pix_modo ENUM('obrigatorio', 'opcional', 'desativado') DEFAULT 'opcional',
-    configuracao_pix_chave VARCHAR(100),
+    configuracao_pix_chave VARCHAR(255), -- LGPD: AES-256-GCM encrypted (base64: iv:authTag:encrypted)
     configuracao_pix_percentual_sinal INT DEFAULT 0,
     seguidores INT DEFAULT 0,
     taxa_fidelidade INT DEFAULT 0,

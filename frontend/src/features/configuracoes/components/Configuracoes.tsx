@@ -1,205 +1,227 @@
 /**
- * Componente Configuracoes - Painel principal de configurações.
- * Composição de todas as abas, gerencia navegação e estado global.
+ * Configuracoes - Tela principal de configurações do usuário.
+ * Compose todos os sub-componentes do feature configuracoes.
  */
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 import {
-  Cartao,
-  CartaoCabecalho,
-  CartaoCorpo,
-  ErrorState,
-  Skeleton,
-  Botao,
-  Icone,
+  Container,
+  ToastProvider,
+  useGlobalToast,
 } from '@/componentes';
-import { useConfiguracoes } from '../hooks';
-import { AbaConta } from './AbaConta';
-import { AbaAparencia } from './AbaAparencia';
-import { AbaNotificacoes } from './AbaNotificacoes';
-import { AbaPrivacidade } from './AbaPrivacidade';
-import { AbaSeguranca } from './AbaSeguranca';
-import { ABAS_CONFIGURACOES, type ConfiguracoesAba } from '../types';
+import type {
+  AbaConfiguracoes,
+  ConfiguracaoPerfil,
+  ConfiguracaoNotificacoes,
+  ConfiguracaoPrivacidade,
+  ConfiguracaoAparencia,
+  ConfiguracaoConta,
+} from '../types';
+import { AbasConfiguracoes } from './AbasConfiguracoes';
+import { PerfilConfiguracoes } from './PerfilConfiguracoes';
+import { NotificacoesConfiguracoes } from './NotificacoesConfiguracoes';
+import { PrivacidadeConfiguracoes } from './PrivacidadeConfiguracoes';
+import { AparenciaConfiguracoes } from './AparenciaConfiguracoes';
+import { ContaConfiguracoes } from './ContaConfiguracoes';
 import './Configuracoes.css';
 
-interface ConfiguracoesProps {
-  /** Aba inicial */
-  abaInicial?: ConfiguracoesAba;
-  /** Callback ao alterar aba */
-  aoAlterarAba?: (aba: ConfiguracoesAba) => void;
-  /** Classe customizada */
-  className?: string;
-  /** data-testid */
-  'data-testid'?: string;
-}
+const PERFIL_INICIAL: ConfiguracaoPerfil = {
+  nome: '',
+  bio: '',
+  whatsapp: '',
+  cidade: '',
+  avatar: null,
+};
 
-export const Configuracoes = ({
-  abaInicial = 'conta',
-  aoAlterarAba,
-  className = '',
-  'data-testid': testId,
-}: ConfiguracoesProps) => {
-  const [abaAtiva, setAbaAtiva] = useState<ConfiguracoesAba>(abaInicial);
+const NOTIFICACOES_INICIAL: ConfiguracaoNotificacoes = {
+  agendamentos: true,
+  mensagens: true,
+  promocoes: false,
+  whatsapp: true,
+};
 
-  const {
-    conta,
-    aparencia,
-    notificacoes,
-    privacidade,
-    seguranca,
-    carregando,
-    erro,
-    salvando,
-    atualizarConta,
-    atualizarAparencia,
-    atualizarNotificacoes,
-    atualizarPrivacidade,
-    atualizarSeguranca,
-    alterarSenha,
-    ativarDoisFatores,
-    desativarDoisFatores,
-    revogarSessao,
-    revogarTodasSessoes,
-    removerDispositivoConfiavel,
-    exportarDados,
-    excluirConta,
-    limparErro,
-  } = useConfiguracoes();
+const PRIVACIDADE_INICIAL: ConfiguracaoPrivacidade = {
+  perfilPublico: true,
+  mostrarAvaliacoes: true,
+  historicoVisivel: true,
+};
 
-  useEffect(() => {
-    setAbaAtiva(abaInicial);
-    aoAlterarAba?.(abaInicial);
-  }, [abaInicial, aoAlterarAba]);
+const APARÊNCIA_INICIAL: ConfiguracaoAparencia = {
+  tema: 'sistema',
+  fonteGrande: false,
+  reduzirAnimacoes: false,
+};
 
-  const handleAlterarAba = (aba: ConfiguracoesAba) => {
-    setAbaAtiva(aba);
-    aoAlterarAba?.(aba);
-  };
+const CONTA_INICIAL: ConfiguracaoConta = {
+  senhaAtual: '',
+  novaSenha: '',
+  confirmarNovaSenha: '',
+};
 
-  const abasCarregando = useMemo(() => ({
-    conta: salvando.conta || salvando.senha || salvando['2fa'] || salvando.excluir,
-    aparencia: salvando.aparencia,
-    notificacoes: salvando.notificacoes,
-    privacidade: salvando.privacidade,
-    seguranca: salvando.seguranca || salvando['todas-sessoes'] || Object.keys(salvando).some(k => k.startsWith('sessao-') || k.startsWith('dispositivo-')),
-  }), [salvando]);
+const Configuracoes = () => {
+  const { usuario, atualizarPerfil, alterarSenha, sair, excluirConta } = useAuth();
+  const { sucesso, erro: toastErro } = useGlobalToast();
 
-  if (carregando && !conta && !aparencia && !notificacoes && !privacidade && !seguranca) {
-    return (
-      <Cartao className={`configuracoes ${className}`} data-testid={testId}>
-        <CartaoCabecalho>
-          <h3>Configurações</h3>
-        </CartaoCabecalho>
-        <CartaoCorpo>
-          <div className="configuracoes__skeleton" role="status" aria-label="Carregando configurações">
-            <Skeleton variante="retangular" largura="100%" altura={400} />
-          </div>
-        </CartaoCorpo>
-      </Cartao>
-    );
-  }
+  const [abaAtiva, setAbaAtiva] = useState<AbaConfiguracoes>('perfil');
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState('');
 
-  const renderAba = () => {
-    switch (abaAtiva) {
-      case 'conta':
-        return (
-          <AbaConta
-            conta={conta}
-            seguranca={seguranca}
-            carregando={abasCarregando.conta}
-            aoAtualizar={atualizarConta}
-            aoAlterarSenha={alterarSenha}
-            aoAtivar2FA={ativarDoisFatores}
-            aoDesativar2FA={desativarDoisFatores}
-            aoExcluirConta={excluirConta}
-            aoExportarDados={exportarDados}
-          />
-        );
-      case 'aparencia':
-        return (
-          <AbaAparencia
-            aparencia={aparencia}
-            carregando={abasCarregando.aparencia}
-            aoAtualizar={atualizarAparencia}
-          />
-        );
-      case 'notificacoes':
-        return (
-          <AbaNotificacoes
-            notificacoes={notificacoes}
-            carregando={abasCarregando.notificacoes}
-            aoAtualizar={atualizarNotificacoes}
-          />
-        );
-      case 'privacidade':
-        return (
-          <AbaPrivacidade
-            privacidade={privacidade}
-            carregando={abasCarregando.privacidade}
-            aoAtualizar={atualizarPrivacidade}
-          />
-        );
-      case 'seguranca':
-        return (
-          <AbaSeguranca
-            seguranca={seguranca}
-            carregando={abasCarregando.seguranca}
-            aoAtualizar={atualizarSeguranca}
-            aoRevogarSessao={revogarSessao}
-            aoRevogarTodasSessoes={revogarTodasSessoes}
-            aoRemoverDispositivo={removerDispositivoConfiavel}
-            aoAlterarSenha={alterarSenha}
-            aoAtivar2FA={ativarDoisFatores}
-            aoDesativar2FA={desativarDoisFatores}
-          />
-        );
-      default:
-        return null;
+  // Perfil
+  const [perfil, setPerfilState] = useState<ConfiguracaoPerfil>({
+    ...PERFIL_INICIAL,
+    nome: usuario?.nome || '',
+    bio: usuario?.bio || '',
+    whatsapp: usuario?.whatsapp || '',
+    cidade: usuario?.cidade || '',
+    avatar: usuario?.avatar || null,
+  });
+  const setPerfil = useCallback((valores: Partial<ConfiguracaoPerfil>) => {
+    setPerfilState((prev) => ({ ...prev, ...valores }));
+  }, []);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
+  // Notificações
+  const [notificacoes, setNotificacoesState] = useState<ConfiguracaoNotificacoes>({
+    ...NOTIFICACOES_INICIAL,
+    agendamentos: usuario?.lembretesWhatsapp ?? true,
+    whatsapp: usuario?.lembretesWhatsapp ?? true,
+  });
+  const setNotificacoes = useCallback((valores: Partial<ConfiguracaoNotificacoes>) => {
+    setNotificacoesState((prev) => ({ ...prev, ...valores }));
+  }, []);
+
+  // Privacidade
+  const [privacidade, setPrivacidadeState] = useState<ConfiguracaoPrivacidade>(PRIVACIDADE_INICIAL);
+  const setPrivacidade = useCallback((valores: Partial<ConfiguracaoPrivacidade>) => {
+    setPrivacidadeState((prev) => ({ ...prev, ...valores }));
+  }, []);
+
+  // Aparência
+  const [aparencia, setAparenciaState] = useState<ConfiguracaoAparencia>(APARÊNCIA_INICIAL);
+  const setAparencia = useCallback((valores: Partial<ConfiguracaoAparencia>) => {
+    setAparenciaState((prev) => ({ ...prev, ...valores }));
+  }, []);
+
+  // Conta
+  const [conta, setContaState] = useState<ConfiguracaoConta>(CONTA_INICIAL);
+  const setConta = useCallback((valores: Partial<ConfiguracaoConta>) => {
+    setContaState((prev) => ({ ...prev, ...valores }));
+  }, []);
+  const [mostrarModalExcluir, setMostrarModalExcluir] = useState(false);
+
+  const handleSalvarPerfil = useCallback(async () => {
+    setCarregando(true);
+    setErro('');
+    try {
+      await atualizarPerfil({ ...perfil, avatar: avatarPreview || undefined });
+      sucesso('Perfil atualizado com sucesso');
+    } catch (_) { void _;
+      setErro('Erro ao atualizar perfil');
+    } finally {
+      setCarregando(false);
     }
-  };
+  }, [atualizarPerfil, perfil, avatarPreview, sucesso]);
+
+  const handleAlterarSenha = useCallback(async () => {
+    if (conta.novaSenha !== conta.confirmarNovaSenha) {
+      setErro('As senhas não coincidem');
+      return;
+    }
+    if (conta.novaSenha.length < 6) {
+      setErro('A nova senha deve ter pelo menos 6 caracteres');
+      return;
+    }
+    setCarregando(true);
+    setErro('');
+    try {
+      await alterarSenha(conta.senhaAtual, conta.novaSenha);
+      sucesso('Senha alterada com sucesso');
+      setConta(CONTA_INICIAL);
+    } catch (_) { void _;
+      setErro('Erro ao alterar senha. Verifique a senha atual.');
+    } finally {
+      setCarregando(false);
+    }
+  }, [alterarSenha, conta, sucesso, setConta]);
+
+  const handleExcluirConta = useCallback(async () => {
+    setCarregando(true);
+    try {
+      await excluirConta();
+      sucesso('Conta excluída');
+    } catch (_) { void _;
+      toastErro('Erro ao excluir conta');
+    } finally {
+      setCarregando(false);
+    }
+  }, [excluirConta, sucesso, toastErro]);
 
   return (
-    <Cartao className={`configuracoes ${className}`} data-testid={testId}>
-      <CartaoCabecalho>
-        <h3>Configurações</h3>
-        <p>Gerencie sua conta, aparência, notificações, privacidade e segurança</p>
-      </CartaoCabecalho>
-      <CartaoCorpo>
-        {erro && (
-          <ErrorState
-            titulo="Erro"
-            mensagem={erro}
-            aoTentarNovamente={limparErro}
-            className="configuracoes__erro"
-            data-testid="erro-configuracoes"
-          />
-        )}
+    <ToastProvider>
+      <Container variante="com-cabecalho" data-testid="configuracoes-container">
+        <header className="configuracoes__header">
+          <h1>Configurações</h1>
+        </header>
 
-        <div className="configuracoes__abas" role="tablist" aria-label="Abas de configurações" data-testid="configuracoes-abas">
-          {ABAS_CONFIGURACOES.map((aba) => (
-            <Botao
-              key={aba.id}
-              role="tab"
-              aria-selected={abaAtiva === aba.id}
-              aria-controls={`painel-${aba.id}`}
-              id={`aba-${aba.id}`}
-              variante={abaAtiva === aba.id ? 'primario' : 'fantasma'}
-              tamanho="pequeno"
-              aoClicar={() => handleAlterarAba(aba.id)}
-              className="configuracoes__aba-btn"
-              data-testid={`aba-${aba.id}`}
-            >
-              <Icone nome={aba.icone as any} tamanho={16} className="configuracoes__aba-icone" aria-hidden="true" />
-              <span className="configuracoes__aba-rotulo">{aba.rotulo}</span>
-            </Botao>
-          ))}
-        </div>
+        <AbasConfiguracoes abaAtiva={abaAtiva} onMudarAba={setAbaAtiva} />
 
-        <div className="configuracoes__painel" role="tabpanel" id={`painel-${abaAtiva}`} aria-labelledby={`aba-${abaAtiva}`} data-testid={`painel-${abaAtiva}`}>
-          {renderAba()}
-        </div>
-      </CartaoCorpo>
-    </Cartao>
+        <main className="configuracoes__conteudo" role="tabpanel" aria-label={`Configurações de ${abaAtiva}`}>
+          {/* Perfil */}
+          {abaAtiva === 'perfil' && (
+            <PerfilConfiguracoes
+              usuario={usuario}
+              valores={perfil}
+              onAlterar={setPerfil}
+              avatarPreview={avatarPreview}
+              onAvatarChange={setAvatarPreview}
+              carregando={carregando}
+              erro={erro}
+              aoSalvar={handleSalvarPerfil}
+            />
+          )}
+
+          {/* Notificações */}
+          {abaAtiva === 'notificacoes' && (
+            <NotificacoesConfiguracoes
+              valores={notificacoes}
+              onAlterar={setNotificacoes}
+            />
+          )}
+
+          {/* Privacidade */}
+          {abaAtiva === 'privacidade' && (
+            <PrivacidadeConfiguracoes
+              valores={privacidade}
+              onAlterar={setPrivacidade}
+            />
+          )}
+
+          {/* Aparência */}
+          {abaAtiva === 'aparencia' && (
+            <AparenciaConfiguracoes
+              valores={aparencia}
+              onAlterar={setAparencia}
+            />
+          )}
+
+          {/* Conta */}
+          {abaAtiva === 'conta' && (
+            <ContaConfiguracoes
+              valores={conta}
+              onAlterar={setConta}
+              carregando={carregando}
+              erro={erro}
+              aoAlterarSenha={handleAlterarSenha}
+              aoExcluirConta={handleExcluirConta}
+              aoSair={sair}
+              mostrarModalExcluir={mostrarModalExcluir}
+              setMostrarModalExcluir={setMostrarModalExcluir}
+            />
+          )}
+        </main>
+      </Container>
+    </ToastProvider>
   );
 };
 

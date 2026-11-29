@@ -9,7 +9,6 @@
 
 import React from 'react';
 import { ICONES } from '@/constantes';
-import { extrairConteudoSvg } from './Icone.utils';
 
 export type NomeIcone = keyof typeof ICONES;
 
@@ -33,6 +32,26 @@ export interface IconeProps {
 }
 
 /**
+ * Extrai o conteúdo interno do SVG (sem a tag <svg>) do string bruto.
+ * Remove width/height/viewBox/fill/stroke do wrapper para permitir override via props.
+ */
+function extrairConteudoSvg(svgBruto: string): string {
+  // Remove a tag <svg ...> e </svg>, mantendo apenas o conteúdo interno
+  const match = svgBruto.match(/<svg[^>]*>([\s\S]*)<\/svg>/i);
+  if (!match) return '';
+
+  let conteudo = match[1].trim();
+
+  // Remove atributos width/height/viewBox/fill/stroke das tags internas se existirem
+  // (já que serão controlados pelo componente pai)
+  conteudo = conteudo
+    .replace(/\s(width|height|viewBox|fill|stroke|stroke-width|stroke-linecap|stroke-linejoin)="[^"]*"/gi, '')
+    .replace(/\s(class)="[^"]*"/gi, '');
+
+  return conteudo;
+}
+
+/**
  * Componente Icone principal.
  * Renderiza SVG inline de forma segura, permitindo customização de tamanho, cor e acessibilidade.
  */
@@ -44,6 +63,7 @@ export const Icone: React.FC<IconeProps> = ({
   cor = 'currentColor',
   strokeWidth = 2,
   style,
+  // 'data-testid' é passado via spread para o SVG se necessário
 }) => {
   const svgBruto = ICONES[nome];
 
@@ -78,6 +98,14 @@ export const Icone: React.FC<IconeProps> = ({
     <svg {...propsSvg} dangerouslySetInnerHTML={{ __html: conteudo }} />
   );
 };
+
+/**
+ * Hook para usar ícones programaticamente (ex: em mapas, gráficos).
+ * Retorna o SVG bruto como string (para uso em data URLs, etc).
+ */
+export function usarIconeBruto(nome: NomeIcone): string {
+  return ICONES[nome] ?? '';
+}
 
 /**
  * Componente para renderizar múltiplos ícones em linha (ex: rating de estrelas).

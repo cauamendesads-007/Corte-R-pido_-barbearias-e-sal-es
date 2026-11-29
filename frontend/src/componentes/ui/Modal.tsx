@@ -32,6 +32,7 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _ref
   ) => {
+    void _ref;
     const dialogRef = useRef<HTMLDialogElement>(null);
     const elementoAnteriorFoco = useRef<HTMLElement | null>(null);
     const focusableElementsRef = useRef<HTMLElement[]>([]);

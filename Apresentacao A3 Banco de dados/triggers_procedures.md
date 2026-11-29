@@ -307,3 +307,36 @@ SELECT fn_verificar_disponibilidade('p111...', '2026-12-01 10:00:00', '2026-12-0
 3. **Indexes compostos** - (profissional_id, data_hora_inicio) para triggers rápidos
 4. **Transações no Backend** - Agendamento + Itens em transação única
 5. **Soft Delete** - Campo `ativo` em vez de DELETE físico
+
+---
+
+## Criptografia LGPD (AES-256-GCM)
+
+### Campos Criptografados
+
+| Tabela | Campo | Algoritmo | Formato Armazenamento |
+|--------|-------|-----------|----------------------|
+| usuarios | cpf | AES-256-GCM | base64(iv):base64(authTag):base64(encrypted) |
+| estabelecimentos | configuracao_pix_chave | AES-256-GCM | base64(iv):base64(authTag):base64(encrypted) |
+
+### Detalhes da Implementação
+
+- **Algoritmo**: AES-256-GCM (Galois/Counter Mode) - autenticado e confidencial
+- **IV**: 12 bytes (96 bits) - gerado aleatoriamente por criptografia (único por operação)
+- **Auth Tag**: 16 bytes (128 bits) - garante integridade e autenticidade
+- **Chave**: 32 bytes (256 bits) - derivada via scrypt da variável `ENCRYPTION_KEY`
+- **Salt fixo**: `corte-rapido-lgpd-salt` (para derivação determinística da chave)
+
+### Segurança
+
+- **IV único por operação**: Mesmo plaintext gera ciphertexts diferentes (semantic security)
+- **Autenticação integrada**: Qualquer alteração no ciphertext, IV ou authTag falha na descriptografia
+- **Chave não armazenada no banco**: Derivada em runtime da variável de ambiente
+- **Dados legados**: Tentativa de descriptografia falha retorna dado original (migração gradual)
+
+### LGPD Compliance
+
+- **Art. 12**: Dados sensíveis (CPF) criptografados em repouso
+- **Art. 46**: Medidas de segurança técnicas (criptografia forte)
+- **Art. 48**: Notificação de incidente - authTag detecta tampering
+- **Princípio da minimização**: Apenas campos sensíveis criptografados

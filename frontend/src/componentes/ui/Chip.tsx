@@ -4,8 +4,7 @@
  */
 
 import React, { forwardRef } from 'react';
-import { Icone } from '@/componentes';
-import type { ChipOpcao, StatusAgendamento, VarianteChip } from './Chip.tipos';
+import { ICONES } from '@/constantes';
 import './Chip.css';
 
 interface ChipProps {
@@ -48,7 +47,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(
     const isRemovivel = aoRemover && !desabilitado;
     const isClicavel = aoClicar && !desabilitado && !aoRemover;
 
-    const handleClick = () => {
+    const handleClick = (): void => {
       if (desabilitado || aoRemover) return;
       aoClicar?.();
     };
@@ -95,7 +94,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(
             aria-label={`Remover ${children}`}
             tabIndex={-1}
           >
-            <Icone nome="x" tamanho={14} />
+            {ICONES.x}
           </button>
         )}
       </div>
@@ -107,7 +106,7 @@ Chip.displayName = 'Chip';
 
 /** Chip de status (para filtros de agendamento, etc.) */
 interface ChipStatusProps {
-  status: StatusAgendamento;
+  status: 'agendado' | 'confirmado' | 'concluido' | 'cancelado' | 'pago' | 'no_local' | 'aguardando_pix';
   className?: string;
   'data-testid'?: string;
 }
@@ -149,13 +148,20 @@ export const ChipStatus = ({
   );
 };
 
+/** Opção de chip para grupos */
+export interface ChipOpcao {
+  valor: string;
+  rotulo: string;
+  icone?: React.ReactNode;
+}
+
 /** Grupo de chips para seleção múltipla */
 interface ChipGrupoProps {
   opcoes: ChipOpcao[];
-  valores?: string[];
+  _valores?: string[];
   selecionados?: string[]; // alias para valores
   aoAlterar: (_valores: string[]) => void;
-  variante?: VarianteChip;
+  variante?: 'padrao' | 'selecao' | 'filtro' | 'status' | 'nicho';
   className?: string;
   'data-testid'?: string;
   multiplo?: boolean;
@@ -164,7 +170,7 @@ interface ChipGrupoProps {
 
 export const ChipGrupo = ({
   opcoes,
-  valores = [],
+  _valores = [],
   selecionados,
   aoAlterar,
   variante = 'selecao',
@@ -173,7 +179,7 @@ export const ChipGrupo = ({
   multiplo = true,
   label = 'Opções',
 }: ChipGrupoProps) => {
-  const valoresEfetivos = selecionados ?? valores;
+  const valoresEfetivos = selecionados ?? _valores;
 
   const handleToggle = (valor: string) => {
     let novosValores: string[];

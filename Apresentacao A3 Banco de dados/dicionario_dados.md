@@ -19,6 +19,7 @@
 | email | VARCHAR(150) | NN, UK | Email único para login |
 | senha_hash | VARCHAR(255) | NN | Hash bcrypt (cost 12) |
 | telefone | VARCHAR(20) | | Telefone com DDD: (XX) XXXXX-XXXX |
+| cpf | VARCHAR(255) | | **LGPD: AES-256-GCM encrypted** (base64: iv:authTag:encrypted) |
 | tipo | ENUM | NN, DF('cliente') | 'cliente', 'profissional', 'estabelecimento', 'admin' |
 | estabelecimento_id | CHAR(36) | FK → estabelecimentos.id | Apenas para tipo 'estabelecimento' e 'profissional' |
 | ativo | BOOLEAN | NN, DF(TRUE) | Soft delete |
@@ -55,7 +56,7 @@
 | horario_funcionamento | JSON | | Horários por dia: {"1": {"abre": "08:00", "fecha": "20:00"}} |
 | permite_auto_edicao | BOOLEAN | DF(FALSE) | Cliente edita próprio agendamento |
 | configuracao_pix_modo | ENUM | DF('opcional') | 'obrigatorio', 'opcional', 'desativado' |
-| configuracao_pix_chave | VARCHAR(100) | | Chave PIX (email, telefone, CPF, aleatória) |
+| configuracao_pix_chave | VARCHAR(255) | | **LGPD: AES-256-GCM encrypted** Chave PIX (email, telefone, CPF, aleatória) |
 | configuracao_pix_percentual_sinal | INT | DF(0) | % de sinal no agendamento (0-100) |
 | seguidores | INT | DF(0) | Contador de seguidores |
 | taxa_fidelidade | INT | DF(0) | % desconto fidelidade (0-100) |

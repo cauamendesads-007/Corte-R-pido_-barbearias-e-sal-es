@@ -6,9 +6,7 @@
 
 import React, { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Icone } from './Icone';
-import { CONFIG_TOAST_MAP } from './Toast.constantes';
-import { useToast } from './Toast.hooks';
+import { ICONES } from '@/constantes';
 import './Toast.css';
 
 export interface ToastProps {
@@ -57,7 +55,13 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
     }
   }, []);
 
-  const configTipo = CONFIG_TOAST_MAP[tipo];
+  const configTipo = {
+    info: { icone: ICONES.info, role: 'status', label: 'Informação' },
+    sucesso: { icone: ICONES.verificarCirculo, role: 'status', label: 'Sucesso' },
+    aviso: { icone: ICONES.alerta, role: 'alert', label: 'Aviso' },
+    erro: { icone: ICONES.alerta, role: 'alert', label: 'Erro' },
+    carregando: { icone: ICONES.carregando, role: 'status', label: 'Carregando' },
+  }[tipo];
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -79,7 +83,8 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
       tabIndex={-1}
     >
       <span className="toast__icone" aria-hidden="true">
-        <Icone nome={configTipo.nome} tamanho={20} />
+        {tipo === 'carregando' && <span className="toast__icone--girar">{configTipo.icone}</span>}
+        {tipo !== 'carregando' && configTipo.icone}
       </span>
       <p className="toast__mensagem">{mensagem}</p>
       {acao && (
@@ -99,7 +104,7 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
         aria-label="Fechar notificação"
         data-testid={`${testId}-fechar`}
       >
-        <Icone nome="fechar" tamanho={16} />
+        {ICONES.fechar}
       </button>
     </div>
   );
@@ -150,32 +155,4 @@ export const ToastContainer = ({
   );
 };
 
-/** Provider global de toasts (usar no App root) */
-interface ToastProviderProps {
-  children: React.ReactNode;
-  posicao?: ToastContainerProps['posicao'];
-  maximoVisiveis?: ToastContainerProps['maximoVisiveis'];
-}
 
-import { ToastContext } from './Toast.context';
-
-export const ToastProvider = ({
-  children,
-  posicao = 'base-direita',
-  maximoVisiveis = 5,
-}: ToastProviderProps) => {
-  const toast = useToast();
-
-  return (
-    <ToastContext.Provider value={toast}>
-      {children}
-      <ToastContainer
-        toasts={toast.toasts}
-        aoFechar={toast.remover}
-        posicao={posicao}
-        maximoVisiveis={maximoVisiveis}
-        data-testid="toast-container-global"
-      />
-    </ToastContext.Provider>
-  );
-};

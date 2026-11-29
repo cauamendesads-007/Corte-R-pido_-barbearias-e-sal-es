@@ -10,6 +10,7 @@ const envSchema = z.object({
   MYSQL_PASSWORD: z.string().default(''),
   MYSQL_DATABASE: z.string().default('corte_rapido_a3'),
   JWT_SECRET: z.string().min(32),
+  ENCRYPTION_KEY: z.string().min(32),
   PORT: z.coerce.number().default(3001),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });

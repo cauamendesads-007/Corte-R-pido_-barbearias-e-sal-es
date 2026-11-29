@@ -81,15 +81,16 @@
   - [ ] Slide 3: MER (1min)
   - [ ] Slide 4: Modelo Lógico 3FN (1min)
   - [ ] Slide 5: Modelo Físico MySQL 8.0+ (1.5min)
-  - [ ] Slide 6: Triggers Anti-Overbooking (1min)
-  - [ ] Slide 7: Dados de Teste (1min)
-  - [ ] Slide 8: 8 Consultas DQL (2min)
-  - [ ] Slide 9: Integração Backend (30s)
-  - [ ] Slide 10: Próximos Passos (30s)
+  - [ ] Slide 6: **Segurança e LGPD - Criptografia AES-256-GCM (1min)**
+  - [ ] Slide 7: Triggers Anti-Overbooking (1min)
+  - [ ] Slide 8: Dados de Teste (1min)
+  - [ ] Slide 9: 8 Consultas DQL (2min)
+  - [ ] Slide 10: Integração Backend (30s)
+  - [ ] Slide 11: Próximos Passos (30s)
   - [ ] FAQ de backup (5 perguntas)
 
 - [ ] **slides.pdf** ou **slides.pptx** - Slides visuais
-  - [ ] 10 slides + capa
+  - [ ] 11 slides + capa
   - [ ] Diagramas (MER, Lógico) como imagens
   - [ ] Código SQL formatado (monospace, destaque)
   - [ ] Tabelas de resultados esperados

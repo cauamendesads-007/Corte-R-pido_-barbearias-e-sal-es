@@ -137,7 +137,39 @@ INDEX idx_feed_data (data_criacao DESC)
 
 ---
 
-## Slide 6: Triggers Anti-Overbooking (1 minuto)
+## Slide 6: Segurança e LGPD - Criptografia AES-256-GCM (1 minuto)
+
+**Conformidade LGPD (Lei 13.709/2018):**
+- **Art. 12**: Dados sensíveis criptografados em repouso
+- **Art. 46**: Medidas técnicas de segurança (criptografia forte)
+- **Art. 48**: Detecção de vazamento (auth tag GCM)
+
+**Campos Criptografados:**
+
+| Tabela | Campo | Tipo Dado | Justificativa LGPD |
+|--------|-------|-----------|-------------------|
+| `usuarios` | `cpf` | VARCHAR(255) | Dado sensível (Art. 5º, II) |
+| `estabelecimentos` | `configuracao_pix_chave` | VARCHAR(255) | Dado financeiro sensível |
+
+**Implementação AES-256-GCM:**
+```typescript
+// Cada criptografia gera IV único (segurança semântica)
+const { encrypted, iv, authTag } = encrypt(plaintext, key);
+// Armazenado como: base64(iv):base64(authTag):base64(encrypted)
+// Descriptografia falha se QUALQUER parte for alterada (integridade)
+```
+
+**Parâmetros:**
+- Algoritmo: `aes-256-gcm` (autenticado + confidencial)
+- IV: 12 bytes aleatórios por operação
+- Auth Tag: 16 bytes (detecta tampering)
+- Chave: 32 bytes via scrypt(ENCRYPTION_KEY, salt fixo)
+
+**Fala:** "LGPD exige proteção de dados sensíveis. CPF e Chave PIX são criptografados com AES-256-GCM - modo autenticado que garante confidencialidade E integridade. Cada gravação usa IV único, então mesmo CPF gera ciphertexts diferentes. Se alguém alterar o banco, a descriptografia falha e sabemos que houve vazamento."
+
+---
+
+## Slide 7: Triggers Anti-Overbooking (1 minuto)
 
 **Código do Trigger (BEFORE INSERT):**
 ```sql
@@ -171,7 +203,7 @@ END;
 
 ---
 
-## Slide 7: Dados de Teste - Cenário Real (1 minuto)
+## Slide 8: Dados de Teste - Cenário Real (1 minuto)
 
 **3 Estabelecimentos em Belo Horizonte:**
 1. **Barbearia do Carlos** (Centro) - Tradicional, PIX obrigatório 50%, 4.8★
@@ -193,7 +225,7 @@ END;
 
 ---
 
-## Slide 8: 8 Consultas Estratégicas DQL (2 minutos)
+## Slide 9: 8 Consultas Estratégicas DQL (2 minutos)
 
 | # | Consulta | Uso no Sistema | Complexidade |
 |---|---|---|---|
@@ -220,7 +252,7 @@ Detecta se preço do serviço mudou após agendamento.
 
 ---
 
-## Slide 9: Integração Backend - Repository Pattern (30 segundos)
+## Slide 10: Integração Backend - Repository Pattern (30 segundos)
 
 **Arquitetura em Camadas:**
 ```
@@ -265,7 +297,7 @@ async function criarComItens(data, itens) {
 
 ---
 
-## Slide 10: Próximos Passos e Encerramento (30 segundos)
+## Slide 11: Próximos Passos e Encerramento (30 segundos)
 
 **Roadmap:**
 1. ✅ Banco MySQL 8.0+ (DDL, DML, DQL, Triggers)

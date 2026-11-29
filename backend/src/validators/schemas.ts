@@ -5,6 +5,7 @@ export const cadastroSchema = z.object({
   email: z.string().email(),
   senha: z.string().min(8).max(100).regex(/[A-Za-z]/).regex(/[0-9]/),
   telefone: z.string().regex(/^\(\d{2}\) \d{5}-\d{4}$/).optional(),
+  cpf: z.string().regex(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/).optional(), // LGPD: encrypted before storage
   tipo: z.enum(['cliente', 'profissional', 'estabelecimento']),
   estabelecimentoId: z.string().uuid().optional(),
 });

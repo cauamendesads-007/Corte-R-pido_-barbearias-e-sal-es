@@ -22,8 +22,8 @@ import {
   Avatar,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import './Configuracoes.css';
 
 const Configuracoes = () => {
@@ -70,7 +70,7 @@ const Configuracoes = () => {
     try {
       await atualizarPerfil({ nome, bio, whatsapp, cidade, avatar: avatarPreview || undefined });
       sucesso('Perfil atualizado com sucesso');
-    } catch {
+    } catch (_) { void _;
       setErro('Erro ao atualizar perfil');
     } finally {
       setCarregando(false);
@@ -94,7 +94,7 @@ const Configuracoes = () => {
       setSenhaAtual('');
       setNovaSenha('');
       setConfirmarNovaSenha('');
-    } catch {
+    } catch (_) { void _;
       setErro('Erro ao alterar senha. Verifique a senha atual.');
     } finally {
       setCarregando(false);
@@ -106,7 +106,7 @@ const Configuracoes = () => {
     try {
       await excluirConta();
       sucesso('Conta excluída');
-    } catch {
+    } catch (_) { void _;
       toastErro('Erro ao excluir conta');
     } finally {
       setCarregando(false);
@@ -135,58 +135,48 @@ const Configuracoes = () => {
           <button
             role="tab"
             aria-selected={abaAtiva === 'perfil'}
-            aria-controls="painel-perfil"
-            id="aba-perfil"
             onClick={() => setAbaAtiva('perfil')}
             className={abaAtiva === 'perfil' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <span aria-hidden="true"><Icone nome="usuario" tamanho={18} /></span> Perfil
+            {ICONES.usuario} Perfil
           </button>
           <button
             role="tab"
             aria-selected={abaAtiva === 'notificacoes'}
-            aria-controls="painel-notificacoes"
-            id="aba-notificacoes"
             onClick={() => setAbaAtiva('notificacoes')}
             className={abaAtiva === 'notificacoes' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <span aria-hidden="true"><Icone nome="sino" tamanho={18} /></span> Notificações
+            {ICONES.sino} Notificações
           </button>
           <button
             role="tab"
             aria-selected={abaAtiva === 'privacidade'}
-            aria-controls="painel-privacidade"
-            id="aba-privacidade"
             onClick={() => setAbaAtiva('privacidade')}
             className={abaAtiva === 'privacidade' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <span aria-hidden="true"><Icone nome="cadeado" tamanho={18} /></span> Privacidade
+            {ICONES.cadeado} Privacidade
           </button>
           <button
             role="tab"
             aria-selected={abaAtiva === 'aparencia'}
-            aria-controls="painel-aparencia"
-            id="aba-aparencia"
             onClick={() => setAbaAtiva('aparencia')}
             className={abaAtiva === 'aparencia' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <span aria-hidden="true"><Icone nome="tema" tamanho={18} /></span> Aparência
+            {ICONES.tema} Aparência
           </button>
           <button
             role="tab"
             aria-selected={abaAtiva === 'conta'}
-            aria-controls="painel-conta"
-            id="aba-conta"
             onClick={() => setAbaAtiva('conta')}
             className={abaAtiva === 'conta' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <span aria-hidden="true"><Icone nome="configuracoes" tamanho={18} /></span> Conta
+            {ICONES.configuracoes} Conta
           </button>
         </nav>
 
-        <main className="configuracoes__conteudo" role="main">
+        <main className="configuracoes__conteudo" role="tabpanel" aria-label={`Configurações de ${abaAtiva}`}>
           {/* Perfil */}
-          <section className="configuracoes__painel" role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil" hidden={abaAtiva !== 'perfil'}>
+          {abaAtiva === 'perfil' && (
             <form onSubmit={(e) => { e.preventDefault(); handleSalvarPerfil(); }} className="configuracoes__form">
               <Cartao variante="padrao">
                 <CartaoCabecalho>
@@ -202,7 +192,7 @@ const Configuracoes = () => {
                     />
                     <label className="configuracoes__avatar-label">
                       <input type="file" accept="image/*" onChange={handleAvatarChange} hidden />
-                      <Icone nome="camera" tamanho={16} /> Alterar foto
+                      {ICONES.camera} Alterar foto
                     </label>
                   </div>
 
@@ -249,97 +239,95 @@ const Configuracoes = () => {
                 </CartaoCorpo>
               </Cartao>
             </form>
-          </section>
+          )}
 
           {/* Notificações */}
-          <section className="configuracoes__painel" role="tabpanel" id="painel-notificacoes" aria-labelledby="aba-notificacoes" hidden={abaAtiva !== 'notificacoes'}>
+          {abaAtiva === 'notificacoes' && (
             <Cartao variante="padrao">
               <CartaoCabecalho>
                 <h2>Preferências de notificação</h2>
               </CartaoCabecalho>
               <CartaoCorpo>
-                <fieldset className="configuracoes__toggle-grupo">
-                  <legend>Preferências de notificação</legend>
+                <div className="configuracoes__toggle-grupo">
                   <Toggle
                     rotulo="Lembretes de agendamento"
                     descricao="Receber avisos antes dos seus horários marcados"
-                    verificado={notifAgendamentos}
+                    _verificado={notifAgendamentos}
                     aoAlterar={setNotifAgendamentos}
                     data-testid="toggle-agendamentos"
                   />
                   <Toggle
                     rotulo="Mensagens e conversas"
                     descricao="Notificações quando receber mensagens de barbeiros"
-                    verificado={notifMensagens}
+                    _verificado={notifMensagens}
                     aoAlterar={setNotifMensagens}
                     data-testid="toggle-mensagens"
                   />
                   <Toggle
                     rotulo="Promoções e novidades"
                     descricao="Ofertas especiais e atualizações da plataforma"
-                    verificado={notifPromocoes}
+                    _verificado={notifPromocoes}
                     aoAlterar={setNotifPromocoes}
                     data-testid="toggle-promocoes"
                   />
                   <Toggle
                     rotulo="Notificações via WhatsApp"
                     descricao="Enviar lembretes e confirmações pelo WhatsApp"
-                    verificado={notifWhatsApp}
+                    _verificado={notifWhatsApp}
                     aoAlterar={setNotifWhatsApp}
                     data-testid="toggle-whatsapp"
                   />
-                </fieldset>
+                </div>
               </CartaoCorpo>
             </Cartao>
-          </section>
+          )}
 
           {/* Privacidade */}
-          <section className="configuracoes__painel" role="tabpanel" id="painel-privacidade" aria-labelledby="aba-privacidade" hidden={abaAtiva !== 'privacidade'}>
+          {abaAtiva === 'privacidade' && (
             <Cartao variante="padrao">
               <CartaoCabecalho>
                 <h2>Privacidade e visibilidade</h2>
               </CartaoCabecalho>
               <CartaoCorpo>
-                <fieldset className="configuracoes__toggle-grupo">
-                  <legend>Visibilidade do perfil</legend>
+                <div className="configuracoes__toggle-grupo">
                   <Toggle
                     rotulo="Perfil público"
                     descricao="Permitir que outros usuários vejam seu perfil e avaliações"
-                    verificado={perfilPublico}
+                    _verificado={perfilPublico}
                     aoAlterar={setPerfilPublico}
                     data-testid="toggle-perfil-publico"
                   />
                   <Toggle
                     rotulo="Mostrar minhas avaliações"
                     descricao="Exibir suas avaliações publicamente no perfil"
-                    verificado={mostrarAvaliacoes}
+                    _verificado={mostrarAvaliacoes}
                     aoAlterar={setMostrarAvaliacoes}
                     data-testid="toggle-avaliacoes"
                   />
                   <Toggle
                     rotulo="Histórico de agendamentos visível"
                     descricao="Permitir que barbeiros vejam seu histórico"
-                    verificado={historicoVisivel}
+                    _verificado={historicoVisivel}
                     aoAlterar={setHistoricoVisivel}
                     data-testid="toggle-historico"
                   />
-                </fieldset>
+                </div>
 
-                <section className="configuracoes__secao">
+                <div className="configuracoes__secao">
                   <h3>Dados da conta</h3>
                   <p className="configuracoes__descricao">
                     Gerencie seus dados pessoais e solicite a exclusão conforme a LGPD.
                   </p>
-                  <BotaoSecundario iconeEsquerda={<Icone nome="setaBaixo" tamanho={16} />} aoClicar={() => { /* TODO: exportar dados */ }}>
+                  <BotaoSecundario iconeEsquerda={ICONES.setaBaixo} aoClicar={() => { /* TODO: exportar dados */ }}>
                     Baixar meus dados
                   </BotaoSecundario>
-                </section>
+                </div>
               </CartaoCorpo>
             </Cartao>
-          </section>
+          )}
 
           {/* Aparência */}
-          <section className="configuracoes__painel" role="tabpanel" id="painel-aparencia" aria-labelledby="aba-aparencia" hidden={abaAtiva !== 'aparencia'}>
+          {abaAtiva === 'aparencia' && (
             <Cartao variante="padrao">
               <CartaoCabecalho>
                 <h2>Tema e exibição</h2>
@@ -349,9 +337,9 @@ const Configuracoes = () => {
                   <legend>Tema</legend>
                   <ChipGrupo
                     opcoes={[
-                      { valor: 'claro', rotulo: 'Claro', icone: <Icone nome="sol" tamanho={16} /> },
-                      { valor: 'escuro', rotulo: 'Escuro', icone: <Icone nome="lua" tamanho={16} /> },
-                      { valor: 'sistema', rotulo: 'Sistema', icone: <Icone nome="monitor" tamanho={16} /> },
+                      { valor: 'claro', rotulo: 'Claro', icone: ICONES.sol },
+                      { valor: 'escuro', rotulo: 'Escuro', icone: ICONES.lua },
+                      { valor: 'sistema', rotulo: 'Sistema', icone: ICONES.monitor },
                     ]}
                     selecionados={[tema]}
                     aoAlterar={(v: string[]) => setTema(v[0] as 'claro' | 'escuro' | 'sistema')}
@@ -361,26 +349,25 @@ const Configuracoes = () => {
                   />
                 </fieldset>
 
-                <fieldset className="configuracoes__toggle-grupo">
-                  <legend>Exibição</legend>
+                <div className="configuracoes__toggle-grupo">
                   <Toggle
                     rotulo="Fonte maior"
                     descricao="Aumentar tamanho do texto em toda a aplicação"
-                    verificado={fonteGrande}
+                    _verificado={fonteGrande}
                     aoAlterar={setFonteGrande}
                     data-testid="toggle-fonte-grande"
                   />
                   <Toggle
                     rotulo="Reduzir animações"
                     descricao="Desativar transições e animações para melhor desempenho"
-                    verificado={reduzirAnimacoes}
+                    _verificado={reduzirAnimacoes}
                     aoAlterar={setReduzirAnimacoes}
                     data-testid="toggle-reduzir-animacoes"
                   />
-                </fieldset>
+                </div>
               </CartaoCorpo>
             </Cartao>
-          </section>
+          )}
 
           {/* Conta */}
           {abaAtiva === 'conta' && (
@@ -441,7 +428,7 @@ const Configuracoes = () => {
                   </p>
                   <BotaoPerigo
                     aoClicar={() => setMostrarModalExcluir(true)}
-                    iconeEsquerda={<Icone nome="lixeira" tamanho={16} />}
+                    iconeEsquerda={ICONES.lixeira}
                     data-testid="btn-excluir-conta"
                   >
                     Excluir minha conta
@@ -459,7 +446,7 @@ const Configuracoes = () => {
                   </p>
                   <BotaoSecundario
                     aoClicar={sair}
-                    iconeEsquerda={<Icone nome="sair" tamanho={16} />}
+                    iconeEsquerda={ICONES.sair}
                     carregando={carregando}
                     data-testid="btn-sair"
                   >

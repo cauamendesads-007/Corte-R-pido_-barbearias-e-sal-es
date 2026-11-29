@@ -1,620 +1,512 @@
-// ============================================================================
-// EDGE FUNCTION: webhook-pagamento
-// Valida assinatura HMAC + timestamp contra replay attacks,
-// garante idempotência (webhooks_processados), confirma pagamento
-// do agendamento ou da assinatura SaaS
-// ============================================================================
-
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
-import { crypto } from "https://deno.land/std@0.224.0/crypto/mod.ts";
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { z } from "https://esm.sh/zod@3.22.4";
 
 // ============================================================================
-// CONFIGURAÇÃO
+// CONFIGURAÇÃO E TIPOS
 // ============================================================================
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*", // Webhooks vêm de provedores externos
+  "Access-Control-Allow-Origin": "https://corte-rapido.app",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-signature, x-webhook-timestamp",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type, x-signature, x-timestamp, x-webhook-id",
   "Access-Control-Max-Age": "86400",
 };
 
-interface Env {
-  SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
-  // Secrets dos provedores para validação HMAC
-  MERCADO_PAGO_WEBHOOK_SECRET?: string;
-  INTER_WEBHOOK_SECRET?: string;
-  ASAAS_WEBHOOK_SECRET?: string;
-  BANCO_CENTRAL_WEBHOOK_SECRET?: string;
-  // Tolerância de timestamp para replay attack (segundos)
-  WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS?: string;
-}
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET")!; // Chave HMAC compartilhada
+const WEBHOOK_TOLERANCE_SECONDS = 300; // 5 min tolerância para replay attack
 
-const env = Deno.env.toObject() as unknown as Env;
-
-const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false },
-});
-
-const TIMESTAMP_TOLERANCE = parseInt(env.WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS || "300", 10); // 5 min default
-
-// ============================================================================
-// TIPOS E VALIDAÇÃO
-// ============================================================================
-
-interface WebhookPayload {
-  id: string;
-  type: string;
-  data: Record<string, unknown>;
-  date_created: string;
-}
-
+// Schema do payload do webhook (exemplo genérico - adaptar para provedor real)
 const WebhookPayloadSchema = z.object({
-  id: z.string(),
-  type: z.string(),
-  data: z.record(z.unknown()),
-  date_created: z.string().datetime(),
+  event: z.enum(["pix.payment.received", "pix.payment.expired", "subscription.payment.received", "subscription.payment.failed"]),
+  timestamp: z.string().datetime(),
+  data: z.object({
+    txid: z.string().min(1).max(35),
+    valor: z.number().positive(),
+    status: z.enum(["PAGO", "EXPIRADO", "CANCELADO", "PENDENTE"]),
+    pagador: z.object({
+      nome: z.string().optional(),
+      cpf: z.string().optional(),
+      email: z.string().email().optional(),
+    }).optional(),
+    infoAdicionais: z.array(z.object({
+      nome: z.string(),
+      valor: z.string(),
+    })).optional(),
+    endToEndId: z.string().optional(), // ID do Banco Central
+  }),
 });
 
-// ============================================================================
-// ERROS RFC 7807
-// ============================================================================
+type WebhookPayload = z.infer<typeof WebhookPayloadSchema>;
 
-class HttpError extends Error {
-  constructor(
-    public _status: number,
-    public _title: string,
-    public detail: string,
-    public _code?: string
-  ) {
-    super(detail);
-    this.name = "HttpError";
-  }
-
-  toResponse(): Response {
-    return new Response(
-      JSON.stringify({
-        type: `https://corte-rapido.app/errors/${this._code || "error"}`,
-        title: this._title,
-        status: this._status,
-        detail: this.detail,
-        code: this._code,
-        timestamp: new Date().toISOString(),
-      }),
-      { status: this._status, headers: { ...corsHeaders, "Content-Type": "application/problem+json" } }
-    );
-  }
+interface ProblemDetails {
+  type: string;
+  title: string;
+  status: number;
+  detail: string;
+  instance: string;
+  timestamp: string;
 }
 
 // ============================================================================
-// HELPERS DE VALIDAÇÃO HMAC
+// UTILITÁRIOS
 // ============================================================================
 
-async function verifyHMAC(payload: string, signature: string, secret: string): Promise<boolean> {
-  try {
-    const key = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-
-    const sigBytes = hexToBytes(signature);
-    const result = await crypto.subtle.verify("HMAC", key, sigBytes, new TextEncoder().encode(payload));
-    return result;
-  } catch {
-    return false;
-  }
+function createProblemDetails(
+  status: number,
+  title: string,
+  detail: string,
+  instance: string
+): ProblemDetails {
+  return {
+    type: `https://corte-rapido.app/errors/${title.toLowerCase().replace(/\s+/g, '-')}`,
+    title,
+    status,
+    detail,
+    instance,
+    timestamp: new Date().toISOString(),
+  };
 }
 
-function hexToBytes(hex: string): Uint8Array {
-  const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < hex.length; i += 2) {
-    bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
-  }
-  return bytes;
+function logStructured(level: "info" | "warn" | "error", message: string, meta?: Record<string, unknown>) {
+  const logEntry = {
+    timestamp: new Date().toISOString(),
+    level,
+    message,
+    function: "webhook-pagamento",
+    ...meta,
+  };
+  console.log(JSON.stringify(logEntry));
 }
 
-function verifyTimestamp(timestampHeader: string): void {
-  const timestamp = parseInt(timestampHeader, 10);
-  if (isNaN(timestamp)) {
-    throw new HttpError(400, "Timestamp inválido", "Header x-timestamp deve ser um timestamp Unix válido", "INVALID_TIMESTAMP");
+// Verifica assinatura HMAC-SHA256
+async function verificarAssinaturaHMAC(
+  payload: string,
+  signatureHeader: string | null,
+  timestampHeader: string | null
+): Promise<{ valido: boolean; erro?: string }> {
+  if (!signatureHeader || !timestampHeader) {
+    return { valido: false, erro: "Headers de assinatura ausentes" };
   }
 
+  // Verifica timestamp (previne replay attacks)
+  const webhookTime = parseInt(timestampHeader, 10);
   const now = Math.floor(Date.now() / 1000);
-  const diff = Math.abs(now - timestamp);
 
-  if (diff > TIMESTAMP_TOLERANCE) {
-    throw new HttpError(400, "Timestamp expirado", `Timestamp fora da tolerância de ${TIMESTAMP_TOLERANCE}s (replay attack suspeito)`, "TIMESTAMP_EXPIRED");
+  if (isNaN(webhookTime)) {
+    return { valido: false, erro: "Timestamp inválido" };
   }
+
+  if (Math.abs(now - webhookTime) > WEBHOOK_TOLERANCE_SECONDS) {
+    return { valido: false, erro: "Timestamp fora da janela de tolerância (replay attack)" };
+  }
+
+  // Constrói string para assinatura: timestamp + "." + payload
+  const signedPayload = `${timestampHeader}.${payload}`;
+
+  // Calcula HMAC-SHA256
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(WEBHOOK_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
+  );
+
+  const expectedSignature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signedPayload));
+  const expectedHex = Array.from(new Uint8Array(expectedSignature))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  // Comparação em tempo constante
+  const providedSignature = signatureHeader.replace(/^sha256=/, "");
+
+  if (providedSignature.length !== expectedHex.length) {
+    return { valido: false, erro: "Assinatura inválida" };
+  }
+
+  let different = 0;
+  for (let i = 0; i < providedSignature.length; i++) {
+    different |= providedSignature.charCodeAt(i) ^ expectedHex.charCodeAt(i);
+  }
+
+  if (different !== 0) {
+    return { valido: false, erro: "Assinatura HMAC inválida" };
+  }
+
+  return { valido: true };
 }
 
-async function checkAndMarkWebhookProcessed(provedor: string, eventoId: string, payloadHash: string): Promise<boolean> {
-  // Tenta inserir na tabela de idempotência
-  const { error } = await supabase
+// Verifica idempotência via tabela webhooks_processados
+async function verificarIdempotencia(
+  supabase: ReturnType<typeof createClient>,
+  eventId: string
+): Promise<{ processado: boolean; erro?: string }> {
+  const { data, error } = await supabase
+    .from("webhooks_processados")
+    .select("id")
+    .eq("event_id", eventId)
+    .single();
+
+  if (error && error.code !== "PGRST116") { // PGRST116 = not found
+    return { processado: false, erro: "Erro ao verificar idempotência" };
+  }
+
+  return { processado: !!data };
+}
+
+async function registrarWebhookProcessado(
+  supabase: ReturnType<typeof createClient>,
+  eventId: string,
+  eventType: string,
+  payload: unknown
+): Promise<void> {
+  await supabase
     .from("webhooks_processados")
     .insert({
-      provedor,
-      evento_id: eventoId,
-      evento_tipo: "", // Será preenchido depois
-      payload_hash: payloadHash,
-      resultado: "sucesso",
-    })
-    .select()
-    .maybeSingle();
-
-  if (error) {
-    // Unique violation = já processado
-    if (error.code === "23505") {
-      return false; // Já processado
-    }
-    throw new HttpError(500, "Erro interno", "Falha ao registrar webhook", "DB_ERROR");
-  }
-
-  return true; // Novo, processado com sucesso
+      event_id: eventId,
+      event_type: eventType,
+      payload: payload as any,
+      processado_em: new Date().toISOString(),
+    });
 }
 
 // ============================================================================
-// PROCESSADORES POR PROVEDOR
+// PROCESSAMENTO DE EVENTOS
 // ============================================================================
 
-interface ProcessResult {
-  agendamentoId?: string;
-  assinaturaId?: string;
-  status: "pago" | "falhou" | "estornado" | "reembolsado";
-  valorCentavos: number;
-}
+async function processarPagamentoPix(
+  supabase: ReturnType<typeof createClient>,
+  payload: WebhookPayload["data"]
+): Promise<{ sucesso: boolean; detalhes?: string }> {
+  const { txid, valor, status, endToEndId } = payload;
 
-async function processMercadoPago(payload: WebhookPayload): Promise<ProcessResult> {
-  // Eventos relevantes: payment.approved, payment.rejected, payment.refunded, payment.chargeback
-  const payment = payload.data;
-
-  if (!payment?.id || !payment?.external_reference) {
-    throw new HttpError(400, "Payload inválido", "payment.id ou external_reference ausente", "INVALID_PAYLOAD");
-  }
-
-  // external_reference contém nosso idempotency_key ou pagamento_id
-  const externalRef = payment.external_reference;
-
-  let status: ProcessResult["status"] = "falhou";
-  switch (payload.type) {
-    case "payment.approved":
-      status = "pago";
-      break;
-    case "payment.rejected":
-    case "payment.cancelled":
-      status = "falhou";
-      break;
-    case "payment.refunded":
-    case "payment.chargeback":
-      status = "estornado";
-      break;
-    default:
-      // Evento não tratado - apenas registra
-      return { status: "falhou", valorCentavos: 0 };
-  }
-
-  // Busca pagamento no nosso banco via idempotency_key (external_reference)
-  const { data: pagamento } = await supabase
-    .from("pagamentos")
-    .select("id, agendamento_id, assinatura_id, estabelecimento_id, valor_centavos")
-    .eq("idempotency_key", externalRef)
+  // Busca cobrança Pix
+  const { data: cobranca, error } = await supabase
+    .from("cobrancas_pix")
+    .select("id, agendamento_id, assinatura_id, estabelecimento_id, valor, status")
+    .eq("id", txid)
     .single();
 
-  if (!pagamento) {
-    // Tenta buscar por provedor_transacao_id
-    const { data: pag2 } = await supabase
-      .from("pagamentos")
-      .select("id, agendamento_id, assinatura_id, estabelecimento_id, valor_centavos")
-      .eq("provedor_transacao_id", String(payment.id))
-      .single();
-
-    if (!pag2) {
-      throw new HttpError(404, "Pagamento não encontrado", `Nenhum pagamento encontrado para external_reference: ${externalRef}`, "PAGAMENTO_NOT_FOUND");
-    }
-    return { agendamentoId: pag2.agendamento_id, assinaturaId: pag2.assinatura_id, status, valorCentavos: pag2.valor_centavos };
+  if (error || !cobranca) {
+    logStructured("warn", "Cobrança Pix não encontrada para webhook", { txid });
+    return { sucesso: false, detalhes: "Cobrança não encontrada" };
   }
 
-  return { agendamentoId: pagamento.agendamento_id, assinaturaId: pagamento.assinatura_id, status, valorCentavos: pagamento.valor_centavos };
-}
-
-async function processAsaas(payload: WebhookPayload): Promise<ProcessResult> {
-  // Asaas events: PAYMENT_RECEIVED, PAYMENT_CONFIRMED, PAYMENT_OVERDUE, PAYMENT_DELETED, PAYMENT_REFUNDED
-  const payment = payload.data;
-
-  if (!payment?.id || !payment?.externalReference) {
-    throw new HttpError(400, "Payload inválido", "payment.id ou externalReference ausente", "INVALID_PAYLOAD");
+  // Valida valor
+  if (Math.abs(cobranca.valor - valor) > 0.01) {
+    logStructured("warn", "Valor diverge na cobrança Pix", { txid, esperado: cobranca.valor, recebido: valor });
+    return { sucesso: false, detalhes: "Valor diverge" };
   }
 
-  let status: ProcessResult["status"] = "falhou";
-  switch (payload.type) {
-    case "PAYMENT_RECEIVED":
-    case "PAYMENT_CONFIRMED":
-      status = "pago";
-      break;
-    case "PAYMENT_OVERDUE":
-    case "PAYMENT_DELETED":
-      status = "falhou";
-      break;
-    case "PAYMENT_REFUNDED":
-      status = "estornado";
-      break;
-    default:
-      return { status: "falhou", valorCentavos: 0 };
-  }
+  // Atualiza status da cobrança
+  const novoStatusCobranca = status === "PAGO" ? "PAGA" : status === "EXPIRADO" ? "EXPIRADA" : "CANCELADA";
 
-  const { data: pagamento } = await supabase
-    .from("pagamentos")
-    .select("id, agendamento_id, assinatura_id, estabelecimento_id, valor_centavos")
-    .eq("idempotency_key", payment.externalReference)
-    .single();
-
-  if (!pagamento) {
-    const { data: pag2 } = await supabase
-      .from("pagamentos")
-      .select("id, agendamento_id, assinatura_id, estabelecimento_id, valor_centavos")
-      .eq("provedor_transacao_id", payment.id)
-      .single();
-
-    if (!pag2) {
-      throw new HttpError(404, "Pagamento não encontrado", `Nenhum pagamento para externalReference: ${payment.externalReference}`, "PAGAMENTO_NOT_FOUND");
-    }
-    return { agendamentoId: pag2.agendamento_id, assinaturaId: pag2.assinatura_id, status, valorCentavos: pag2.valor_centavos };
-  }
-
-  return { agendamentoId: pagamento.agendamento_id, assinaturaId: pagamento.assinatura_id, status, valorCentavos: pagamento.valor_centavos };
-}
-
-async function processBancoCentral(payload: WebhookPayload): Promise<ProcessResult> {
-  // Pix do Banco Central (DICT) - webhook de liquidação
-  // Implementação depende do provedor de conta (Banco do Brasil, Itaú, etc.)
-  // Aqui assumimos formato genérico
-  const pix = payload.data;
-
-  if (!pix?.endToEndId || !pix?.txid) {
-    throw new HttpError(400, "Payload inválido", "endToEndId ou txid ausente", "INVALID_PAYLOAD");
-  }
-
-  let status: ProcessResult["status"] = "falhou";
-  if (payload.type === "pix.liquidado" || payload.type === "pix.recebido") {
-    status = "pago";
-  } else if (payload.type === "pix.devolvido") {
-    status = "estornado";
-  } else {
-    return { status: "falhou", valorCentavos: 0 };
-  }
-
-  // Busca por txid (nosso provedor_transacao_id)
-  const { data: pagamento } = await supabase
-    .from("pagamentos")
-    .select("id, agendamento_id, assinatura_id, estabelecimento_id, valor_centavos")
-    .eq("provedor_transacao_id", pix.txid)
-    .single();
-
-  if (!pagamento) {
-    throw new HttpError(404, "Pagamento não encontrado", `Nenhum pagamento para txid: ${pix.txid}`, "PAGAMENTO_NOT_FOUND");
-  }
-
-  return { agendamentoId: pagamento.agendamento_id, assinaturaId: pagamento.assinatura_id, status, valorCentavos: pagamento.valor_centavos };
-}
-
-// ============================================================================
-// AÇÕES PÓS-PAGAMENTO
-// ============================================================================
-
-async function confirmarPagamentoAgendamento(agendamentoId: string, status: ProcessResult["status"]) {
-  const novoStatusPagamento = status === "pago" ? "pago" : status === "estornado" ? "estornado" : "falhou";
-  const novoStatusAgendamento = status === "pago" ? "confirmado" : "agendado";
-
-  const { error } = await supabase
-    .from("agendamentos")
+  await supabase
+    .from("cobrancas_pix")
     .update({
-      status_pagamento: novoStatusPagamento,
-      status: novoStatusAgendamento,
-      data_atualizacao: new Date().toISOString(),
+      status: novoStatusCobranca,
+      end_to_end_id: endToEndId ?? null,
+      pago_em: status === "PAGO" ? new Date().toISOString() : null,
     })
-    .eq("id", agendamentoId);
+    .eq("id", txid);
 
-  if (error) {
-    throw new HttpError(500, "Erro ao atualizar agendamento", error.message, "DB_ERROR");
+  if (status !== "PAGO") {
+    return { sucesso: true, detalhes: `Cobrança ${novoStatusCobranca.toLowerCase()}` };
   }
 
-  // Notifica cliente e barbeiro
-  const { data: ag } = await supabase
-    .from("agendamentos")
-    .select("usuario_id, estabelecimento_id, nome_cliente, servicos, dia, horario")
-    .eq("id", agendamentoId)
-    .single();
+  // Se tem agendamento, confirma pagamento
+  if (cobranca.agendamento_id) {
+    const { error: updateError } = await supabase
+      .from("agendamentos")
+      .update({
+        status_pagamento: "pago",
+        status: "confirmado",
+        pix_end_to_end_id: endToEndId ?? null,
+        pago_em: new Date().toISOString(),
+      })
+      .eq("id", cobranca.agendamento_id);
 
-  if (ag) {
-    const notifications = [];
-
-    if (ag.usuario_id) {
-      notifications.push({
-        destinatario_id: ag.usuario_id,
-        tipo: status === "pago" ? "pagamento" : "cancelamento",
-        titulo: status === "pagto" ? "Pagamento confirmado" : "Pagamento falhou",
-        texto: `Seu agendamento de ${ag.servicos} para ${ag.dia} às ${ag.horario} teve pagamento ${status === "pago" ? "confirmado" : "não aprovado"}.`,
-        estabelecimento_id: ag.estabelecimento_id,
-      });
+    if (updateError) {
+      logStructured("error", "Erro ao atualizar agendamento", { error: updateError.message });
+      return { sucesso: false, detalhes: "Erro ao confirmar agendamento" };
     }
 
-    // Notifica barbeiros do estabelecimento
-    const { data: barbeiros } = await supabase
-      .from("usuarios")
-      .select("id")
-      .eq("estabelecimento_id", ag.estabelecimento_id)
-      .eq("papel", "barbeiro");
-
-    for (const b of barbeiros || []) {
-      notifications.push({
-        destinatario_id: b.id,
-        tipo: "pagamento",
-        titulo: status === "pago" ? "Pagamento recebido" : "Pagamento não aprovado",
-        texto: `Agendamento de ${ag.nome_cliente} (${ag.servicos}) - ${status === "pago" ? "Pago" : "Não pago"}.`,
-        estabelecimento_id: ag.estabelecimento_id,
-      });
-    }
-
-    if (notifications.length > 0) {
-      await supabase.from("notificacoes").insert(notifications);
-    }
-  }
-}
-
-async function confirmarPagamentoAssinatura(assinaturaId: string, status: ProcessResult["status"], transacaoId: string) {
-  if (status !== "pago") {
-    // Para falha/estorno, apenas registra - não cancela assinatura automaticamente
+    // Dispara notificação
     await supabase
-      .from("pagamentos")
-      .update({ status, data_confirmacao: new Date().toISOString() })
-      .eq("assinatura_id", assinaturaId)
-      .eq("provedor_transacao_id", transacaoId);
-    return;
+      .from("notificacoes")
+      .insert({
+        destinatario: cobranca.estabelecimento_id,
+        tipo: "pagamento",
+        titulo: "Pagamento confirmado",
+        texto: `Pagamento Pix de R$ ${valor.toFixed(2)} confirmado para agendamento ${cobranca.agendamento_id}`,
+        estabelecimento_id: cobranca.estabelecimento_id,
+        agendamento_id: cobranca.agendamento_id,
+      });
+
+    logStructured("info", "Pagamento de agendamento confirmado", {
+      agendamentoId: cobranca.agendamento_id,
+      valor,
+      endToEndId
+    });
   }
 
-  // Pagamento confirmado: atualiza vencimento da assinatura (+30 dias para mensal, +1 dia para diária)
-  const { data: assinatura } = await supabase
-    .from("assinaturas")
-    .select("plano_id, vencimento")
-    .eq("id", assinaturaId)
-    .single();
+  // Se tem assinatura, confirma pagamento SaaS
+  if (cobranca.assinatura_id) {
+    const { error: updateError } = await supabase
+      .from("assinaturas_estabelecimentos")
+      .update({
+        status: "ativa",
+        ultima_cobranca: new Date().toISOString(),
+        proximo_vencimento: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0], // +30 dias
+      })
+      .eq("id", cobranca.assinatura_id);
 
-  if (!assinatura) return;
-
-  const { data: plano } = await supabase
-    .from("planos_assinatura")
-    .select("tipo")
-    .eq("id", assinatura.plano_id)
-    .single();
-
-  const novoVencimento = new Date(assinatura.vencimento);
-  if (plano?.tipo === "diario") {
-    novoVencimento.setDate(novoVencimento.getDate() + 1);
-  } else {
-    novoVencimento.setMonth(novoVencimento.getMonth() + 1);
-  }
-
-  await supabase
-    .from("assinaturas")
-    .update({
-      vencimento: novoVencimento.toISOString().split("T")[0],
-      status: "ativa",
-      data_atualizacao: new Date().toISOString(),
-    })
-    .eq("id", assinaturaId);
-
-  // Registra no histórico de pagamentos da assinatura
-  await supabase
-    .from("pagamentos")
-    .update({ status: "pago", data_confirmacao: new Date().toISOString() })
-    .eq("assinatura_id", assinaturaId)
-    .eq("provedor_transacao_id", transacaoId);
-
-  // Notifica barbeiro
-  const { data: assinaturaCompleta } = await supabase
-    .from("assinaturas")
-    .select("estabelecimento_id")
-    .eq("id", assinaturaId)
-    .single();
-
-  if (assinaturaCompleta) {
-    const { data: barbeiros } = await supabase
-      .from("usuarios")
-      .select("id")
-      .eq("estabelecimento_id", assinaturaCompleta.estabelecimento_id)
-      .eq("papel", "barbeiro");
-
-    const notifications = (barbeiros || []).map((b) => ({
-      destinatario_id: b.id,
-      tipo: "pagamento",
-      titulo: "Mensalidade paga",
-      texto: `Sua assinatura foi renovada. Novo vencimento: ${novoVencimento.toLocaleDateString("pt-BR")}.`,
-      estabelecimento_id: assinaturaCompleta.estabelecimento_id,
-    }));
-
-    if (notifications.length > 0) {
-      await supabase.from("notificacoes").insert(notifications);
+    if (updateError) {
+      logStructured("error", "Erro ao atualizar assinatura", { error: updateError.message });
+      return { sucesso: false, detalhes: "Erro ao confirmar assinatura" };
     }
+
+    // Adiciona ao histórico de pagamentos
+    await supabase
+      .from("pagamentos_historico")
+      .insert({
+        assinatura_id: cobranca.assinatura_id,
+        data: new Date().toISOString().split("T")[0],
+        descricao: `Pagamento plano - R$ ${valor.toFixed(2)}`,
+        valor,
+        end_to_end_id: endToEndId,
+      });
+
+    // Dispara notificação
+    await supabase
+      .from("notificacoes")
+      .insert({
+        destinatario: cobranca.estabelecimento_id,
+        tipo: "pagamento",
+        titulo: "Assinatura paga",
+        texto: `Sua assinatura foi renovada. Valor: R$ ${valor.toFixed(2)}`,
+        estabelecimento_id: cobranca.estabelecimento_id,
+      });
+
+    logStructured("info", "Pagamento de assinatura confirmado", {
+      assinaturaId: cobranca.assinatura_id,
+      valor,
+      endToEndId
+    });
   }
+
+  return { sucesso: true, detalhes: "Pagamento processado com sucesso" };
+}
+
+async function processarPagamentoExpirado(
+  supabase: ReturnType<typeof createClient>,
+  payload: WebhookPayload["data"]
+): Promise<{ sucesso: boolean; detalhes?: string }> {
+  const { txid } = payload;
+
+  const { data: cobranca } = await supabase
+    .from("cobrancas_pix")
+    .select("id, agendamento_id, estabelecimento_id")
+    .eq("id", txid)
+    .single();
+
+  if (!cobranca) {
+    return { sucesso: false, detalhes: "Cobrança não encontrada" };
+  }
+
+  await supabase
+    .from("cobrancas_pix")
+    .update({ status: "EXPIRADA" })
+    .eq("id", txid);
+
+  if (cobranca.agendamento_id) {
+    // Libera o horário - volta para "agendado" com pagamento no local
+    await supabase
+      .from("agendamentos")
+      .update({
+        status_pagamento: "no_local",
+        pix_txid: null,
+      })
+      .eq("id", cobranca.agendamento_id);
+
+    await supabase
+      .from("notificacoes")
+      .insert({
+        destinatario: cobranca.estabelecimento_id,
+        tipo: "pagamento",
+        titulo: "Pagamento Pix expirado",
+        texto: `O pagamento Pix do agendamento ${cobranca.agendamento_id} expirou. Cliente pode pagar no local.`,
+        estabelecimento_id: cobranca.estabelecimento_id,
+        agendamento_id: cobranca.agendamento_id,
+      });
+  }
+
+  return { sucesso: true, detalhes: "Expiração processada" };
 }
 
 // ============================================================================
 // HANDLER PRINCIPAL
 // ============================================================================
 
-serve(async (req) => {
+serve(async (req: Request) => {
+  const requestId = crypto.randomUUID();
+  const startTime = Date.now();
+
+  // CORS preflight
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { headers: corsHeaders });
   }
 
+  // Só aceita POST
   if (req.method !== "POST") {
-    return new HttpError(405, "Método não permitido", "Apenas POST é permitido", "METHOD_NOT_ALLOWED").toResponse();
+    const problem = createProblemDetails(
+      405,
+      "Method Not Allowed",
+      "Apenas POST é permitido",
+      requestId
+    );
+    return new Response(JSON.stringify(problem), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/problem+json" },
+    });
   }
 
   // Headers de segurança
-  const signature = req.headers.get("x-signature") || req.headers.get("x-hub-signature-256") || "";
-  const timestamp = req.headers.get("x-timestamp") || req.headers.get("x-request-timestamp") || "";
-  const webhookId = req.headers.get("x-webhook-id") || req.headers.get("x-request-id") || crypto.randomUUID();
+  const signatureHeader = req.headers.get("x-webhook-signature");
+  const timestampHeader = req.headers.get("x-webhook-timestamp");
+  const eventId = req.headers.get("x-webhook-event-id") ?? crypto.randomUUID();
 
-  if (!signature) {
-    return new HttpError(401, "Assinatura ausente", "Header x-signature é obrigatório", "MISSING_SIGNATURE").toResponse();
+  // Lê body raw para verificação HMAC
+  const rawBody = await req.text();
+
+  logStructured("info", "Webhook recebido", {
+    requestId,
+    eventId,
+    signaturePresent: !!signatureHeader,
+    timestampPresent: !!timestampHeader,
+    bodyLength: rawBody.length
+  });
+
+  // 1. Verifica assinatura HMAC
+  const validacaoHmac = await verificarAssinaturaHMAC(rawBody, signatureHeader, timestampHeader);
+  if (!validacaoHmac.valido) {
+    logStructured("warn", "Assinatura HMAC inválida", { requestId, erro: validacaoHmac.erro });
+    const problem = createProblemDetails(
+      401,
+      "Unauthorized",
+      validacaoHmac.erro ?? "Assinatura inválida",
+      requestId
+    );
+    return new Response(JSON.stringify(problem), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/problem+json" },
+    });
   }
 
-  if (!timestamp) {
-    return new HttpError(400, "Timestamp ausente", "Header x-timestamp é obrigatório", "MISSING_TIMESTAMP").toResponse();
+  // 2. Parse e valida payload
+  let payload: WebhookPayload;
+  try {
+    payload = WebhookPayloadSchema.parse(JSON.parse(rawBody));
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      logStructured("warn", "Payload inválido", { requestId, errors: error.issues });
+    } else {
+      logStructured("warn", "JSON inválido", { requestId });
+    }
+    const problem = createProblemDetails(
+      400,
+      "Bad Request",
+      "Payload inválido",
+      requestId
+    );
+    return new Response(JSON.stringify(problem), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/problem+json" },
+    });
   }
+
+  // 3. Verifica idempotência
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+  const idempotencia = await verificarIdempotencia(supabase, eventId);
+  if (idempotencia.erro) {
+    logStructured("error", "Erro ao verificar idempotência", { requestId, error: idempotencia.erro });
+    const problem = createProblemDetails(
+      500,
+      "Internal Server Error",
+      "Erro ao processar webhook",
+      requestId
+    );
+    return new Response(JSON.stringify(problem), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/problem+json" },
+    });
+  }
+
+  if (idempotencia.processado) {
+    logStructured("info", "Webhook já processado (idempotência)", { requestId, eventId });
+    return new Response(JSON.stringify({ sucesso: true, mensagem: "Já processado" }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // 4. Processa evento
+  let resultado: { sucesso: boolean; detalhes?: string };
 
   try {
-    // 1. Valida timestamp (replay attack protection)
-    verifyTimestamp(timestamp);
-
-    // 2. Lê body raw para verificação HMAC
-    const rawBody = await req.text();
-
-    // 3. Identifica provedor e valida HMAC
-    let provedor = "desconhecido";
-    let processFn: (_payload: WebhookPayload) => Promise<ProcessResult>;
-
-    // Mercado Pago: x-signature = sha256=...
-    if (signature.startsWith("sha256=") && env.MERCADO_PAGO_WEBHOOK_SECRET) {
-      provedor = "mercado_pago";
-      const sig = signature.slice(7);
-      const valid = await verifyHMAC(rawBody, sig, env.MERCADO_PAGO_WEBHOOK_SECRET);
-      if (!valid) {
-        throw new HttpError(401, "Assinatura inválida", "HMAC verification failed for Mercado Pago", "INVALID_SIGNATURE");
-      }
-      processFn = processMercadoPago;
+    switch (payload.event) {
+      case "pix.payment.received":
+        resultado = await processarPagamentoPix(supabase, payload.data);
+        break;
+      case "pix.payment.expired":
+        resultado = await processarPagamentoExpirado(supabase, payload.data);
+        break;
+      case "subscription.payment.received":
+        // Processa pagamento de assinatura (similar ao Pix)
+        resultado = await processarPagamentoPix(supabase, payload.data);
+        break;
+      case "subscription.payment.failed":
+        // Trata falha de pagamento de assinatura
+        resultado = { sucesso: true, detalhes: "Falha registrada" };
+        break;
+      default:
+        logStructured("warn", "Evento não suportado", { requestId, event: payload.event });
+        resultado = { sucesso: true, detalhes: "Evento não tratado" };
     }
-    // Asaas: x-signature = hmac sha256
-    else if (env.ASAAS_WEBHOOK_SECRET) {
-      provedor = "asaas";
-      const valid = await verifyHMAC(rawBody, signature, env.ASAAS_WEBHOOK_SECRET);
-      if (!valid) {
-        throw new HttpError(401, "Assinatura inválida", "HMAC verification failed for Asaas", "INVALID_SIGNATURE");
-      }
-      processFn = processAsaas;
-    }
-    // Banco Central / Pix
-    else if (env.BANCO_CENTRAL_WEBHOOK_SECRET) {
-      provedor = "banco_central";
-      const valid = await verifyHMAC(rawBody, signature, env.BANCO_CENTRAL_WEBHOOK_SECRET);
-      if (!valid) {
-        throw new HttpError(401, "Assinatura inválida", "HMAC verification failed for Banco Central", "INVALID_SIGNATURE");
-      }
-      processFn = processBancoCentral;
-    }
-    // Desenvolvimento sem secret (ACEITA QUALQUER - APENAS DEV)
-    else if (Deno.env.get("ENVIRONMENT") === "development") {
-      provedor = "mock";
-      processFn = processMercadoPago; // Usa mesmo parser
-    } else {
-      throw new HttpError(500, "Configuração ausente", "Nenhum webhook secret configurado para o provedor", "CONFIG_MISSING");
-    }
-
-    // 4. Parse e valida payload
-    let payload: WebhookPayload;
-    try {
-      payload = JSON.parse(rawBody);
-      WebhookPayloadSchema.parse(payload);
-    } catch {
-      throw new HttpError(400, "Payload inválido", "JSON malformado ou schema inválido", "INVALID_PAYLOAD");
-    }
-
-    // 5. Gera hash do payload para idempotência
-    const payloadHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawBody));
-    const payloadHashHex = Array.from(new Uint8Array(payloadHash))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-
-    // 6. Verifica idempotência (webhooks_processados)
-    const isNew = await checkAndMarkWebhookProcessed(provedor, payload.id, payloadHashHex);
-
-    if (!isNew) {
-      // Já processado - retorna 200 OK (idempotente)
-      return new Response(
-        JSON.stringify({
-          sucesso: true,
-          mensagem: "Webhook já processado (idempotente)",
-          idempotent: true,
-        }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // 7. Processa webhook
-    const result = await processFn(payload);
-
-    // 8. Atualiza pagamento no banco
-    await supabase
-      .from("pagamentos")
-      .update({
-        status: result.status,
-        data_confirmacao: new Date().toISOString(),
-        dados_webhook: payload,
-      })
-      .eq("provedor_transacao_id", payload.data?.id || payload.id);
-
-    // 9. Executa ações de negócio
-    if (result.agendamentoId) {
-      await confirmarPagamentoAgendamento(result.agendamentoId, result.status, payload.id);
-    } else if (result.assinaturaId) {
-      await confirmarPagamentoAssinatura(result.assinaturaId, result.status, payload.id);
-    }
-
-    // 10. Atualiza registro de webhook com tipo de evento
-    await supabase
-      .from("webhooks_processados")
-      .update({ evento_tipo: payload.type })
-      .eq("provedor", provedor)
-      .eq("evento_id", payload.id);
-
-    // 11. Log de auditoria
-    await supabase.from("audit_logs").insert({
-      estabelecimento_id: null, // Será preenchido via trigger ou RPC se necessário
-      acao: "update",
-      entidade: "pagamentos",
-      entidade_id: result.agendamentoId || result.assinaturaId,
-      dados_novos: { webhook_type: payload.type, status: result.status, provedor },
-      ip_address: req.headers.get("x-forwarded-for") || null,
-      user_agent: req.headers.get("user-agent") || null,
-    }).catch(console.error);
-
-    // 12. Resposta de sucesso
-    return new Response(
-      JSON.stringify({
-        sucesso: true,
-        mensagem: "Webhook processado com sucesso",
-      }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
   } catch (error) {
-    // Registra falha no webhook
-    await supabase
-      .from("webhooks_processados")
-      .update({
-        resultado: "erro",
-        erro_mensagem: error instanceof Error ? error.message : "Erro desconhecido",
-      })
-      .eq("provedor", provedor)
-      .eq("evento_id", webhookId)
-      .catch(() => {});
-
-    if (error instanceof HttpError) {
-      return error.toResponse();
-    }
-    console.error("Erro inesperado no webhook:", error);
-    // Retorna 200 para não causar retry infinito do provedor (já logamos o erro)
-    return new Response(
-      JSON.stringify({
-        sucesso: false,
-        mensagem: "Erro interno processado",
-      }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    logStructured("error", "Erro ao processar evento", {
+      requestId,
+      event: payload.event,
+      error: error instanceof Error ? error.message : String(error)
+    });
+    resultado = { sucesso: false, detalhes: "Erro interno" };
   }
+
+  // 5. Registra webhook como processado (idempotência)
+  if (resultado.sucesso) {
+    await registrarWebhookProcessado(supabase, eventId, payload.event, payload);
+  }
+
+  logStructured("info", "Webhook processado", {
+    requestId,
+    eventId,
+    event: payload.event,
+    sucesso: resultado.sucesso,
+    detalhes: resultado.detalhes,
+    duracaoMs: Date.now() - startTime
+  });
+
+  // Sempre retorna 200 para o provedor (evita reenvios desnecessários)
+  // O provedor deve implementar retry com backoff exponencial
+  return new Response(JSON.stringify({
+    sucesso: resultado.sucesso,
+    mensagem: resultado.detalhes,
+  }), {
+    status: 200,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 });

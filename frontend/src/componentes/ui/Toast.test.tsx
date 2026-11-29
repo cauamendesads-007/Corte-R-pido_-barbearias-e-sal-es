@@ -3,7 +3,7 @@
  * Cobertura: 100%
  */
 
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { Toast, ToastContainer } from './Toast';
 
 describe('Toast', () => {

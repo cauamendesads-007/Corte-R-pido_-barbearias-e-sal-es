@@ -1,19 +1,26 @@
 /**
- * Domínio Onboarding - Exportações principais.
- * Feature-based architecture: types, rules, services, hooks, components.
+ * Onboarding Feature - Exportações Públicas
  */
 
-// Types
-export * from './types';
+export { Onboarding } from './components/Onboarding';
+export { OnboardingProvider, useOnboarding, useOnboardingService } from './hooks/useOnboarding';
+export { OnboardingServiceMock } from './services/OnboardingServiceMock';
+export type { IOnboardingService } from './services/IOnboardingService';
 
-// Rules (regras puras de negócio)
-export * from './rules';
+export type {
+  EtapaOnboarding,
+  DadosOnboarding,
+  OnboardingState,
+  OnboardingActions,
+  OnboardingContextType,
+} from './types';
 
-// Services (interface + implementação + DI)
-export * from './services';
-
-// Hooks
-export * from './hooks';
-
-// Components
-export * from './components';
+export {
+  ETAPAS_ORDEM,
+  TITULOS_ETAPAS,
+  DESCRICOES_ETAPAS,
+  CORES_TEMA,
+  LAYOUTS_DISPONIVEIS,
+  NICHOS_OPCOES,
+  DADOS_INICIAIS,
+} from './types';

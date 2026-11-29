@@ -18,8 +18,8 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import './Login.css';
 
 type TipoAuth = 'cliente' | 'barbeiro' | 'admin';
@@ -36,24 +36,28 @@ const Login = () => {
   const [erro, setErro] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent, emailOverride?: string, senhaOverride?: string, tipoOverride?: TipoAuth) => {
     e.preventDefault();
     setErro('');
     setCarregando(true);
 
-    if (!email || !senha) {
+    const emailUsar = emailOverride ?? email;
+    const senhaUsar = senhaOverride ?? senha;
+    const tipoUsar = tipoOverride ?? tipo;
+
+    if (!emailUsar || !senhaUsar) {
       setErro('Preencha todos os campos');
       setCarregando(false);
       return;
     }
 
-    const resultado = await login(email, senha, tipo);
+    const resultado = await login(emailUsar, senhaUsar, tipoUsar);
 
     if (resultado.sucesso) {
-      sucesso(`Bem-vindo${tipo === 'barbeiro' ? ' ao painel' : ''}!`);
+      sucesso(`Bem-vindo${tipoUsar === 'barbeiro' ? ' ao painel' : ''}!`);
 
       // Redireciona baseado no tipo
-      switch (tipo) {
+      switch (tipoUsar) {
         case 'barbeiro':
           navigate('/painel');
           break;
@@ -70,17 +74,22 @@ const Login = () => {
     setCarregando(false);
   };
 
-  const handleLoginRapido = async (tipoRapido: TipoAuth, emailRapido: string, senhaRapido: string) => {
+  const handleLoginRapido = async (tipoRapido: TipoAuth, emailRapido: string, senhaRapida: string) => {
     setTipo(tipoRapido);
     setEmail(emailRapido);
-    setSenha(senhaRapido);
-    await handleSubmit({ preventDefault: () => {}, stopPropagation: () => {}, nativeEvent: new Event('submit'), currentTarget: null, target: null, isDefaultPrevented: () => false, isPropagationStopped: () => false, persist: () => {} } as unknown as React.FormEvent<Element>);
+    setSenha(senhaRapida);
+    await handleSubmit(
+      { preventDefault: () => {}, currentTarget: null } as unknown as React.FormEvent<HTMLFormElement>,
+      emailRapido,
+      senhaRapida,
+      tipoRapido
+    );
   };
 
   return (
     <ToastProvider>
       <Container variante="tela-cheia" data-testid="login-container">
-        <main className="login__main">
+        <div className="login__wrapper">
           {/* Logo */}
           <header className="login__header">
             <Link to="/" className="login__logo" aria-label="Corte Rápido - Início">
@@ -90,134 +99,132 @@ const Login = () => {
           </header>
 
           {/* Card de login */}
-          <section className="login__card-section" aria-labelledby="login-titulo">
-            <Cartao variante="padrao" className="login__card">
-              <CartaoCorpo className="login__corpo">
-                <h1 id="login-titulo" className="login__titulo">Entrar na sua conta</h1>
-                <p className="login__subtitulo">Acesse seu painel ou agende seu próximo corte</p>
+          <Cartao variante="padrao" className="login__card">
+            <CartaoCorpo className="login__corpo">
+              <h1 className="login__titulo">Entrar na sua conta</h1>
+              <p className="login__subtitulo">Acesse seu painel ou agende seu próximo corte</p>
 
-                {/* Seletor de tipo */}
-                <fieldset className="login__tipo-grupo">
-                  <legend>Entrar como</legend>
-                  <ChipGrupo
-                    opcoes={[
-                      { valor: 'cliente', rotulo: 'Cliente', icone: <Icone nome="usuario" tamanho={16} /> },
-                      { valor: 'barbeiro', rotulo: 'Barbeiro', icone: <Icone nome="tesoura" tamanho={16} /> },
-                      { valor: 'admin', rotulo: 'Admin', icone: <Icone nome="configuracoes" tamanho={16} /> },
-                    ]}
-                    selecionados={[tipo]}
-                    aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
-                    multiplo={false}
-                    variante="selecao"
-                    data-testid="login-tipo"
-                  />
-                </fieldset>
+              {/* Seletor de tipo */}
+              <fieldset className="login__tipo-grupo">
+                <legend>Entrar como</legend>
+                <ChipGrupo
+                  opcoes={[
+                    { valor: 'cliente', rotulo: '👤 Cliente', icone: ICONES.usuario },
+                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: ICONES.tesoura },
+                    { valor: 'admin', rotulo: '⚙️ Admin', icone: ICONES.configuracoes },
+                  ]}
+                  selecionados={[tipo]}
+                  aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
+                  multiplo={false}
+                  variante="selecao"
+                  data-testid="login-tipo"
+                />
+              </fieldset>
 
-                {/* Formulário */}
-                <form onSubmit={handleSubmit} className="login__form" noValidate>
-                  <CampoTexto
-                    label="E-mail"
-                    tipo="email"
-                    valor={email}
-                    aoAlterar={setEmail}
-                    placeholder="seu@email.com"
-                    autoComplete="email"
-                    obrigatorio
-                    erro={erro && !senha ? undefined : undefined}
-                    data-testid="login-email"
-                  />
+              {/* Formulário */}
+              <form onSubmit={handleSubmit} className="login__form" noValidate>
+                <CampoTexto
+                  label="E-mail"
+                  tipo="email"
+                  valor={email}
+                  aoAlterar={setEmail}
+                  placeholder="seu@email.com"
+                  autoComplete="email"
+                  obrigatorio
+                  erro={erro && !senha ? undefined : undefined}
+                  data-testid="login-email"
+                />
 
-                  <CampoSenha
-                    label="Senha"
-                    valor={senha}
-                    aoAlterar={setSenha}
-                    placeholder="••••••••"
-                    autoComplete="current-password"
-                    obrigatorio
-                    mostrarSenha={mostrarSenha}
-                    aoAlternarVisibilidade={() => setMostrarSenha(!mostrarSenha)}
-                    data-testid="login-senha"
-                  />
+                <CampoSenha
+                  label="Senha"
+                  valor={senha}
+                  aoAlterar={setSenha}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  obrigatorio
+                  mostrarSenha={mostrarSenha}
+                  aoAlternarVisibilidade={() => setMostrarSenha(!mostrarSenha)}
+                  data-testid="login-senha"
+                />
 
-                  {erro && (
-                    <div className="login__erro" role="alert" data-testid="login-erro">
-                      <Icone nome="alerta" tamanho={16} /> {erro}
-                    </div>
-                  )}
-
-                  <div className="login__opcoes">
-                    <label className="login__lembrar">
-                      <input type="checkbox" />
-                      <span>Lembrar-me</span>
-                    </label>
-                    <Link to="/recuperar-senha" className="login__esqueci">Esqueci a senha</Link>
+                {erro && (
+                  <div className="login__erro" role="alert" data-testid="login-erro">
+                    {ICONES.alerta} {erro}
                   </div>
+                )}
 
-                  <BotaoPrimario
-                    className="login__btn-entrar"
-                    carregando={carregando}
-                    desabilitado={carregando}
-                    data-testid="login-btn-entrar"
-                  >
-                    Entrar
-                  </BotaoPrimario>
-                </form>
-
-                {/* Divisor */}
-                <div className="login__divisor" role="separator" aria-label="ou">
-                  <span>ou</span>
+                <div className="login__opcoes">
+                  <label className="login__lembrar">
+                    <input type="checkbox" />
+                    <span>Lembrar-me</span>
+                  </label>
+                  <Link to="/recuperar-senha" className="login__esqueci">Esqueci a senha</Link>
                 </div>
 
-                {/* Login rápido (demo) */}
-                <section className="login__rapido" aria-labelledby="login-rapido-titulo">
-                  <h2 id="login-rapido-titulo" className="sr-only">Acesso rápido (demo)</h2>
-                  <p className="login__rapido-texto">Acesso rápido (demo):</p>
-                  <div className="login__rapido-botoes">
-                    <BotaoSecundario
-                      tamanho="pequeno"
-                      aoClicar={() => handleLoginRapido('cliente', 'cliente@demo.com', '123456')}
-                      desabilitado={carregando}
-                      data-testid="login-demo-cliente"
-                    >
-                      Cliente Demo
-                    </BotaoSecundario>
-                    <BotaoSecundario
-                      tamanho="pequeno"
-                      aoClicar={() => handleLoginRapido('barbeiro', 'barbeiro@demo.com', '123456')}
-                      desabilitado={carregando}
-                      data-testid="login-demo-barbeiro"
-                    >
-                      Barbeiro Demo
-                    </BotaoSecundario>
-                    <BotaoSecundario
-                      tamanho="pequeno"
-                      aoClicar={() => handleLoginRapido('admin', 'admin@demo.com', '123456')}
-                      desabilitado={carregando}
-                      data-testid="login-demo-admin"
-                    >
-                      Admin Demo
-                    </BotaoSecundario>
-                  </div>
-                </section>
+                <BotaoPrimario
+                  tipo="submit"
+                  className="login__btn-entrar"
+                  carregando={carregando}
+                  desabilitado={carregando}
+                  data-testid="login-btn-entrar"
+                >
+                  Entrar
+                </BotaoPrimario>
+              </form>
 
-                {/* Cadastro */}
-                <p className="login__cadastro">
-                  Não tem conta? <Link to="/cadastro">Cadastrar grátis</Link>
-                </p>
-              </CartaoCorpo>
-            </Cartao>
-          </section>
+              {/* Divisor */}
+              <div className="login__divisor">
+                <span>ou</span>
+              </div>
+
+              {/* Login rápido (demo) */}
+              <div className="login__rapido">
+                <p className="login__rapido-texto">Acesso rápido (demo):</p>
+                <div className="login__rapido-botoes">
+                  <BotaoSecundario
+                    tamanho="pequeno"
+                    aoClicar={() => handleLoginRapido('cliente', 'cliente@demo.com', '123456')}
+                    desabilitado={carregando}
+                    data-testid="login-demo-cliente"
+                  >
+                    Cliente Demo
+                  </BotaoSecundario>
+                  <BotaoSecundario
+                    tamanho="pequeno"
+                    aoClicar={() => handleLoginRapido('barbeiro', 'barbeiro@demo.com', '123456')}
+                    desabilitado={carregando}
+                    data-testid="login-demo-barbeiro"
+                  >
+                    Barbeiro Demo
+                  </BotaoSecundario>
+                  <BotaoSecundario
+                    tamanho="pequeno"
+                    aoClicar={() => handleLoginRapido('admin', 'admin@demo.com', '123456')}
+                    desabilitado={carregando}
+                    data-testid="login-demo-admin"
+                  >
+                    Admin Demo
+                  </BotaoSecundario>
+                </div>
+              </div>
+
+              {/* Cadastro */}
+              <p className="login__cadastro">
+                Não tem conta? <Link to="/cadastro">Cadastrar grátis</Link>
+              </p>
+            </CartaoCorpo>
+          </Cartao>
 
           {/* Footer */}
           <footer className="login__footer">
             <p>© 2024 Corte Rápido. Todos os direitos reservados.</p>
-            <nav aria-label="Links legais">
-              <Link to="/privacidade" rel="noopener noreferrer">Privacidade</Link>
-              <Link to="/termos" rel="noopener noreferrer">Termos</Link>
-              <Link to="/contato" rel="noopener noreferrer">Contato</Link>
+            <nav>
+              <Link to="/privacidade">Privacidade</Link>
+              <Link to="/termos">Termos</Link>
+              <Link to="/contato">Contato</Link>
             </nav>
           </footer>
-        </main>
+        </div>
       </Container>
     </ToastProvider>
   );

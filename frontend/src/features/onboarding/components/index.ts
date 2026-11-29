@@ -1,24 +1,13 @@
 /**
- * Exportações dos componentes do domínio Onboarding.
+ * Onboarding Feature - Exportações dos Componentes
  */
 
 export { Onboarding } from './Onboarding';
-export type { OnboardingProps } from './Onboarding';
-
+export { IndicadorProgresso } from './IndicadorProgresso';
 export { EtapaBoasVindas } from './EtapaBoasVindas';
-export type { EtapaBoasVindasProps } from './EtapaBoasVindas';
-
-export { EtapaTipoUsuario } from './EtapaTipoUsuario';
-export type { EtapaTipoUsuarioProps } from './EtapaTipoUsuario';
-
-export { EtapaDadosPessoais } from './EtapaDadosPessoais';
-export type { EtapaDadosPessoaisProps } from './EtapaDadosPessoais';
-
-export { EtapaEndereco } from './EtapaEndereco';
-export type { EtapaEnderecoProps } from './EtapaEndereco';
-
-export { EtapaPreferencias } from './EtapaPreferencias';
-export type { EtapaPreferenciasProps } from './EtapaPreferencias';
-
-export { EtapaConclusao } from './EtapaConclusao';
-export type { EtapaConclusaoProps } from './EtapaConclusao';
+export { EtapaDadosBasicos } from './EtapaDadosBasicos';
+export { EtapaLocalizacaoContato } from './EtapaLocalizacaoContato';
+export { EtapaServicosPrecos } from './EtapaServicosPrecos';
+export { EtapaTemaAparencia } from './EtapaTemaAparencia';
+export { EtapaPagamentosPix } from './EtapaPagamentosPix';
+export { EtapaConfirmacao } from './EtapaConfirmacao';

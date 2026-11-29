@@ -1,261 +1,189 @@
 /**
- * Componente Onboarding - Fluxo multi-etapas principal.
- * Orquestra todas as etapas, gerencia progresso e navegação.
+ * Onboarding Guiado do Estabelecimento - Componente Principal.
+ * Wizard multi-etapas para configuração inicial completa.
  */
 
-import { useCallback, useMemo } from 'react';
-import {
-  Cartao,
-  CartaoCorpo,
-  Progresso,
-  BotaoPrimario,
-  Alerta,
-} from '@/componentes';
-import { useOnboarding } from '../hooks';
-import { EtapaBoasVindas } from './EtapaBoasVindas';
-import { EtapaTipoUsuario } from './EtapaTipoUsuario';
-import { EtapaDadosPessoais } from './EtapaDadosPessoais';
-import { EtapaEndereco } from './EtapaEndereco';
-import { EtapaPreferencias } from './EtapaPreferencias';
-import { EtapaConclusao } from './EtapaConclusao';
-import {
-  ORDEM_ETAPAS,
-  calcularProgresso,
-  type OnboardingEtapa,
-  type OnboardingDados,
-} from '../types';
+import React, { useState, useCallback, useEffect } from 'react';
+import { Suspense, lazy } from 'react';
+import { OnboardingProvider, useOnboarding, useOnboardingService } from '../hooks/useOnboarding';
+import { OnboardingServiceMock } from '../services/OnboardingServiceMock';
+import { IndicadorProgresso } from './IndicadorProgresso';
+import { Icone } from '@/componentes';
+import { ETAPAS_ORDEM } from '../types';
 import './Onboarding.css';
 
-interface OnboardingProps {
-  /** Callback ao concluir onboarding com sucesso */
-  aoConcluir?: () => void;
-  /** Classe customizada */
-  className?: string;
-  /** data-testid */
-  'data-testid'?: string;
+// Lazy load para code splitting
+const EtapaBoasVindasLazy = lazy(() => import('./EtapaBoasVindas').then((m) => ({ default: m.EtapaBoasVindas })));
+const EtapaDadosBasicosLazy = lazy(() => import('./EtapaDadosBasicos').then((m) => ({ default: m.EtapaDadosBasicos })));
+const EtapaLocalizacaoContatoLazy = lazy(() => import('./EtapaLocalizacaoContato').then((m) => ({ default: m.EtapaLocalizacaoContato })));
+const EtapaServicosPrecosLazy = lazy(() => import('./EtapaServicosPrecos').then((m) => ({ default: m.EtapaServicosPrecos })));
+const EtapaTemaAparenciaLazy = lazy(() => import('./EtapaTemaAparencia').then((m) => ({ default: m.EtapaTemaAparencia })));
+const EtapaPagamentosPixLazy = lazy(() => import('./EtapaPagamentosPix').then((m) => ({ default: m.EtapaPagamentosPix })));
+const EtapaConfirmacaoLazy = lazy(() => import('./EtapaConfirmacao').then((m) => ({ default: m.EtapaConfirmacao })));
+
+interface OnboardingContentProps {
+  aoConcluir?: (estabelecimentoId: string) => void;
 }
 
-export const Onboarding = ({
-  aoConcluir,
-  className = '',
-  'data-testid': testId,
-}: OnboardingProps) => {
+const OnboardingContent: React.FC<OnboardingContentProps> = ({ aoConcluir }) => {
   const {
     etapaAtual,
-    dados,
-    erros,
-    touched,
-    carregando,
-    erro,
     concluido,
-    rascunhoExiste,
+    dados,
     avancar,
     voltar,
     irParaEtapa,
-    atualizarDado,
-    marcarTouched,
-    concluir,
-    limparErro,
+    validarEtapaAtual,
+    carregando,
   } = useOnboarding();
 
-  const progresso = useMemo(() => calcularProgresso(etapaAtual), [etapaAtual]);
-  const indiceEtapa = useMemo(() => ORDEM_ETAPAS.indexOf(etapaAtual), [etapaAtual]);
-  const totalEtapas = ORDEM_ETAPAS.length;
-  const ehPrimeiraEtapa = indiceEtapa === 0;
-  const ehUltimaEtapa = indiceEtapa === totalEtapas - 1 || concluido;
+  const { estabelecimentoId } = dados;
+
+  // Verificar se pode avançar (validação da etapa atual)
+  const podeAvancar = useCallback(() => {
+    return validarEtapaAtual();
+  }, [validarEtapaAtual]);
 
   const handleAvancar = useCallback(() => {
-    if (ehUltimaEtapa && !concluido) {
-      concluir();
-    } else {
+    if (podeAvancar()) {
       avancar();
     }
-  }, [avancar, concluir, ehUltimaEtapa, concluido]);
+  }, [podeAvancar, avancar]);
 
   const handleVoltar = useCallback(() => {
-    if (!ehPrimeiraEtapa) {
-      voltar();
+    voltar();
+  }, [voltar]);
+
+  const handleIrParaEtapa = useCallback((etapa: string) => {
+    const indiceAtual = ETAPAS_ORDEM.indexOf(etapaAtual);
+    const indiceAlvo = ETAPAS_ORDEM.indexOf(etapa as typeof ETAPAS_ORDEM[number]);
+    // Permite voltar para etapas anteriores ou ir para a próxima se válida
+    if (indiceAlvo <= indiceAtual || (indiceAlvo === indiceAtual + 1 && podeAvancar())) {
+      irParaEtapa(etapa as typeof ETAPAS_ORDEM[number]);
     }
-  }, [voltar, ehPrimeiraEtapa]);
+  }, [etapaAtual, podeAvancar, irParaEtapa]);
 
   const renderEtapa = () => {
-    const propsComuns = {
-      carregando,
+    const propsBase = {
       aoAvancar: handleAvancar,
       aoVoltar: handleVoltar,
+      desabilitado: carregando,
     };
 
     switch (etapaAtual) {
       case 'boas-vindas':
-        return <EtapaBoasVindas {...propsComuns} aoContinuar={handleAvancar} key="boas-vindas" />;
-
-      case 'tipo-usuario':
+        return <EtapaBoasVindasLazy {...propsBase} />;
+      case 'dados-basicos':
+        return <EtapaDadosBasicosLazy {...propsBase} />;
+      case 'localizacao-contato':
+        return <EtapaLocalizacaoContatoLazy {...propsBase} />;
+      case 'servicos-precos':
+        return <EtapaServicosPrecosLazy {...propsBase} />;
+      case 'tema-aparencia':
+        return <EtapaTemaAparenciaLazy {...propsBase} />;
+      case 'pagamentos-pix':
+        return <EtapaPagamentosPixLazy {...propsBase} />;
+      case 'confirmacao':
         return (
-          <EtapaTipoUsuario
-            {...propsComuns}
-            tipoSelecionado={dados.tipoUsuario as 'cliente' | 'barbeiro' | null}
-            aoSelecionar={(tipo) => atualizarDado('tipoUsuario', tipo)}
-            key="tipo-usuario"
+          <EtapaConfirmacaoLazy
+            {...propsBase}
+            concluido={concluido}
+            aoAvancar={() => {
+              if (concluido && estabelecimentoId && aoConcluir) {
+                aoConcluir(estabelecimentoId);
+              } else {
+                handleAvancar();
+              }
+            }}
           />
         );
-
-      case 'dados-pessoais':
-        return (
-          <EtapaDadosPessoais
-            {...propsComuns}
-            dados={dados}
-            aoAlterar={atualizarDado}
-            erros={erros}
-            touched={touched}
-            aoBlur={marcarTouched}
-            key="dados-pessoais"
-          />
-        );
-
-      case 'endereco':
-        return (
-          <EtapaEndereco
-            {...propsComuns}
-            dados={dados}
-            aoAlterar={atualizarDado}
-            erros={erros}
-            touched={touched}
-            aoBlur={marcarTouched}
-            key="endereco"
-          />
-        );
-
-      case 'preferencias':
-        return (
-          <EtapaPreferencias
-            {...propsComuns}
-            dados={dados}
-            aoAlterar={atualizarDado}
-            aoConcluir={handleAvancar}
-            key="preferencias"
-          />
-        );
-
-      case 'conclusao':
-        return <EtapaConclusao {...propsComuns} aoEntrar={aoConcluir} key="conclusao" />;
-
       default:
-        return null;
+        return <EtapaBoasVindasLazy {...propsBase} />;
     }
   };
 
-  if (concluido) {
+  return (
+    <div className="onboarding" role="main">
+      <IndicadorProgresso />
+
+      <main className="onboarding__conteudo-principal">
+        <Suspense fallback={<div className="onboarding__carregando" role="status" aria-label="Carregando etapa">Carregando...</div>}>
+          {renderEtapa()}
+        </Suspense>
+      </main>
+
+      {/* Navegação rápida (desktop) */}
+      <nav className="onboarding__navegacao-rapida" aria-label="Navegação rápida entre etapas">
+        <ul>
+          {ETAPAS_ORDEM.map((etapa: typeof ETAPAS_ORDEM[number], index: number) => (
+            <li key={etapa}>
+              <button
+                type="button"
+                className={`onboarding__nav-rapida-item ${etapa === etapaAtual ? 'atual' : index < ETAPAS_ORDEM.indexOf(etapaAtual) ? 'concluida' : ''}`}
+                onClick={() => handleIrParaEtapa(etapa)}
+                disabled={index > ETAPAS_ORDEM.indexOf(etapaAtual) + 1 || carregando}
+                aria-current={etapa === etapaAtual ? 'step' : undefined}
+              >
+                {index + 1}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+};
+
+// Componente wrapper que verifica se onboarding já foi concluído
+const OnboardingWrapper: React.FC<OnboardingContentProps> = ({ aoConcluir }) => {
+  const service = new OnboardingServiceMock();
+  const { concluido: onboardingConcluido, carregando: verificando } = useOnboardingService(service);
+  const [jaConcluido, setJaConcluido] = useState(false);
+
+  useEffect(() => {
+    if (!verificando && onboardingConcluido) {
+      setJaConcluido(true);
+    }
+  }, [verificando, onboardingConcluido]);
+
+  if (verificando) {
     return (
-      <EtapaConclusao
-        aoEntrar={aoConcluir}
-        carregando={carregando}
-        data-testid="etapa-conclusao-final"
-      />
+      <div className="onboarding onboarding--verificando" role="status" aria-label="Verificando status do cadastro">
+        <div className="onboarding__spinner" aria-hidden="true" />
+        <p>Verificando seu cadastro...</p>
+      </div>
+    );
+  }
+
+  if (jaConcluido) {
+    return (
+      <div className="onboarding onboarding--ja-concluido" role="status">
+        <div className="onboarding__sucesso-icone" aria-hidden="true">
+          <Icone nome="verificarCirculo" tamanho={64} strokeWidth={1.5} />
+        </div>
+        <h2>Cadastro Já Concluído</h2>
+        <p>Você já configurou seu estabelecimento anteriormente.</p>
+        <button
+          type="button"
+          className="botao botao--primario"
+          onClick={() => window.location.href = '/painel'}
+        >
+          Ir para o Painel
+        </button>
+      </div>
     );
   }
 
   return (
-    <Cartao className={`onboarding ${className}`} data-testid={testId}>
-      {/* Progresso */}
-      <div className="onboarding__progresso" role="progressbar" aria-valuenow={progresso} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso do cadastro: ${progresso}%`}>
-        <Progresso
-          valor={progresso}
-          max={100}
-          mostrarRotulo={false}
-          altura={4}
-          className="onboarding__barra-progresso"
-          data-testid="progresso-onboarding"
-        />
-        <div className="onboarding__progresso-labels">
-          {ORDEM_ETAPAS.map((etapa, i) => (
-            <span
-              key={etapa}
-              className={`onboarding__etapa-label ${i <= indiceEtapa ? 'ativa' : ''} ${i === indiceEtapa ? 'atual' : ''}`}
-            >
-              {etapa === 'boas-vindas' && 'Início'}
-              {etapa === 'tipo-usuario' && 'Tipo'}
-              {etapa === 'dados-pessoais' && 'Dados'}
-              {etapa === 'endereco' && 'Endereço'}
-              {etapa === 'preferencias' && 'Prefs'}
-              {etapa === 'conclusao' && 'Fim'}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Erro global */}
-      {erro && (
-        <Alerta
-          tipo="erro"
-          mensagem={erro}
-          dispensavel
-          aoDispensar={limparErro}
-          className="onboarding__erro"
-          data-testid="erro-onboarding"
-        />
-      )}
-
-      {/* Aviso de rascunho */}
-      {rascunhoExiste && etapaAtual !== 'boas-vindas' && (
-        <Alerta
-          tipo="info"
-          mensagem="Você tem um rascunho salvo. Continue de onde parou."
-          className="onboarding__rascunho"
-          data-testid="aviso-rascunho"
-        />
-      )}
-
-      {/* Etapa atual */}
-      <CartaoCorpo className="onboarding__etapa-container">
-        <div className="onboarding__etapa-wrapper" role="region" aria-label={`Etapa ${indiceEtapa + 1} de ${totalEtapas}`}>
-          {renderEtapa()}
-        </div>
-      </CartaoCorpo>
-
-      {/* Navegação inferior (para mobile) */}
-      <div className="onboarding__navegacao-mobile" aria-hidden="true">
-        {(!ehPrimeiraEtapa || ehUltimaEtapa) && (
-          <div className="onboarding__botoes-mobile">
-            {!ehPrimeiraEtapa && (
-              <BotaoPrimario
-                variante="secundario"
-                onClick={handleVoltar}
-                icone="seta-esquerda"
-                className="onboarding__btn-mobile"
-                data-testid="btn-voltar-mobile"
-              >
-                Voltar
-              </BotaoPrimario>
-            )}
-            {ehUltimaEtapa && !concluido && (
-              <BotaoPrimario
-                onClick={handleAvancar}
-                carregando={carregando}
-                icone="check"
-                iconePosicao="direita"
-                className="onboarding__btn-mobile"
-                data-testid="btn-concluir-mobile"
-              >
-                Concluir
-              </BotaoPrimario>
-            )}
-            {!ehUltimaEtapa && !ehPrimeiraEtapa && (
-              <BotaoPrimario
-                onClick={handleAvancar}
-                carregando={carregando}
-                icone="seta-direita"
-                iconePosicao="direita"
-                className="onboarding__btn-mobile"
-                data-testid="btn-avancar-mobile"
-              >
-                Continuar
-              </BotaoPrimario>
-            )}
-          </div>
-        )}
-      </div>
-    </Cartao>
+    <OnboardingProvider service={service}>
+      <OnboardingContent aoConcluir={aoConcluir} />
+    </OnboardingProvider>
   );
+};
+
+// Componente principal exportado
+export const Onboarding: React.FC<OnboardingContentProps> = ({ aoConcluir }) => {
+  return <OnboardingWrapper aoConcluir={aoConcluir} />;
 };
 
 export default Onboarding;

@@ -5,7 +5,7 @@
 
 import React, { forwardRef, useId, useState, useCallback } from 'react';
 import type { PropsCampoTexto } from '@/tipos';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import './Textarea.css';
 
 interface TextareaProps extends Omit<PropsCampoTexto, 'tipo' | 'inputMode'> {
@@ -74,7 +74,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     );
 
     const handleBlur = useCallback(
-      () => {
+      (_: React.FocusEvent<HTMLTextAreaElement>) => {
+        void _;
         // onBlur pode ser passado via props se necessário
       },
       []
@@ -134,7 +135,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
         {erro && (
           <p id={erroId} className="textarea__erro" role="alert">
-            <Icone nome="alerta" tamanho={14} /> {erro}
+            {ICONES.alerta} {erro}
           </p>
         )}
 

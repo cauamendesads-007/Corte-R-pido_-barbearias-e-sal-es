@@ -1,162 +1,150 @@
 /**
- * Tipos do domínio Onboarding.
- * Fluxo multi-etapas com persistência em sessionStorage.
+ * Tipos para o Onboarding Guiado do Estabelecimento.
+ * Wizard multi-etapas para configuração inicial completa.
  */
 
-import type { UsuarioRole } from '@/tipos';
+import type { Servico, NichoEstabelecimento, TipoLayout, ConfiguracaoPix } from '@/tipos';
 
-/** Etapas do onboarding */
-export type OnboardingEtapa =
+export type EtapaOnboarding =
   | 'boas-vindas'
-  | 'tipo-usuario'
-  | 'dados-pessoais'
-  | 'endereco'
-  | 'preferencias'
-  | 'conclusao';
+  | 'dados-basicos'
+  | 'localizacao-contato'
+  | 'servicos-precos'
+  | 'tema-aparencia'
+  | 'pagamentos-pix'
+  | 'confirmacao';
 
-/** Ordem das etapas */
-export const ORDEM_ETAPAS: OnboardingEtapa[] = [
-  'boas-vindas',
-  'tipo-usuario',
-  'dados-pessoais',
-  'endereco',
-  'preferencias',
-  'conclusao',
-];
-
-/** Dados do rascunho do onboarding (persistido em sessionStorage) */
-export interface OnboardingRascunho {
-  etapaAtual: OnboardingEtapa;
-  dados: Partial<OnboardingDados>;
-  atualizadoEm: string;
-  versao: number;
-}
-
-/** Dados completos do onboarding */
-export interface OnboardingDados {
-  // Tipo de usuário
-  tipoUsuario: 'cliente' | 'barbeiro';
-
-  // Dados pessoais
+export interface DadosOnboarding {
+  // Etapa 1: Dados Básicos
   nome: string;
-  email: string;
-  telefone: string;
-  senha: string;
-  confirmarSenha: string;
-  dataNascimento?: string;
-  genero?: 'masculino' | 'feminino' | 'outro' | 'prefiro_nao_dizer';
-  cpf?: string;
+  responsavel: string;
+  nicho: NichoEstabelecimento;
+  sobre: string;
 
-  // Endereço
-  cep: string;
-  logradouro: string;
-  numero: string;
-  complemento?: string;
-  bairro: string;
+  // Etapa 2: Localização e Contato
+  endereco: string;
   cidade: string;
-  estado: string;
+  cep: string;
+  whatsapp: string;
+  latitude?: number;
+  longitude?: number;
+  horarioFuncionamento: string;
 
-  // Preferências
-  notificacoesPush: boolean;
-  notificacoesEmail: boolean;
-  notificacoesSms: boolean;
-  tema: 'claro' | 'escuro' | 'sistema';
-}
+  // Etapa 3: Serviços e Preços
+  servicos: Omit<Servico, 'id'>[];
 
-/** Props para cada etapa */
-export interface EtapaBoasVindasProps {
-  aoContinuar: () => void;
-  carregando?: boolean;
-}
+  // Etapa 4: Tema e Aparência
+  tema: {
+    cor: string;
+    layout: TipoLayout;
+    titulo: string;
+    subtitulo: string;
+  };
 
-export interface EtapaTipoUsuarioProps {
-  tipoSelecionado: 'cliente' | 'barbeiro' | null;
-  aoSelecionar: (tipo: 'cliente' | 'barbeiro') => void;
-  aoAvancar: () => void;
-  aoVoltar: () => void;
-  carregando?: boolean;
-}
+  // Etapa 5: Pagamentos Pix
+  configuracaoPix: ConfiguracaoPix;
 
-export interface EtapaDadosPessoaisProps {
-  dados: Partial<OnboardingDados>;
-  aoAlterar: (campo: keyof OnboardingDados, valor: string) => void;
-  aoAvancar: () => void;
-  aoVoltar: () => void;
-  erros: Partial<Record<keyof OnboardingDados, string>>;
-  touched: Record<string, boolean>;
-  aoBlur: (campo: string) => void;
-  carregando?: boolean;
-}
-
-export interface EtapaEnderecoProps {
-  dados: Partial<OnboardingDados>;
-  aoAlterar: (campo: keyof OnboardingDados, valor: string) => void;
-  aoAvancar: () => void;
-  aoVoltar: () => void;
-  erros: Partial<Record<keyof OnboardingDados, string>>;
-  touched: Record<string, boolean>;
-  aoBlur: (campo: string) => void;
-  carregando?: boolean;
-}
-
-export interface EtapaPreferenciasProps {
-  dados: Partial<OnboardingDados>;
-  aoAlterar: (campo: keyof OnboardingDados, valor: string | boolean) => void;
-  aoAvancar: () => void;
-  aoVoltar: () => void;
-  aoConcluir: () => void;
-  carregando?: boolean;
-}
-
-export interface EtapaConclusaoProps {
-  aoEntrar: () => void;
-  carregando?: boolean;
-}
-
-/** Estado do hook useOnboarding */
-export interface OnboardingState {
-  etapaAtual: OnboardingEtapa;
-  dados: Partial<OnboardingDados>;
-  erros: Partial<Record<keyof OnboardingDados, string>>;
-  touched: Record<string, boolean>;
-  carregando: boolean;
-  erro: string | null;
+  // Metadados
+  etapaAtual: EtapaOnboarding;
   concluido: boolean;
-  rascunhoExiste: boolean;
+  estabelecimentoId?: string;
 }
 
-/** Actions do hook useOnboarding */
+export interface OnboardingState {
+  dados: DadosOnboarding;
+  etapaAtual: EtapaOnboarding;
+  erros: Record<string, string>;
+  carregando: boolean;
+  concluido: boolean;
+}
+
 export interface OnboardingActions {
   avancar: () => void;
   voltar: () => void;
-  irParaEtapa: (etapa: OnboardingEtapa) => void;
-  atualizarDado: <K extends keyof OnboardingDados>(campo: K, valor: OnboardingDados[K]) => void;
+  irParaEtapa: (etapa: EtapaOnboarding) => void;
+  atualizarDados: (dados: Partial<DadosOnboarding>) => void;
   validarEtapaAtual: () => boolean;
-  marcarTouched: (campo: string) => void;
-  salvarRascunho: () => void;
-  carregarRascunho: () => boolean;
-  limparRascunho: () => void;
-  concluir: () => Promise<void>;
-  limparErro: () => void;
+  concluir: () => void;
+  resetar: () => void;
 }
 
-/** Tipo combinado para o hook */
-export type OnboardingHook = OnboardingState & OnboardingActions;
+export type OnboardingContextType = OnboardingState & OnboardingActions;
 
-/** Resultado padronizado */
-export interface OnboardingResult<T> {
-  sucesso: boolean;
-  dados?: T;
-  erro?: string;
-  codigo?: string;
-}
+export const ETAPAS_ORDEM: EtapaOnboarding[] = [
+  'boas-vindas',
+  'dados-basicos',
+  'localizacao-contato',
+  'servicos-precos',
+  'tema-aparencia',
+  'pagamentos-pix',
+  'confirmacao',
+];
 
-/** Configurações de validação */
-export interface ValidacaoOnboardingConfig {
-  nomeMin: number;
-  nomeMax: number;
-  senhaMin: number;
-  telefoneObrigatorio: boolean;
-  cpfObrigatorio: boolean;
-  enderecoObrigatorio: boolean;
-}
+export const TITULOS_ETAPAS: Record<EtapaOnboarding, string> = {
+  'boas-vindas': 'Bem-vindo ao Corte Rápido',
+  'dados-basicos': 'Dados Básicos',
+  'localizacao-contato': 'Localização e Contato',
+  'servicos-precos': 'Serviços e Preços',
+  'tema-aparencia': 'Tema e Aparência',
+  'pagamentos-pix': 'Pagamentos Pix',
+  'confirmacao': 'Confirmação',
+};
+
+export const DESCRICOES_ETAPAS: Record<EtapaOnboarding, string> = {
+  'boas-vindas': 'Configure seu estabelecimento em poucos passos',
+  'dados-basicos': 'Nome, responsável, nicho e descrição',
+  'localizacao-contato': 'Endereço, WhatsApp e horário de funcionamento',
+  'servicos-precos': 'Cadastre seus serviços, preços e durações',
+  'tema-aparencia': 'Personalize cores, layout e identidade visual',
+  'pagamentos-pix': 'Configure recebimento via Pix (opcional)',
+  'confirmacao': 'Revise e finalize o cadastro',
+};
+
+export const CORES_TEMA = [
+  '#3b82f6', // azul
+  '#8b5cf6', // roxo
+  '#ec4899', // rosa
+  '#f59e0b', // âmbar
+  '#10b981', // esmeralda
+  '#ef4444', // vermelho
+  '#6366f1', // índigo
+  '#14b8a6', // teal
+];
+
+export const LAYOUTS_DISPONIVEIS: { valor: TipoLayout; label: string; descricao: string }[] = [
+  { valor: 'classico', label: 'Clássico', descricao: 'Layout tradicional com sidebar' },
+  { valor: 'moderno', label: 'Moderno', descricao: 'Layout em cards responsivo' },
+];
+
+export const NICHOS_OPCOES: { valor: NichoEstabelecimento; label: string; icone: string }[] = [
+  { valor: 'barbearia', label: 'Barbearia', icone: '✂️' },
+  { valor: 'feminino', label: 'Salão Feminino', icone: '💇‍♀️' },
+  { valor: 'visagismo', label: 'Visagismo', icone: '🎨' },
+  { valor: 'infantil', label: 'Infantil', icone: '🧸' },
+];
+
+export const DADOS_INICIAIS: DadosOnboarding = {
+  nome: '',
+  responsavel: '',
+  nicho: 'barbearia',
+  sobre: '',
+  endereco: '',
+  cidade: '',
+  cep: '',
+  whatsapp: '',
+  horarioFuncionamento: '09:00-18:00',
+  servicos: [],
+  tema: {
+    cor: '#3b82f6',
+    layout: 'classico',
+    titulo: '',
+    subtitulo: '',
+  },
+  configuracaoPix: {
+    modo: 'desativado',
+    chave: '',
+    percentualSinal: 30,
+  },
+  etapaAtual: 'boas-vindas',
+  concluido: false,
+};

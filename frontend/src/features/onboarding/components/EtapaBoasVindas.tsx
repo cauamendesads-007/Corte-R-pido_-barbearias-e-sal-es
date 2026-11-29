@@ -1,71 +1,77 @@
 /**
- * Etapa Boas-vindas do Onboarding.
- * Puro, coeso, < 150 linhas, preserva 100% visual escuro atual.
+ * Etapa de Boas-Vindas do Onboarding.
  */
 
-import {
-  Cartao,
-  CartaoCorpo,
-  BotaoPrimario,
-  Icone,
-} from '@/componentes';
-import type { EtapaBoasVindasProps } from '../types';
-import './EtapaBoasVindas.css';
+import React from 'react';
+import { Container, BotaoPrimario, Icone } from '@/componentes';
+import './Onboarding.css';
 
-export const EtapaBoasVindas = ({
-  aoContinuar,
-  carregando = false,
-}: EtapaBoasVindasProps) => {
+interface EtapaBoasVindasProps {
+  aoAvancar: () => void;
+}
+
+export const EtapaBoasVindas: React.FC<EtapaBoasVindasProps> = ({ aoAvancar }) => {
   return (
-    <Cartao className="onboarding-etapa onboarding-etapa--boas-vindas" data-testid="etapa-boas-vindas">
-      <CartaoCorpo className="onboarding-etapa__conteudo">
-        <div className="onboarding-etapa__icone-principal" aria-hidden="true">
-          <Icone nome="tesoura" tamanho={64} />
+    <Container variante="com-cabecalho" className="onboarding__etapa onboarding__boas-vindas">
+      <div className="onboarding__conteudo">
+        <div className="onboarding__icone-principal" aria-hidden="true">
+          <Icone nome="usuarios" tamanho={80} />
         </div>
 
-        <h1 className="onboarding-etapa__titulo">Bem-vindo ao Corte Rápido</h1>
-
-        <p className="onboarding-etapa__subtitulo">
-          A plataforma que conecta você aos melhores barbeiros da sua região.
-          Agende, avalie e gerencie seus cortes com facilidade.
+        <h1 className="onboarding__titulo">Bem-vindo ao Corte Rápido</h1>
+        <p className="onboarding__subtitulo">
+          A plataforma completa para gerenciar sua barbearia ou salão de beleza.
+          Agendamentos, fila virtual, pagamentos Pix e muito mais.
         </p>
 
-        <ul className="onboarding-etapa__beneficios" role="list">
-          <li>
-            <Icone nome="check-circle" tamanho={20} className="onboarding-etapa__beneficio-icone" />
-            <span>Agendamento rápido e intuitivo</span>
-          </li>
-          <li>
-            <Icone nome="check-circle" tamanho={20} className="onboarding-etapa__beneficio-icone" />
-            <span>Avaliações reais de outros clientes</span>
-          </li>
-          <li>
-            <Icone nome="check-circle" tamanho={20} className="onboarding-etapa__beneficio-icone" />
-            <span>Lembretes automáticos</span>
-          </li>
-          <li>
-            <Icone nome="check-circle" tamanho={20} className="onboarding-etapa__beneficio-icone" />
-            <span>Pagamento seguro</span>
-          </li>
-        </ul>
+        <div className="onboarding__beneficios" role="list">
+          <div className="onboarding__beneficio" role="listitem">
+            <span className="onboarding__beneficio-icone" aria-hidden="true">📅</span>
+            <div>
+              <strong>Agendamentos Online</strong>
+              <p>Clientes agendam 24/7 pelo celular</p>
+            </div>
+          </div>
+          <div className="onboarding__beneficio" role="listitem">
+            <span className="onboarding__beneficio-icone" aria-hidden="true">👥</span>
+            <div>
+              <strong>Fila Virtual</strong>
+              <p>Gerencie espera presencial e online</p>
+            </div>
+          </div>
+          <div className="onboarding__beneficio" role="listitem">
+            <span className="onboarding__beneficio-icone" aria-hidden="true">💳</span>
+            <div>
+              <strong>Pagamento Pix</strong>
+              <p>Receba sinal ou pagamento total</p>
+            </div>
+          </div>
+          <div className="onboarding__beneficio" role="listitem">
+            <span className="onboarding__beneficio-icone" aria-hidden="true">🎨</span>
+            <div>
+              <strong>Página Personalizada</strong>
+              <p>Sua marca, suas cores, seu estilo</p>
+            </div>
+          </div>
+        </div>
 
-        <div className="onboarding-etapa__acoes">
+        <div className="onboarding__acoes">
           <BotaoPrimario
-            onClick={aoContinuar}
-            carregando={carregando}
+            aoClicar={aoAvancar}
+            iconeEsquerda={<Icone nome="setaDireita" tamanho={20} />}
             tamanho="grande"
-            icone="seta-direita"
-            data-testid="btn-comecar"
+            className="onboarding__botao-principal"
           >
-            Começar agora
+            Começar Configuração
           </BotaoPrimario>
         </div>
 
-        <p className="onboarding-etapa__ja-tem-conta">
-          Já tem conta? <a href="/entrar">Entrar</a>
+        <p className="onboarding__info">
+          <span aria-hidden="true">⏱️</span>
+          Leva cerca de 5 minutos. Você pode salvar e continuar depois.
         </p>
-      </CartaoCorpo>
-    </Cartao>
+      </div>
+    </Container>
   );
 };
 

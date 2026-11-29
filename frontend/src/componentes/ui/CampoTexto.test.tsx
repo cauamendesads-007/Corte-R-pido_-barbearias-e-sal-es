@@ -84,9 +84,8 @@ describe('CampoTexto', () => {
   it('aplica ícone de sufixo com botão', () => {
     const onClick = vi.fn();
     render(<CampoTexto label="Nome" valor="" aoAlterar={vi.fn()} iconeSufixo={<span>🔍</span>} aoClicarIconeSufixo={onClick} />);
-    const wrapper = screen.getByLabelText('Nome').parentElement;
-    const botao = wrapper?.querySelector('button');
-    if (botao) fireEvent.click(botao);
+    const input = screen.getByLabelText('Nome');
+    fireEvent.click(input.parentElement!.querySelector('button')!);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
@@ -124,13 +123,10 @@ describe('CampoSenha', () => {
     const input = screen.getByLabelText('Senha');
     expect(input).toHaveAttribute('type', 'password');
 
-    const wrapper = input.parentElement;
-    const botao1 = wrapper?.querySelector('button');
-    if (botao1) fireEvent.click(botao1);
+    fireEvent.click(input.parentElement!.querySelector('button')!);
     expect(input).toHaveAttribute('type', 'text');
 
-    const botao2 = wrapper?.querySelector('button');
-    if (botao2) fireEvent.click(botao2);
+    fireEvent.click(input.parentElement!.querySelector('button')!);
     expect(input).toHaveAttribute('type', 'password');
   });
 

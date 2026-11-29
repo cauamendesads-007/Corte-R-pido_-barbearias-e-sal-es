@@ -5,16 +5,16 @@
 
 import React, { forwardRef, useId, useCallback } from 'react';
 import type { PropsCampoTexto } from '@/tipos';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import { formatarWhatsapp } from '@/utilitarios';
 import './CampoTexto.css';
 
 interface CampoTextoProps extends PropsCampoTexto {
-  iconePrefixo?: React.ReactNode;
+  iconePrefixo?: string;
   iconeSufixo?: React.ReactNode;
   aoClicarIconeSufixo?: () => void;
   className?: string;
-  valorComoNumero?: boolean;
+  _valorComoNumero?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -145,7 +145,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(
 
         {erro && (
           <p id={erroId} className="campo-texto__erro" role="alert">
-            <Icone nome="alerta" tamanho={14} /> {erro}
+            {ICONES.alerta} {erro}
           </p>
         )}
 
@@ -163,7 +163,7 @@ CampoTexto.displayName = 'CampoTexto';
 
 /** Props base para campos derivados */
 interface CampoDerivadoProps extends Omit<PropsCampoTexto, 'tipo' | 'inputMode'> {
-  iconePrefixo?: React.ReactNode;
+  iconePrefixo?: string;
   iconeSufixo?: React.ReactNode;
   aoClicarIconeSufixo?: () => void;
   className?: string;
@@ -172,6 +172,7 @@ interface CampoDerivadoProps extends Omit<PropsCampoTexto, 'tipo' | 'inputMode'>
 
 /** Campo de senha com botão mostrar/ocultar */
 export const CampoSenha = ({
+  aoClicarIconeSufixo,
   aoAlternarVisibilidade,
   mostrarSenha,
   ...props
@@ -181,20 +182,21 @@ export const CampoSenha = ({
 }) => {
   const [mostrarInterno, setMostrarInterno] = React.useState(false);
   const controlado = typeof mostrarSenha === 'boolean';
-  const mostrar = controlado ? mostrarSenha : mostrarInterno;
+  const _mostrar = controlado ? mostrarSenha : mostrarInterno;
 
   const handleToggle = () => {
-    const novoEstado = !mostrar;
+    const novoEstado = !_mostrar;
     if (!controlado) {
       setMostrarInterno(novoEstado);
     }
+    aoClicarIconeSufixo?.();
     aoAlternarVisibilidade?.(novoEstado);
   };
 
   return (
     <CampoTexto
-      tipo={mostrar ? 'text' : 'password'}
-      iconeSufixo={<Icone nome={mostrar ? 'olhoFechado' : 'olho'} tamanho={18} />}
+      tipo={_mostrar ? 'text' : 'password'}
+      iconeSufixo={_mostrar ? ICONES.olhoFechado : ICONES.olho}
       aoClicarIconeSufixo={handleToggle}
       {...props}
     />
@@ -203,7 +205,7 @@ export const CampoSenha = ({
 
 /** Campo de busca com ícone de lupa */
 export const CampoBusca = ({
-  iconePrefixo = <Icone nome="busca" tamanho={18} />,
+  iconePrefixo = ICONES.busca,
   placeholder = 'Buscar...',
   label = 'Buscar',
   ...props
@@ -220,7 +222,7 @@ export const CampoBusca = ({
 
 /** Campo WhatsApp com máscara automática */
 export const CampoWhatsapp = ({
-  iconePrefixo = <Icone nome="telefone" tamanho={18} />,
+  iconePrefixo = ICONES.telefone,
   placeholder = '(DD) 9xxxx-xxxx',
   inputMode = 'tel',
   maxLength = 15,
