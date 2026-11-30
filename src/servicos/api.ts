@@ -23,7 +23,6 @@ import type {
   ResultadoServico,
   NichoEstabelecimento,
   StatusEstabelecimento,
-  StatusAgendamento,
   Comentario,
   TipoLayout,
   StatusAgendamento,
@@ -314,11 +313,8 @@ export async function excluirConta(): Promise<ResultadoServico<void>> {
     estadoGlobal.agendamentos[estId] = estadoGlobal.agendamentos[estId].filter((a) => a.usuarioId !== sessao.email);
   });
   estadoGlobal.publicacoes.forEach((p) => {
-    // curtidas and salvos are now numbers (counters), not arrays
-    // In a real app, we'd track which users liked/saved separately
-    // For mock, we just decrement if they had liked/saved
-    if (p.usuarioCurtiu) p.curtidas = Math.max(0, p.curtidas - 1);
-    if (p.usuarioSalvou) p.salvos = Math.max(0, p.salvos - 1);
+    p.curtidas = p.curtidas.filter((id) => id !== sessao.email);
+    p.salvos = p.salvos.filter((id) => id !== sessao.email);
   });
 
   estadoGlobal.sessao = null;
@@ -332,7 +328,7 @@ export async function excluirConta(): Promise<ResultadoServico<void>> {
 // ============================================================================
 
 /** Validar token de sessão */
-export async function validarToken(): Promise<ResultadoServico<SessaoUsuario | null>> {
+export async function validarToken(_token: string): Promise<ResultadoServico<SessaoUsuario | null>> {
   await simularLatencia();
   simularErroAleatorio();
 
@@ -365,7 +361,7 @@ export async function recuperarSenha(email: string): Promise<ResultadoServico<vo
 }
 
 /** Confirmar e-mail (simulado) */
-export async function confirmarEmail(): Promise<ResultadoServico<SessaoUsuario | null>> {
+export async function confirmarEmail(_token: string): Promise<ResultadoServico<SessaoUsuario | null>> {
   await simularLatencia();
   simularErroAleatorio();
 
@@ -390,7 +386,7 @@ export async function confirmarEmail(): Promise<ResultadoServico<SessaoUsuario |
 }
 
 /** Login (alias para entrar) */
-export async function login(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>> {
+export async function login(email: string, senha: string, _tipo?: string): Promise<ResultadoServico<SessaoUsuario>> {
   return entrar(email, senha);
 }
 
@@ -1379,7 +1375,7 @@ export async function listarFeed(filtro: string, usuarioEmail?: string): Promise
   }
 
   if (filtro === 'salvos' && usuarioEmail) {
-    pubs = pubs.filter((p) => p.usuarioSalvou);
+    pubs = pubs.filter((p) => p.salvos.includes(usuarioEmail));
   }
 
   // Algoritmo simples de recomendação
@@ -1414,28 +1410,19 @@ export async function obterPublicacao(id: string): Promise<ResultadoServico<Publ
 }
 
 /** Criar publicação */
-export async function criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'visualizacoes' | 'compartilhamentos' | 'comentarios' | 'dataCriacao' | 'criadoEm' | 'autorId' | 'autorNome' | 'conteudo' | 'usuarioCurtiu' | 'estaCurtido' | 'usuarioSalvou' | 'estaSalvo'>): Promise<ResultadoServico<Publicacao>> {
+export async function criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'visualizacoes' | 'compartilhamentos' | 'comentarios' | 'dataCriacao'>): Promise<ResultadoServico<Publicacao>> {
   await simularLatencia();
   simularErroAleatorio();
 
-  const agora = Date.now();
   const nova: Publicacao = {
     ...dados,
     id: `post-${gerarId()}`,
-    autorId: '',
-    autorNome: '',
-    conteudo: dados.legenda,
-    curtidas: 0,
-    salvos: 0,
+    curtidas: [],
+    salvos: [],
     visualizacoes: 0,
     compartilhamentos: 0,
-    comentarios: 0,
-    dataCriacao: agora,
-    criadoEm: agora,
-    usuarioCurtiu: false,
-    estaCurtido: false,
-    usuarioSalvou: false,
-    estaSalvo: false,
+    comentarios: [],
+    dataCriacao: Date.now(),
   };
 
   estadoGlobal.publicacoes.unshift(nova);
@@ -1462,31 +1449,25 @@ export async function criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' 
 }
 
 /** Curtir/descurtir publicação */
-export async function alternarCurtida(publicacaoId: string, _usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>> {
+export async function alternarCurtida(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>> {
   await simularLatencia();
   simularErroAleatorio();
 
   const pub = estadoGlobal.publicacoes.find((p) => p.id === publicacaoId);
   if (!pub) return falha('Publicação não encontrada.');
 
-  // In mock, we use the usuarioCurtiu flag to track state
-  // Real implementation would check a separate curtidas table
-  const jaCurtiu = pub.usuarioCurtiu;
+  const idx = pub.curtidas.indexOf(usuarioEmail);
   let curtido: boolean;
-  if (jaCurtiu) {
-    pub.curtidas = Math.max(0, pub.curtidas - 1);
-    pub.usuarioCurtiu = false;
-    pub.estaCurtido = false;
+  if (idx >= 0) {
+    pub.curtidas.splice(idx, 1);
     curtido = false;
   } else {
-    pub.curtidas += 1;
-    pub.usuarioCurtiu = true;
-    pub.estaCurtido = true;
+    pub.curtidas.push(usuarioEmail);
     curtido = true;
   }
 
   persistirEstado();
-  return sucesso({ curtido, total: pub.curtidas });
+  return sucesso({ curtido, total: pub.curtidas.length });
 }
 
 /** Salvar/remover inspiração */
@@ -1541,20 +1522,14 @@ export async function adicionarComentario(publicacaoId: string, autorNome: strin
   const pub = estadoGlobal.publicacoes.find((p) => p.id === publicacaoId);
   if (!pub) return falha('Publicação não encontrada.');
 
-  const agora = Date.now();
   const comentario: Comentario = {
     id: `cmt-${gerarId()}`,
-    publicacaoId,
-    autorId: '',
-    autorNome,
-    autorAvatar: '',
     nomeAutor: autorNome,
     texto,
-    dataCriacao: agora,
-    criadoEm: agora,
+    dataCriacao: Date.now(),
   };
 
-  pub.comentarios += 1;
+  pub.comentarios.push(comentario);
   persistirEstado();
 
   return sucesso(comentario);
@@ -1593,31 +1568,22 @@ export async function obterPublicacaoWrapper(publicacaoId: string): Promise<Resu
 }
 
 /** Criar publicação (core) */
-export async function criarPublicacaoFeed(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'comentarios' | 'dataCriacao' | 'criadoEm' | 'visualizacoes' | 'compartilhamentos' | 'autorId' | 'autorNome' | 'conteudo' | 'usuarioCurtiu' | 'estaCurtido' | 'usuarioSalvou' | 'estaSalvo'>): Promise<ResultadoServico<Publicacao>> {
+export async function criarPublicacaoFeed(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'comentarios' | 'dataCriacao' | 'visualizacoes' | 'compartilhamentos'>): Promise<ResultadoServico<Publicacao>> {
   await simularLatencia();
   simularErroAleatorio();
 
   const est = estadoGlobal.estabelecimentos.find((e) => e.id === dados.estabelecimentoId);
   if (!est) return falha('Estabelecimento não encontrado.');
 
-  const agora = Date.now();
   const nova: Publicacao = {
     ...dados,
     id: `pub-${gerarId()}`,
-    autorId: '',
-    autorNome: '',
-    conteudo: dados.legenda,
-    curtidas: 0,
-    salvos: 0,
-    comentarios: 0,
+    curtidas: [],
+    salvos: [],
+    comentarios: [],
     visualizacoes: 0,
     compartilhamentos: 0,
-    dataCriacao: agora,
-    criadoEm: agora,
-    usuarioCurtiu: false,
-    estaCurtido: false,
-    usuarioSalvou: false,
-    estaSalvo: false,
+    dataCriacao: Date.now(),
   };
 
   estadoGlobal.publicacoes.unshift(nova);
@@ -2181,7 +2147,8 @@ export async function obterAssinatura(estabelecimentoId: string): Promise<Result
 
 /** Atualizar contrato/assinatura (admin) */
 export async function atualizarContrato(
-  estabelecimentoId: string
+  estabelecimentoId: string,
+  _dados: { planoId: string; inicioContrato: string; vencimento: string; desconto?: { tipo: 'percentual' | 'valor_fixo'; valor: number; motivo?: string } | null }
 ): Promise<ResultadoServico<void>> {
   await simularLatencia();
   simularErroAleatorio();
@@ -2422,7 +2389,7 @@ export async function listarAssinaturasAdmin(): Promise<ResultadoServico<Record<
 // ============================================================================
 
 /** Listar conversas (simulado) */
-export async function listarConversas(): Promise<ResultadoServico<Array<{ id: string; participante: string; ultimaMensagem: string; data: number; naoLidas: number }>>> {
+export async function listarConversas(_usuarioEmail: string): Promise<ResultadoServico<Array<{ id: string; participante: string; ultimaMensagem: string; data: number; naoLidas: number }>>> {
   await simularLatencia();
   simularErroAleatorio();
 
@@ -2432,7 +2399,7 @@ export async function listarConversas(): Promise<ResultadoServico<Array<{ id: st
 }
 
 /** Obter mensagens de uma conversa (simulado) */
-export async function obterMensagens(): Promise<ResultadoServico<Array<{ id: string; remetente: string; texto: string; data: number; lida: boolean }>>> {
+export async function obterMensagens(_conversaId: string): Promise<ResultadoServico<Array<{ id: string; remetente: string; texto: string; data: number; lida: boolean }>>> {
   await simularLatencia();
   simularErroAleatorio();
 
@@ -2441,7 +2408,7 @@ export async function obterMensagens(): Promise<ResultadoServico<Array<{ id: str
 }
 
 /** Enviar mensagem (simulado) */
-export async function enviarMensagem(): Promise<ResultadoServico<void>> {
+export async function enviarMensagem(_conversaId: string, _texto: string): Promise<ResultadoServico<void>> {
   await simularLatencia();
   simularErroAleatorio();
 

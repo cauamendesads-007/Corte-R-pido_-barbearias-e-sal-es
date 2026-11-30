@@ -5,7 +5,7 @@
 
 import React from 'react';
 import type { PropsBotao } from '@/tipos';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import './Botao.css';
 
 interface BotaoProps extends PropsBotao {
@@ -48,7 +48,7 @@ export const Botao = React.forwardRef<HTMLButtonElement, BotaoProps>(
       <>
         {carregando && (
           <span className="botao__spinner" aria-hidden="true">
-            <Icone nome="carregando" tamanho={20} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.carregando }} className="icone animar-giro" />
           </span>
         )}
         {!carregando && iconeEsquerda && (
