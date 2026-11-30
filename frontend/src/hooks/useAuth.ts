@@ -171,7 +171,7 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
             setUsuario(usuarioCompleto);
           }
         } catch {
-          const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracaoSalvas: [] } as Usuario;
+          const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracaoSalvas: [] } as unknown as Usuario;
           localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
           localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
           setUsuario(usuarioCompleto);

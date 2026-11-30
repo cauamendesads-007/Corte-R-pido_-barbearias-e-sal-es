@@ -6,7 +6,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useFeedService, useEstabelecimentosService } from '@/contexto/ServiceHooks';
-import type { Publicacao, TipoMidia } from '@/tipos';
+import type { Publicacao, TipoMidia, Servico } from '@/tipos';
 import { useAuth } from './useAuth';
 
 export interface EstadoFeed {
@@ -199,7 +199,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
       if (dados.servicoId) {
         const estResposta = await estabelecimentosService.obterEstabelecimento(dados.estabelecimentoId);
         if (estResposta.sucesso && estResposta.dados) {
-          const servico = estResposta.dados.servicos.find((s) => s.id === dados.servicoId);
+          const servico = estResposta.dados.servicos.find((s: Servico) => s.id === dados.servicoId);
           tagServico = servico?.tag;
         }
       }

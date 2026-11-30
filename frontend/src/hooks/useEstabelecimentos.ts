@@ -287,7 +287,7 @@ export const useCidades = () => {
           localizacaoUsuario: null,
         });
         if (resposta.sucesso && resposta.dados) {
-          const cidadesUnicas = [...new Set(resposta.dados.map((e) => e.cidade))].sort();
+          const cidadesUnicas = [...new Set(resposta.dados.map((e: Estabelecimento) => e.cidade))].sort();
           setCidades(cidadesUnicas);
         }
       } finally {
