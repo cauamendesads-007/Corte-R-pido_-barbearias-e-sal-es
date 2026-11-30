@@ -13,7 +13,7 @@ import {
   CampoTexto,
 } from '@/componentes';
 import type { ConfiguracaoAparencia } from '../types';
-import './AbaAparencia.css';
+import './AparenciaConfiguracoes.css';
 
 const TEMAS = [
   { valor: 'sistema', rotulo: 'Sistema', icone: 'monitor' },
@@ -44,17 +44,17 @@ const DIAS_SEMANA = [
   { valor: '6', rotulo: 'Sábado' },
 ];
 
-interface AbaAparenciaProps {
+interface AparenciaConfiguracoesProps {
   aparencia: ConfiguracaoAparencia | null;
   carregando: boolean;
   aoAtualizar: (dados: Partial<ConfiguracaoAparencia>) => Promise<void>;
 }
 
-export const AbaAparencia = ({
+export const AparenciaConfiguracoes = ({
   aparencia,
   carregando,
   aoAtualizar,
-}: AbaAparenciaProps) => {
+}: AparenciaConfiguracoesProps) => {
   const handleChange = useCallback(<K extends keyof ConfiguracaoAparencia>(campo: K, valor: ConfiguracaoAparencia[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
@@ -207,4 +207,4 @@ export const AbaAparencia = ({
   );
 };
 
-export default AbaAparencia;
+export default AparenciaConfiguracoes;

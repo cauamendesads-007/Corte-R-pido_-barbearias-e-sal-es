@@ -16,9 +16,9 @@ import {
 } from '@/componentes';
 import type { ConfiguracaoSeguranca } from '../types';
 import { formatarDataRelativa } from '../rules';
-import './AbaSeguranca.css';
+import './SegurancaConfiguracoes.css';
 
-interface AbaSegurancaProps {
+interface SegurancaConfiguracoesProps {
   seguranca: ConfiguracaoSeguranca | null;
   carregando: boolean;
   aoAtualizar: (dados: Partial<ConfiguracaoSeguranca>) => Promise<void>;
@@ -30,7 +30,7 @@ interface AbaSegurancaProps {
   aoDesativar2FA: (senha: string) => Promise<void>;
 }
 
-export const AbaSeguranca = ({
+export const SegurancaConfiguracoes = ({
   seguranca,
   carregando,
   aoAtualizar,
@@ -40,7 +40,7 @@ export const AbaSeguranca = ({
   aoAlterarSenha,
   aoAtivar2FA,
   aoDesativar2FA,
-}: AbaSegurancaProps) => {
+}: SegurancaConfiguracoesProps) => {
   const [modalAlterarSenha, setModalAlterarSenha] = useState(false);
   const [modal2FA, setModal2FA] = useState<{ tipo: 'ativar' | 'desativar'; metodo?: 'app' | 'sms' | 'email' } | null>(null);
   const [senhaForm, setSenhaForm] = useState({ atual: '', nova: '', confirmar: '' });
@@ -531,4 +531,4 @@ export const AbaSeguranca = ({
   );
 };
 
-export default AbaSeguranca;
+export default SegurancaConfiguracoes;

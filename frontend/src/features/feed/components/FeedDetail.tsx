@@ -9,7 +9,6 @@ import {
   BotaoSecundario,
   BotaoPerigo,
   BotaoIcone,
-  Icone,
   Avatar,
   Skeleton,
   EmptyState,
@@ -18,19 +17,16 @@ import {
   ToastProvider,
   useGlobalToast,
 } from '@/componentes';
-import type { Publicacao, Comentario } from '../types';
+import { ICONES } from '@/constantes';
+import type { Publicacao, Comentario } from '@/tipos';
 import { calcularTempoRelativo } from '../rules';
-import type { NomeIcone } from '@/componentes/ui/Icone';
 import './FeedDetail.css';
 
 // Mapa de ícones por tipo de publicação
-const ICONES_TIPO_PUBLICACAO: Record<Publicacao['tipo'], NomeIcone> = {
-  corte: 'tesoura',
-  barba: 'tesoura',
-  combo: 'grade',
-  inspiracao: 'estrela',
-  dica: 'info',
-  outro: 'foto',
+const ICONES_TIPO_PUBLICACAO: Record<Publicacao['tipo'], string> = {
+  imagem: 'foto',
+  video: 'video',
+  texto: 'titulo',
 };
 
 interface FeedDetailProps {
@@ -38,6 +34,12 @@ interface FeedDetailProps {
   publicacao: Publicacao | null;
   /** Comentários */
   comentarios: Comentario[];
+  /** Nome do estabelecimento (para exibição) */
+  estabelecimentoNome?: string;
+  /** Cidade do estabelecimento */
+  estabelecimentoCidade?: string;
+  /** Cor do tema do estabelecimento */
+  estabelecimentoCor?: string;
   /** Próxima página de comentários */
   proximaPaginaComentarios: number | null;
   /** Carregando publicação */
@@ -55,7 +57,7 @@ interface FeedDetailProps {
   aoCarregarMaisComentarios?: () => void;
   aoDenunciar?: (motivo: string) => void;
   aoCompartilhar?: () => Promise<string | null>;
-  aoClicarAutor?: (autorId: string) => void;
+  aoClicarAutor?: (estabelecimentoId: string) => void;
   /** Classe customizada */
   className?: string;
   /** data-testid */
@@ -65,6 +67,8 @@ interface FeedDetailProps {
 export const FeedDetail = ({
   publicacao,
   comentarios,
+  estabelecimentoNome = '',
+  estabelecimentoCor = '#6366f1',
   proximaPaginaComentarios,
   carregando = false,
   carregandoComentarios = false,
@@ -142,7 +146,9 @@ export const FeedDetail = ({
     );
   }
 
-  const tempoRelativo = calcularTempoRelativo(publicacao.criadoEm);
+  const tempoRelativo = calcularTempoRelativo(publicacao.dataCriacao);
+  const estaCurtido = publicacao.usuarioCurtiu ?? false;
+  const estaSalvo = publicacao.usuarioSalvou ?? false;
 
   const handleEnviarComentario = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,18 +188,19 @@ export const FeedDetail = ({
           <header className="feed-detail__header">
             <button
               className="feed-detail__autor"
-              onClick={() => aoClicarAutor?.(publicacao.autorId)}
+              onClick={() => aoClicarAutor?.(publicacao.estabelecimentoId)}
               data-testid="feed-detail-autor"
             >
               <Avatar
-                src={publicacao.autorAvatar}
-                alt={publicacao.autorNome}
+                src=""
+                alt={estabelecimentoNome}
                 tamanho="grande"
-                nome={publicacao.autorNome}
+                nome={estabelecimentoNome}
                 data-testid="feed-detail-avatar"
+                style={{ background: estabelecimentoCor } as React.CSSProperties}
               />
               <div className="feed-detail__autor-info">
-                <strong className="feed-detail__autor-nome">{publicacao.autorNome}</strong>
+                <strong className="feed-detail__autor-nome">{estabelecimentoNome}</strong>
                 <span className="feed-detail__tempo">{tempoRelativo}</span>
               </div>
             </button>
@@ -202,38 +209,38 @@ export const FeedDetail = ({
           {/* Tipo badge */}
           <div className="feed-detail__tipo">
             <span className="feed-detail__chip">
-              <Icone nome={ICONES_TIPO_PUBLICACAO[publicacao.tipo]} tamanho={12} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES[ICONES_TIPO_PUBLICACAO[publicacao.tipo] as keyof typeof ICONES] }} className="icone" style={{ width: 12, height: 12 }} />
               {publicacao.tipo.charAt(0).toUpperCase() + publicacao.tipo.slice(1)}
             </span>
           </div>
 
           {/* Conteúdo */}
           <div className="feed-detail__conteudo">
-            <p className="feed-detail__texto">{publicacao.conteudo}</p>
+            <p className="feed-detail__texto">{publicacao.legenda}</p>
 
-            {/* Mídias */}
-            {publicacao.midias && publicacao.midias.length > 0 && (
+            {/* Mídia */}
+            {publicacao.tipo !== 'texto' && publicacao.src && (
               <div className="feed-detail__midias" role="list">
-                {publicacao.midias.map((midia, index) => (
-                  <figure key={midia.id || index} className="feed-detail__midia-item" role="listitem">
-                    {midia.tipo === 'video' ? (
-                      <video
-                        src={midia.src}
-                        poster={midia.thumbnail}
-                        controls
-                        preload="metadata"
-                        className="feed-detail__video"
-                      />
-                    ) : (
-                      <img
-                        src={midia.src}
-                        alt={midia.alt || ''}
-                        loading="lazy"
-                        className="feed-detail__imagem"
-                      />
-                    )}
-                  </figure>
-                ))}
+                <figure className="feed-detail__midia-item" role="listitem">
+                  {publicacao.tipo === 'video' ? (
+                    <video
+                      src={publicacao.src}
+                      controls
+                      preload="metadata"
+                      className="feed-detail__video"
+                    />
+                  ) : (
+                    <img
+                      src={publicacao.src}
+                      alt={`${estabelecimentoNome} - ${publicacao.tagServico || 'publicação'}`}
+                      loading="lazy"
+                      className="feed-detail__imagem"
+                    />
+                  )}
+                  {publicacao.tagServico && (
+                    <figcaption className="feed-detail__tag-servico">{publicacao.tagServico}</figcaption>
+                  )}
+                </figure>
               </div>
             )}
           </div>
@@ -243,28 +250,28 @@ export const FeedDetail = ({
             <div className="feed-detail__acoes-esquerda">
               <div className="feed-detail__acao-item">
                 <BotaoIcone
-                  icone={<Icone nome={publicacao.estaCurtido ? 'coracao' : 'coracaoVazio'} tamanho={24} />}
+                  icone={<span dangerouslySetInnerHTML={{ __html: estaCurtido ? ICONES.coracao : ICONES.coracaoVazio }} className="icone" style={{ width: 24, height: 24 }} />}
                   aoClicar={aoCurtir}
-                  variante={publicacao.estaCurtido ? 'primario' : 'fantasma'}
-                  aria-label={publicacao.estaCurtido ? 'Descurtir' : 'Curtir'}
-                  aria-pressed={publicacao.estaCurtido}
+                  variante={estaCurtido ? 'primario' : 'fantasma'}
+                  aria-label={estaCurtido ? 'Descurtir' : 'Curtir'}
+                  aria-pressed={estaCurtido}
                   data-testid="feed-detail-curtir"
                 />
-                <span className="feed-detail__contador">{publicacao.curtidas}</span>
+                <span className="feed-detail__contador">{publicacao.curtidas.length}</span>
               </div>
 
               <div className="feed-detail__acao-item">
                 <BotaoIcone
-                  icone={<Icone nome="mensagem" tamanho={24} />}
+                  icone={<span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 24, height: 24 }} />}
                   aria-label="Comentários"
                   data-testid="feed-detail-comentarios"
                 />
-                <span className="feed-detail__contador">{publicacao.comentarios}</span>
+                <span className="feed-detail__contador">{publicacao.comentarios.length}</span>
               </div>
 
               <div className="feed-detail__acao-item">
                 <BotaoIcone
-                  icone={<Icone nome="compartilhar" tamanho={24} />}
+                  icone={<span dangerouslySetInnerHTML={{ __html: ICONES.compartilhar }} className="icone" style={{ width: 24, height: 24 }} />}
                   aoClicar={handleCompartilhar}
                   aria-label="Compartilhar"
                   data-testid="feed-detail-compartilhar"
@@ -276,11 +283,11 @@ export const FeedDetail = ({
             <div className="feed-detail__acoes-direita">
               <div className="feed-detail__acao-item">
                 <BotaoIcone
-                  icone={<Icone nome={publicacao.estaSalvo ? 'salvar' : 'salvarVazio'} tamanho={24} />}
+                  icone={<span dangerouslySetInnerHTML={{ __html: estaSalvo ? ICONES.salvar : ICONES.salvarVazio }} className="icone" style={{ width: 24, height: 24 }} />}
                   aoClicar={aoSalvar}
-                  variante={publicacao.estaSalvo ? 'primario' : 'fantasma'}
-                  aria-label={publicacao.estaSalvo ? 'Remover dos salvos' : 'Salvar'}
-                  aria-pressed={publicacao.estaSalvo}
+                  variante={estaSalvo ? 'primario' : 'fantasma'}
+                  aria-label={estaSalvo ? 'Remover dos salvos' : 'Salvar'}
+                  aria-pressed={estaSalvo}
                   data-testid="feed-detail-salvar"
                 />
               </div>
@@ -306,7 +313,7 @@ export const FeedDetail = ({
               <BotaoPrimario
                 tipo="submit"
                 tamanho="pequeno"
-                iconeEsquerda={<Icone nome="setaDireita" tamanho={14} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 14, height: 14 }} />}
                 desabilitado={!comentarioTexto.trim() || enviandoComentario}
                 carregando={enviandoComentario}
                 data-testid="feed-detail-enviar-comentario"
@@ -320,7 +327,7 @@ export const FeedDetail = ({
         {/* Lista de comentários */}
         <section className="feed-detail__comentarios" aria-label="Comentários">
           <h2 className="feed-detail__comentarios-titulo">
-            {publicacao.comentarios} comentário{publicacao.comentarios !== 1 ? 's' : ''}
+            {publicacao.comentarios.length} comentário{publicacao.comentarios.length !== 1 ? 's' : ''}
           </h2>
 
           {comentarios.length === 0 ? (
@@ -341,17 +348,17 @@ export const FeedDetail = ({
                   data-testid={`comentario-${comentario.id}`}
                 >
                   <Avatar
-                    src={comentario.autorAvatar}
-                    alt={comentario.autorNome}
+                    src={comentario.avatar || ''}
+                    alt={comentario.nomeAutor}
                     tamanho="grande"
-                    nome={comentario.autorNome}
+                    nome={comentario.nomeAutor}
                     className="feed-detail__comentario-avatar"
                   />
                   <div className="feed-detail__comentario-conteudo">
                     <header className="feed-detail__comentario-header">
-                      <strong className="feed-detail__comentario-autor">{comentario.autorNome}</strong>
-                      <time className="feed-detail__comentario-tempo" dateTime={new Date(comentario.criadoEm).toISOString()}>
-                        {calcularTempoRelativo(comentario.criadoEm)}
+                      <strong className="feed-detail__comentario-autor">{comentario.nomeAutor}</strong>
+                      <time className="feed-detail__comentario-tempo" dateTime={new Date(comentario.dataCriacao).toISOString()}>
+                        {calcularTempoRelativo(comentario.dataCriacao)}
                       </time>
                     </header>
                     <p className="feed-detail__comentario-texto">{comentario.texto}</p>
@@ -391,7 +398,7 @@ export const FeedDetail = ({
               />
               <BotaoSecundario
                 tamanho="pequeno"
-                iconeEsquerda={<Icone nome="check" tamanho={14} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 14, height: 14 }} />}
                 aoClicar={handleCopiarLink}
                 data-testid="modal-copiar-link"
               >

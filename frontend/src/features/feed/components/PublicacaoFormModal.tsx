@@ -8,13 +8,13 @@ import {
   Modal,
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
   Select,
   Textarea,
   ToastProvider,
   useGlobalToast,
 } from '@/componentes';
-import type { Publicacao, PublicacaoInput, PublicacaoTipo } from '../types';
+import { ICONES } from '@/constantes';
+import type { Publicacao, PublicacaoInput, PublicacaoTipo } from '@/tipos';
 import { validarPublicacao, sanitizarConteudo } from '../rules';
 import './PublicacaoFormModal.css';
 
@@ -36,12 +36,9 @@ interface PublicacaoFormModalProps {
 }
 
 const TIPOS: { valor: PublicacaoTipo; rotulo: string; icone: string }[] = [
-  { valor: 'corte', rotulo: 'Corte', icone: 'tesoura' },
-  { valor: 'barba', rotulo: 'Barba', icone: 'tesoura' },
-  { valor: 'combo', rotulo: 'Combo', icone: 'grade' },
-  { valor: 'inspiracao', rotulo: 'Inspiração', icone: 'estrela' },
-  { valor: 'dica', rotulo: 'Dica', icone: 'info' },
-  { valor: 'outro', rotulo: 'Outro', icone: 'foto' },
+  { valor: 'imagem', rotulo: 'Imagem', icone: 'foto' },
+  { valor: 'video', rotulo: 'Vídeo', icone: 'video' },
+  { valor: 'texto', rotulo: 'Texto', icone: 'titulo' },
 ];
 
 export const PublicacaoFormModal = ({
@@ -56,7 +53,7 @@ export const PublicacaoFormModal = ({
   const { erro: toastErro, sucesso } = useGlobalToast();
   const [form, setForm] = useState<PublicacaoInput>({
     conteudo: '',
-    tipo: 'corte',
+    tipo: 'imagem',
     midias: [],
   });
   const [erros, setErros] = useState<Partial<Record<keyof PublicacaoInput, string>>>({});
@@ -66,14 +63,14 @@ export const PublicacaoFormModal = ({
   useEffect(() => {
     if (publicacao) {
       setForm({
-        conteudo: publicacao.conteudo,
+        conteudo: publicacao.legenda,
         tipo: publicacao.tipo,
-        midias: publicacao.midias?.map((m) => ({ src: m.src, tipo: m.tipo, alt: m.alt, thumbnail: m.thumbnail })) || [],
+        midias: publicacao.src ? [{ src: publicacao.src, tipo: publicacao.tipo, alt: publicacao.tagServico }] : [],
       });
       setErros({});
       setTocou({});
     } else {
-      setForm({ conteudo: '', tipo: 'corte', midias: [] });
+      setForm({ conteudo: '', tipo: 'imagem', midias: [] });
       setErros({});
       setTocou({});
     }
@@ -147,7 +144,7 @@ export const PublicacaoFormModal = ({
             />
             {tocou.conteudo && !erros.conteudo && form.conteudo.trim() && (
               <span className="publicacao-form-modal__sucesso">
-                <Icone nome="verificar" tamanho={14} /> Conteúdo válido
+                <span dangerouslySetInnerHTML={{ __html: ICONES.verificar }} className="icone" style={{ width: 14, height: 14 }} /> Conteúdo válido
               </span>
             )}
           </div>
@@ -171,7 +168,7 @@ export const PublicacaoFormModal = ({
           {/* Mídias */}
           <div className="publicacao-form-modal__campo">
             <label className="publicacao-form-modal__label">
-              Fotos/Vídeos (máx. 10) {form.tipo === 'inspiracao' && <span className="publicacao-form-modal__obrigatorio">*</span>}
+              Fotos/Vídeos (máx. 10) {form.tipo !== 'texto' && <span className="publicacao-form-modal__obrigatorio">*</span>}
             </label>
             <input
               type="file"
@@ -200,7 +197,7 @@ export const PublicacaoFormModal = ({
                     <img src={midia.src} alt="" className="publicacao-form-modal__imagem" />
                   )}
                   <span className="publicacao-form-modal__midia-tipo">
-                    <Icone nome={midia.tipo === 'video' ? 'video' : 'foto'} tamanho={12} />
+                    <span dangerouslySetInnerHTML={{ __html: midia.tipo === 'video' ? ICONES.video : ICONES.foto }} className="icone" style={{ width: 12, height: 12 }} />
                     {midia.tipo === 'video' ? 'Vídeo' : 'Imagem'}
                   </span>
                 </div>
@@ -220,7 +217,7 @@ export const PublicacaoFormModal = ({
             </BotaoSecundario>
             <BotaoPrimario
               tipo="submit"
-              iconeEsquerda={<Icone nome={isEditando ? 'salvar' : 'setaDireita'} tamanho={16} />}
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: isEditando ? ICONES.salvar : ICONES.setaDireita }} className="icone" style={{ width: 16, height: 16 }} />}
               carregando={salvando}
               desabilitado={!form.conteudo.trim() || salvando}
               data-testid="publicacao-form-salvar"

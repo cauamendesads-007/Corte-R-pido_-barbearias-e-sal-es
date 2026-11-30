@@ -82,13 +82,13 @@ export class AgendamentoService implements IAgendamentoService {
       }
       const estabelecimento = estResposta.dados;
 
-      const servicos = estabelecimento.servicos.filter((s) => input.servicoIds.includes(s.id));
+      const servicos = estabelecimento.servicos.filter((s: Servico) => input.servicoIds.includes(s.id));
       if (servicos.length !== input.servicoIds.length) {
         return { sucesso: false, erro: 'Um ou mais serviços não existem' };
       }
 
-      const valorTotal = servicos.reduce((acc, s) => acc + s.preco, 0);
-      const duracaoMinutos = servicos.reduce((acc, s) => acc + s.duracaoMinutos, 0);
+      const valorTotal = servicos.reduce((acc: number, s: Servico) => acc + s.preco, 0);
+      const duracaoMinutos = servicos.reduce((acc: number, s: Servico) => acc + s.duracaoMinutos, 0);
       const servicosNomes = servicos.map((s) => s.nome).join(' + ');
 
       const resposta = await api.agendamentos.criar({

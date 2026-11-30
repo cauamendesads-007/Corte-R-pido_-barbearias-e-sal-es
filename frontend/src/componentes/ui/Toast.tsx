@@ -6,7 +6,7 @@
 
 import React, { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import './Toast.css';
 
 export interface ToastProps {
@@ -84,9 +84,9 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
     >
       <span className="toast__icone" aria-hidden="true">
         {tipo === 'carregando' ? (
-          <span className="toast__icone--girar"><Icone nome={configTipo.icone} tamanho={20} /></span>
+          <span className="toast__icone--girar"><span dangerouslySetInnerHTML={{ __html: ICONES[configTipo.icone] }} className="icone" /></span>
         ) : (
-          <Icone nome={configTipo.icone} tamanho={20} />
+          <span dangerouslySetInnerHTML={{ __html: ICONES[configTipo.icone] }} className="icone" />
         )}
       </span>
       <p className="toast__mensagem">{mensagem}</p>
@@ -107,7 +107,7 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
         aria-label="Fechar notificação"
         data-testid={`${testId}-fechar`}
       >
-        <Icone nome="fechar" tamanho={16} />
+        <span dangerouslySetInnerHTML={{ __html: ICONES.fechar }} className="icone" />
       </button>
     </div>
   );

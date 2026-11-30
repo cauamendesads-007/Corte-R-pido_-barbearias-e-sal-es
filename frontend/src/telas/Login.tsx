@@ -18,16 +18,13 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
-  IconeSvg,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import './Login.css';
 
 type TipoAuth = 'cliente' | 'barbeiro' | 'admin';
 
 const Login = () => {
-  // @ts-ignore - debug global
-  window.__LOGIN_RENDERED__ = true;
-  console.log('🔥🔥🔥 [Login] COMPONENT RENDERING 🔥🔥🔥');
   const navigate = useNavigate();
   const { login } = useAuth();
   const { sucesso } = useGlobalToast();
@@ -39,28 +36,24 @@ const Login = () => {
   const [erro, setErro] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent, emailOverride?: string, senhaOverride?: string, tipoOverride?: TipoAuth) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro('');
     setCarregando(true);
 
-    const emailUsar = emailOverride ?? email;
-    const senhaUsar = senhaOverride ?? senha;
-    const tipoUsar = tipoOverride ?? tipo;
-
-    if (!emailUsar || !senhaUsar) {
+    if (!email || !senha) {
       setErro('Preencha todos os campos');
       setCarregando(false);
       return;
     }
 
-    const resultado = await login(emailUsar, senhaUsar, tipoUsar);
+    const resultado = await login(email, senha, tipo);
 
     if (resultado.sucesso) {
-      sucesso(`Bem-vindo${tipoUsar === 'barbeiro' ? ' ao painel' : ''}!`);
+      sucesso(`Bem-vindo${tipo === 'barbeiro' ? ' ao painel' : ''}!`);
 
       // Redireciona baseado no tipo
-      switch (tipoUsar) {
+      switch (tipo) {
         case 'barbeiro':
           navigate('/painel');
           break;
@@ -81,12 +74,7 @@ const Login = () => {
     setTipo(tipoRapido);
     setEmail(emailRapido);
     setSenha(senhaRapida);
-    await handleSubmit(
-      { preventDefault: () => {}, currentTarget: null } as unknown as React.FormEvent<HTMLFormElement>,
-      emailRapido,
-      senhaRapida,
-      tipoRapido
-    );
+    await handleSubmit(new Event('submit') as unknown as React.FormEvent<HTMLFormElement>);
   };
 
   return (
@@ -112,9 +100,9 @@ const Login = () => {
                 <legend>Entrar como</legend>
                 <ChipGrupo
                   opcoes={[
-                    { valor: 'cliente', rotulo: '👤 Cliente', icone: <IconeSvg nome="usuario" tamanho={18} /> },
-                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <IconeSvg nome="tesoura" tamanho={18} /> },
-                    { valor: 'admin', rotulo: '⚙️ Admin', icone: <IconeSvg nome="configuracoes" tamanho={18} /> },
+                    { valor: 'cliente', rotulo: '👤 Cliente', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 18, height: 18 }} /> },
+                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 18, height: 18 }} /> },
+                    { valor: 'admin', rotulo: '⚙️ Admin', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 18, height: 18 }} /> },
                   ]}
                   selecionados={[tipo]}
                   aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
@@ -152,7 +140,7 @@ const Login = () => {
 
                 {erro && (
                   <div className="login__erro" role="alert" data-testid="login-erro">
-                    <IconeSvg nome="alerta" tamanho={18} /> {erro}
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 18, height: 18 }} /> {erro}
                   </div>
                 )}
 
@@ -190,23 +178,23 @@ const Login = () => {
                     desabilitado={carregando}
                     data-testid="login-demo-cliente"
                   >
-                    <IconeSvg nome="usuario" /> Lucas (Cliente)
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 16, height: 16 }} /> Lucas (Cliente)
                   </BotaoSecundario>
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('barbeiro', 'carlos@barbeariadocarlos.com', 'Corte@2026')}
+                    aoClicar={() => handleLoginRapido('barbeiro', 'carlos.silva@barbeariadocarlos.com.br', 'Corte@2026')}
                     desabilitado={carregando}
                     data-testid="login-demo-barbeiro"
                   >
-                    <IconeSvg nome="tesoura" /> Carlos (Barbeiro)
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 16, height: 16 }} /> Carlos (Barbeiro)
                   </BotaoSecundario>
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('admin', 'admin@corterapido.com', 'Corte@2026')}
+                    aoClicar={() => handleLoginRapido('admin', 'mariana.costa@corterapido.com.br', 'Corte@2026')}
                     desabilitado={carregando}
                     data-testid="login-demo-admin"
                   >
-                    <IconeSvg nome="configuracoes" /> Admin
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} /> Mariana (Admin)
                   </BotaoSecundario>
                 </div>
               </div>

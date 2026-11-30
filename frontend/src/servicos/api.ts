@@ -77,10 +77,26 @@ export function carregarEstado(): void {
   try {
     const salvo = localStorage.getItem('cr_estado_v1');
     if (salvo) {
-      estadoGlobal = JSON.parse(salvo);
+      const estadoSalvo = JSON.parse(salvo) as Partial<EstadoGlobal>;
+      // Mescla com estado inicial para garantir usuários demo e dados essenciais
+      const estadoInicial = gerarEstadoInicial();
+      estadoGlobal = {
+        ...estadoInicial,
+        ...estadoSalvo,
+        // Garante que usuários demo existam
+        usuarios: [
+          ...estadoInicial.usuarios.filter(u => u.email.endsWith('@demo.com')),
+          ...(estadoSalvo.usuarios || []).filter((u: Usuario) => !u.email.endsWith('@demo.com')),
+        ],
+        // Garante estabelecimentos iniciais
+        estabelecimentos: [
+          ...estadoInicial.estabelecimentos,
+          ...(estadoSalvo.estabelecimentos || []).filter((e: Estabelecimento) => !estadoInicial.estabelecimentos.some(ie => ie.id === e.id)),
+        ],
+      };
     }
   } catch {
-    // Ignora erro de parse
+    // Ignora erro de parse, usa estado inicial
   }
 }
 
@@ -92,16 +108,16 @@ carregarEstado();
 // ============================================================================
 
 /** Entrar com e-mail e senha */
-export async function entrar(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>> {
+export async function entrar(email: string, senha: string, tipo?: string): Promise<ResultadoServico<SessaoUsuario>> {
   await simularLatencia();
   simularErroAleatorio();
 
   const usuario = estadoGlobal.usuarios.find(
-    (u) => u.email === email && u.senha === senha && u.confirmado
+    (u) => u.email === email && u.senha === senha && u.confirmado && (!tipo || u.papel === tipo)
   );
 
   if (!usuario) {
-    return falha('E-mail ou senha inválidos, ou conta não confirmada.');
+    return falha('E-mail, senha ou tipo de acesso incorretos.');
   }
 
   const sessao: SessaoUsuario = {
@@ -385,8 +401,8 @@ export async function confirmarEmail(_token: string): Promise<ResultadoServico<S
 }
 
 /** Login (alias para entrar) */
-export async function login(email: string, senha: string, _tipo?: string): Promise<ResultadoServico<SessaoUsuario>> {
-  return entrar(email, senha);
+export async function login(email: string, senha: string, tipo?: string): Promise<ResultadoServico<SessaoUsuario>> {
+  return entrar(email, senha, tipo);
 }
 
 /** Cadastro unificado (cliente ou profissional) */
@@ -2419,105 +2435,188 @@ export async function enviarMensagem(_conversaId: string, _texto: string): Promi
 /** Objeto API agrupado por domínio para fácil importação */
 export const api = {
   autenticacao: {
+    // Novos nomes (compatíveis com IAuthService)
     login,
-    cadastrar,
+    entrar: login, // alias requerido pela interface IAuthService
+    cadastrar: cadastrarCliente, // alias para cadastrar
+    cadastrarCliente,
+    cadastrarProfissional,
+    sair,
+    obterSessao,
+    atualizarPerfilCliente: atualizarPerfil,
+    alterarSenha,
+    excluirConta,
+    validarToken,
     renovarSessao,
     recuperarSenha,
     confirmarEmail,
-    validarToken,
-    alterarSenha,
-    excluirConta,
-    sair,
+    // Admin
+    listarUsuariosAdmin,
+    obterUsuarioAdmin,
+    atualizarUsuarioAdmin,
+    excluirUsuarioAdmin,
   },
   estabelecimentos: {
-    buscar: buscarEstabelecimentos,
-    obter: obterEstabelecimento,
-    obterPorSlug: obterEstabelecimentoPorSlug,
-    criar: criarEstabelecimento,
-    atualizar: atualizarEstabelecimento,
-    excluir: excluirEstabelecimento,
-    atualizarTema: atualizarTemaEstabelecimento,
-    atualizarHorario: atualizarHorarioFuncionamento,
+    // Novos nomes (compatíveis com IEstabelecimentosService)
+    listarEstabelecimentos: buscarEstabelecimentos,
+    buscarEstabelecimentos,
+    buscar: buscarEstabelecimentos, // alias para services
+    buscarEstabelecimentoPorSlug: obterEstabelecimentoPorSlug,
+    obterEstabelecimentoPorSlug,
+    obterPorSlug: obterEstabelecimentoPorSlug, // alias para services
+    buscarEstabelecimentoPorId: obterEstabelecimento,
+    obterEstabelecimento,
+    obter: obterEstabelecimento, // alias para services
+    atualizarEstabelecimento,
     atualizarConfiguracaoPix,
     atualizarMensagensAutomaticas,
-    definirAutoEdicao,
     listarServicos,
     obterServico,
+    adicionarServico: criarServico,
     criarServico,
     atualizarServico,
     excluirServico,
     reordenarServicos,
-    listarGaleria,
+    adicionarMidiaServico: adicionarMidiaGaleria,
     adicionarMidiaGaleria,
+    removerMidiaServico: removerMidiaGaleria,
     removerMidiaGaleria,
+    adicionarGaleria: adicionarMidiaGaleria,
+    removerGaleria: removerMidiaGaleria,
     reordenarGaleria,
     listarAvaliacoes,
     responderAvaliacao,
-    obterFila,
     entrarNaFila,
-    sairDaFila,
-    chamarProximo,
+    obterFila,
+    chamarProximo: chamarProximo,
+    chamarProximoFila: chamarProximo, // alias requerido pela interface IEstabelecimentosService
     adicionarPresencialNaFila,
     removerDaFila,
+    sairDaFila,
+    atualizarTemaEstabelecimento,
+    atualizarHorarioFuncionamento,
+    definirAutoEdicao,
+    criarEstabelecimento,
+    excluirEstabelecimento,
+    listarServicosWrapper: listarServicos,
+    obterServicoWrapper: obterServico,
+    adicionarMidiaGaleria,
+    removerMidiaGaleria,
+    chamarProximo,
+    adicionarAvaliacao,
+    listarGaleria, // alias para services
   },
   agendamentos: {
+    // Novos nomes (compatíveis com IAgendamentosService)
+    listarAgendamentosEstabelecimento: listarAgendamentos,
+    listarAgendamentosCliente: listarAgendamentos,
+    listarAgendamentos,
     listar: listarAgendamentos,
     obter: obterAgendamento,
-    criar: criarAgendamento,
-    reagendar: reagendarAgendamento,
-    cancelar: cancelarAgendamento,
-    confirmarPresenca,
-    avaliar: avaliarAgendamento,
-    confirmarPagamentoPix,
+    obterAgendamento,
     obterHorariosDisponiveis,
+    criarAgendamento,
+    criar: criarAgendamento, // alias para services
+    cancelarAgendamento,
+    cancelar: cancelarAgendamento, // alias para services
+    reagendarAgendamento,
+    reagendar: reagendarAgendamento, // alias para services
+    confirmarPresenca,
+    avaliarAgendamento,
+    avaliar: avaliarAgendamento, // alias para services
+    obterAgendamento,
     listarBarbeiro,
     atualizarStatus,
     definirHorarioReal,
+    confirmarPagamentoPix,
+    criarAgendamentoWrapper: criarAgendamento,
+    reagendarAgendamentoWrapper: reagendarAgendamento,
+    cancelarAgendamentoWrapper: cancelarAgendamento,
+    obterHorariosDisponiveisWrapper: obterHorariosDisponiveis,
   },
   feed: {
-    listar: listarPublicacoes,
-    obter: obterPublicacaoWrapper,
-    criar: criarPublicacao,
-    excluir: excluirPublicacao,
+    // Novos nomes (compatíveis com IFeedService)
+    listarFeed: listarPublicacoes,
+    listarPublicacoes,
+    obterPublicacao: obterPublicacaoWrapper,
+    obterPublicacaoWrapper,
+    criarPublicacao,
+    alternarCurtida: curtirPublicacao,
+    curtirPublicacao,
+    alternarInspiracao: salvarPublicacao,
+    salvarPublicacao,
+    alternarSeguir,
+    adicionarComentario,
+    excluirPublicacao,
+    listarPublicacoes,
+    obterPublicacaoWrapper,
+    criarPublicacaoFeed: criarPublicacao,
+    excluirPublicacaoWrapper: excluirPublicacao,
     curtir: curtirPublicacao,
     salvar: salvarPublicacao,
     obterSalvas,
     compartilhar: compartilharPublicacao,
+    compartilharPublicacao: compartilharPublicacao, // alias requerido pela interface IFeedService
     denunciar: denunciarPublicacao,
+    denunciarPublicacao: denunciarPublicacao, // alias requerido pela interface IFeedService
   },
   notificacoes: {
+    // Novos nomes (compatíveis com INotificacoesService)
+    listarNotificacoes,
     listar: listarNotificacoes,
+    marcarNotificacaoLida: marcarComoLida,
     marcarComoLida,
+    marcarTodasNotificacoesLidas: marcarTodasComoLidas,
     marcarTodasComoLidas,
+    excluirNotificacao: excluirNotificacao,
     excluir: excluirNotificacao,
     excluirTodasLidas,
-  },
-  perfil: {
-    obter: obterPerfil,
-    atualizar: atualizarPerfil,
-    alterarSenha,
-    excluirConta,
+    excluirTodasLidasWrapper: excluirTodasLidas,
+    enviarMensagemClientes,
+    enviarAvisoBarbeiros,
   },
   barbeiro: {
+    // Novos nomes (compatíveis com IBarbeiroService)
+    obterDashboardBarbeiro: obterDashboardBarbeiro,
     obterDashboard: obterDashboardBarbeiro,
+    obterEstatisticasBarbeiro: obterEstatisticasBarbeiro,
     obterEstatisticas: obterEstatisticasBarbeiro,
   },
   admin: {
+    // Novos nomes (compatíveis com IAdminService)
+    listarUsuariosAdmin,
     listarUsuarios: listarUsuariosAdmin,
+    obterUsuarioAdmin,
     obterUsuario: obterUsuarioAdmin,
+    atualizarUsuarioAdmin,
     atualizarUsuario: atualizarUsuarioAdmin,
+    excluirUsuarioAdmin,
     excluirUsuario: excluirUsuarioAdmin,
+    listarEstabelecimentosAdmin,
+    listarTodosEstabelecimentosAdmin: listarEstabelecimentosAdmin, // alias requerido pela interface IAdminService
     listarEstabelecimentos: listarEstabelecimentosAdmin,
+    obterEstabelecimentoAdmin,
     obterEstabelecimento: obterEstabelecimentoAdmin,
     aprovarEstabelecimento,
     rejeitarEstabelecimento,
     suspenderEstabelecimento,
+    listarPagamentosAdmin: listarPagamentosAdmin, // alias requerido pela interface IAdminService
     listarPagamentos: listarPagamentosAdmin,
+    obterPlanosAdmin: obterPlanosAdmin, // alias requerido pela interface IAdminService
     obterPlanos: obterPlanosAdmin,
+    criarPlanoAdmin: criarPlanoAdmin, // alias requerido pela interface IAdminService
     criarPlano: criarPlanoAdmin,
+    atualizarPlanoAdmin: atualizarPlanoAdmin, // alias requerido pela interface IAdminService
     atualizarPlano: atualizarPlanoAdmin,
+    excluirPlanoAdmin: excluirPlanoAdmin, // alias requerido pela interface IAdminService
     excluirPlano: excluirPlanoAdmin,
+    listarAssinaturasAdmin: listarAssinaturasAdmin, // alias requerido pela interface IAdminService
     listarAssinaturas: listarAssinaturasAdmin,
+    obterAssinatura,
+    atualizarContrato,
+    registrarPagamento,
+    ajustarVencimento,
+    definirAutoEdicao,
   },
   mensagens: {
     listarConversas,

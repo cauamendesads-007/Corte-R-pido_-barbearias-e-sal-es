@@ -5,7 +5,7 @@
 
 import React, { forwardRef, useId, useCallback } from 'react';
 import type { PropsCampoTexto } from '@/tipos';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import { formatarWhatsapp } from '@/utilitarios';
 import './CampoTexto.css';
 
@@ -145,7 +145,7 @@ export const CampoTexto = forwardRef<HTMLInputElement, CampoTextoProps>(
 
         {erro && (
           <p id={erroId} className="campo-texto__erro" role="alert">
-            <Icone nome="alerta" tamanho={14} /> {erro}
+            <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 14, height: 14 }} /> {erro}
           </p>
         )}
 
@@ -196,7 +196,11 @@ export const CampoSenha = ({
   return (
     <CampoTexto
       tipo={_mostrar ? 'text' : 'password'}
-      iconeSufixo={_mostrar ? <Icone nome="olhoFechado" tamanho={18} /> : <Icone nome="olho" tamanho={18} />}
+      iconeSufixo={_mostrar ? (
+        <span dangerouslySetInnerHTML={{ __html: ICONES.olhoFechado }} className="icone" style={{ width: 18, height: 18 }} />
+      ) : (
+        <span dangerouslySetInnerHTML={{ __html: ICONES.olho }} className="icone" style={{ width: 18, height: 18 }} />
+      )}
       aoClicarIconeSufixo={handleToggle}
       {...props}
     />
@@ -205,7 +209,7 @@ export const CampoSenha = ({
 
 /** Campo de busca com ícone de lupa */
 export const CampoBusca = ({
-  iconePrefixo = <Icone nome="busca" tamanho={18} />,
+  iconePrefixo = <span dangerouslySetInnerHTML={{ __html: ICONES.busca }} className="icone" style={{ width: 18, height: 18 }} />,
   placeholder = 'Buscar...',
   label = 'Buscar',
   ...props
@@ -222,7 +226,7 @@ export const CampoBusca = ({
 
 /** Campo WhatsApp com máscara automática */
 export const CampoWhatsapp = ({
-  iconePrefixo = <Icone nome="telefone" tamanho={18} />,
+  iconePrefixo = <span dangerouslySetInnerHTML={{ __html: ICONES.telefone }} className="icone" style={{ width: 18, height: 18 }} />,
   placeholder = '(DD) 9xxxx-xxxx',
   inputMode = 'tel',
   maxLength = 15,

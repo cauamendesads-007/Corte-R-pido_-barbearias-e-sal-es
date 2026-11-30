@@ -2,9 +2,9 @@
  * Configuracoes Components - Exportações centralizadas
  */
 
-export { AbaAparencia } from './AbaAparencia';
-export { AbaConta } from './AbaConta';
-export { AbaNotificacoes } from './AbaNotificacoes';
-export { AbaPrivacidade } from './AbaPrivacidade';
-export { AbaSeguranca } from './AbaSeguranca';
+export { NotificacoesConfiguracoes } from './NotificacoesConfiguracoes';
+export { PrivacidadeConfiguracoes } from './PrivacidadeConfiguracoes';
+export { AparenciaConfiguracoes } from './AparenciaConfiguracoes';
+export { ContaConfiguracoes } from './ContaConfiguracoes';
+export { SegurancaConfiguracoes } from './SegurancaConfiguracoes';
 export { default as Configuracoes } from './Configuracoes';

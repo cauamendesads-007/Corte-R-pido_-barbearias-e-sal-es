@@ -2,7 +2,7 @@
  * Tipos do domínio Configuracoes - Configurações do usuário.
  */
 
-export type AbaConfiguracoes = 'perfil' | 'notificacoes' | 'privacidade' | 'aparencia' | 'conta';
+export type AbaConfiguracoes = 'perfil' | 'notificacoes' | 'privacidade' | 'aparencia' | 'conta' | 'seguranca';
 
 export interface ConfiguracaoPerfil {
   nome: string;
@@ -15,10 +15,7 @@ export interface ConfiguracaoPerfil {
 }
 
 export interface ConfiguracaoNotificacoes {
-  agendamentos: boolean;
-  mensagens: boolean;
-  promocoes: boolean;
-  whatsapp: boolean;
+  // Push
   pushAtivo: boolean;
   pushAgendamentos: boolean;
   pushLembretes: boolean;
@@ -26,6 +23,7 @@ export interface ConfiguracaoNotificacoes {
   pushAvaliacoes: boolean;
   pushMensagens: boolean;
   pushSistema: boolean;
+  // Email
   emailAtivo: boolean;
   emailAgendamentos: boolean;
   emailLembretes: boolean;
@@ -34,19 +32,18 @@ export interface ConfiguracaoNotificacoes {
   emailMensagens: boolean;
   emailRelatorios: boolean;
   emailSeguranca: boolean;
+  // SMS
   smsAtivo: boolean;
   smsAgendamentos: boolean;
   smsLembretes: boolean;
   smsCodigos: boolean;
+  // Horários
   naoPerturbarInicio: string;
   naoPerturbarFim: string;
   fusoHorarioNotificacoes: string;
 }
 
 export interface ConfiguracaoPrivacidade {
-  perfilPublico: boolean;
-  mostrarAvaliacoes: boolean;
-  historicoVisivel: boolean;
   visibilidadePerfil: 'publico' | 'apenas_conexoes' | 'privado';
   mostrarOnline: boolean;
   mostrarUltimoAcesso: boolean;
@@ -54,17 +51,18 @@ export interface ConfiguracaoPrivacidade {
   mostrarHistorico: boolean;
   permitirMensagens: 'todos' | 'conexoes' | 'ninguem';
   permitirConvites: 'todos' | 'conexoes' | 'ninguem';
+  mostrarAvaliacoes: boolean;
   compartilharDadosAnalytics: boolean;
   compartilharDadosMarketing: boolean;
 }
 
 export interface ConfiguracaoAparencia {
-  tema: 'claro' | 'escuro' | 'sistema';
+  tema: 'sistema' | 'claro' | 'escuro';
   fonteTamanho: 'pequeno' | 'medio' | 'grande';
   animacoes: boolean;
   altoContraste: boolean;
   reduzirMovimento: boolean;
-  idioma: 'pt-BR' | 'en' | 'es';
+  idioma: string;
   fusoHorario: string;
   formatoHora: '24h' | '12h';
   primeiraDiaSemana: 0 | 1 | 6;
@@ -75,24 +73,47 @@ export interface ConfiguracaoConta {
   email: string;
   telefone: string;
   bio: string;
-  username: string;
-  senhaAtual: string;
-  novaSenha: string;
-  confirmarNovaSenha: string;
+  username?: string;
+  whatsapp?: string;
+  cidade?: string;
+  avatar?: string | null;
 }
 
 export interface ConfiguracaoSeguranca {
-  doisFatoresAtivo: boolean;
-  doisFatoresMetodo: 'app' | 'sms' | 'email';
-  senhaAtualizadaEm: string | null;
-  sessoesAtivas: Array<{ id: string; dispositivo: string; navegador: string; sistemaOperacional: string; ip: string; localizacao: string; atual: boolean; ultimaAtividade: string }>;
-  dispositivosConfiaveis: Array<{ id: string; nome: string; tipo: string; criadoEm: string; ultimoAcesso: string }>;
+  sessoesAtivas: Array<{
+    id: string;
+    dispositivo: string;
+    navegador: string;
+    sistemaOperacional: string;
+    ip: string;
+    localizacao?: string;
+    ultimaAtividade: string;
+    atual: boolean;
+  }>;
+  dispositivosConfiaveis: Array<{
+    id: string;
+    nome: string;
+    tipo: 'mobile' | 'tablet' | 'desktop';
+    criadoEm: string;
+    ultimoAcesso: string;
+  }>;
   alertasLogin: boolean;
   alertasNovosDispositivos: boolean;
   bloquearAposTentativas: number;
   tempoBloqueio: number;
+  doisFatoresAtivo: boolean;
+  doisFatoresMetodo: 'app' | 'sms' | 'email';
+  senhaAtualizadaEm: string;
 }
 
+// Aliases para compatibilidade com componentes existentes (plural)
+export type ConfiguracoesAparencia = ConfiguracaoAparencia;
+export type ConfiguracoesNotificacoes = ConfiguracaoNotificacoes;
+export type ConfiguracoesPrivacidade = ConfiguracaoPrivacidade;
+export type ConfiguracoesConta = ConfiguracaoConta;
+export type ConfiguracoesSeguranca = ConfiguracaoSeguranca;
+
+// Tipos compostos para hooks e services
 export interface ConfiguracoesState {
   conta: ConfiguracaoConta | null;
   aparencia: ConfiguracaoAparencia | null;
@@ -127,6 +148,8 @@ export interface ConfiguracoesActions {
   limparErro: () => void;
 }
 
+export type ConfiguracoesHook = ConfiguracoesState & ConfiguracoesActions;
+
 export interface ConfiguracoesResult<T> {
   sucesso: boolean;
   dados?: T;
@@ -134,20 +157,13 @@ export interface ConfiguracoesResult<T> {
   codigo?: string;
 }
 
-// Aliases de compatibilidade (plural)
-export type ConfiguracoesPerfil = ConfiguracaoPerfil;
-export type ConfiguracoesNotificacoes = ConfiguracaoNotificacoes;
-export type ConfiguracoesPrivacidade = ConfiguracaoPrivacidade;
-export type ConfiguracoesAparencia = ConfiguracaoAparencia;
-export type ConfiguracoesConta = ConfiguracaoConta;
-export type ConfiguracoesSeguranca = ConfiguracaoSeguranca;
-
 export const ABA_CONFIGURACOES_LABELS: Record<AbaConfiguracoes, string> = {
   perfil: 'Perfil',
   notificacoes: 'Notificações',
   privacidade: 'Privacidade',
   aparencia: 'Aparência',
   conta: 'Conta',
+  seguranca: 'Segurança',
 };
 
 export const ABA_CONFIGURACOES_ICONES: Record<AbaConfiguracoes, string> = {
@@ -156,6 +172,7 @@ export const ABA_CONFIGURACOES_ICONES: Record<AbaConfiguracoes, string> = {
   privacidade: '🔒',
   aparencia: '🎨',
   conta: '⚙️',
+  seguranca: '🛡️',
 };
 
 export const TEMA_OPCOES = [

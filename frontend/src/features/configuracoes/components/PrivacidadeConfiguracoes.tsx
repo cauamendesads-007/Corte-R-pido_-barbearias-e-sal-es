@@ -12,7 +12,7 @@ import {
   RadioGrupo,
 } from '@/componentes';
 import type { ConfiguracaoPrivacidade } from '../types';
-import './AbaPrivacidade.css';
+import './PrivacidadeConfiguracoes.css';
 
 const VISIBILIDADE_PERFIL = [
   { valor: 'publico', rotulo: 'Público', descricao: 'Qualquer pessoa pode ver seu perfil' },
@@ -29,17 +29,17 @@ const PERMISSOES_MENSAGENS = [
 const OPCOES_VISIBILIDADE = VISIBILIDADE_PERFIL.map(op => ({ ...op, label: op.rotulo, desabilitado: false }));
 const OPCOES_PERMISSOES = PERMISSOES_MENSAGENS.map(op => ({ ...op, label: op.rotulo, desabilitado: false }));
 
-interface AbaPrivacidadeProps {
+interface PrivacidadeConfiguracoesProps {
   privacidade: ConfiguracaoPrivacidade | null;
   carregando: boolean;
   aoAtualizar: (dados: Partial<ConfiguracaoPrivacidade>) => Promise<void>;
 }
 
-export const AbaPrivacidade = ({
+export const PrivacidadeConfiguracoes = ({
   privacidade,
   carregando,
   aoAtualizar,
-}: AbaPrivacidadeProps) => {
+}: PrivacidadeConfiguracoesProps) => {
   const handleChange = useCallback(<K extends keyof ConfiguracaoPrivacidade>(campo: K, valor: ConfiguracaoPrivacidade[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
@@ -257,4 +257,4 @@ export const AbaPrivacidade = ({
   );
 };
 
-export default AbaPrivacidade;
+export default PrivacidadeConfiguracoes;

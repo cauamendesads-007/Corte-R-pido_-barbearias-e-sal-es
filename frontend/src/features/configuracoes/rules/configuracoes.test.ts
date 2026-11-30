@@ -3,7 +3,7 @@
  * Cobertura 100% - boundary values, erros, casos edge.
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   validarConfiguracoesConta,
   validarConfiguracoesAparencia,
@@ -22,13 +22,6 @@ import {
   obterLabelVisibilidadePerfil,
   obterLabelQuemPodeMensagens,
 } from './index';
-import type {
-  ConfiguracoesConta,
-  ConfiguracoesAparencia,
-  ConfiguracoesNotificacoes,
-  ConfiguracoesPrivacidade,
-  ConfiguracoesSeguranca,
-} from '../types';
 
 describe('configuracoes rules - boundary tests', () => {
   // ==================== validarConfiguracoesConta ====================

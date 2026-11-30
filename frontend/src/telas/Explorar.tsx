@@ -17,9 +17,8 @@ import {
   Select,
   Modal,
   BotaoSecundario,
-  IconeSvg,
 } from '@/componentes';
-import { NICHOS } from '@/constantes';
+import { NICHOS, ICONES } from '@/constantes';
 import './Explorar.css';
 
 const Explorar = () => {
@@ -134,14 +133,22 @@ const Explorar = () => {
 
         <div className="explorar__acoes">
           <BotaoIcone
-            icone={visualizacao === 'grid' ? <IconeSvg nome="lista" /> : <IconeSvg nome="grade" />}
+            icone={
+              visualizacao === 'grid'
+                ? <span dangerouslySetInnerHTML={{ __html: ICONES.lista }} className="icone" style={{ width: 20, height: 20 }} />
+                : visualizacao === 'lista'
+                ? <span dangerouslySetInnerHTML={{ __html: ICONES.mapa }} className="icone" style={{ width: 20, height: 20 }} />
+                : <span dangerouslySetInnerHTML={{ __html: ICONES.grade }} className="icone" style={{ width: 20, height: 20 }} />
+            }
             variante="fantasma"
             aoClicar={() => setVisualizacao((v) => v === 'grid' ? 'lista' : 'grid')}
             ariaLabel={visualizacao === 'grid' ? 'Visualizar como lista' : 'Visualizar como grade'}
             data-testid="explorar-toggle-visualizacao"
           />
           <BotaoIcone
-            icone={temFiltrosAtivos ? <IconeSvg nome="filtroAtivo" /> : <IconeSvg nome="filtro" />}
+            icone={temFiltrosAtivos
+              ? <span dangerouslySetInnerHTML={{ __html: ICONES.filtroAtivo }} className="icone" style={{ width: 20, height: 20 }} />
+              : <span dangerouslySetInnerHTML={{ __html: ICONES.filtro }} className="icone" style={{ width: 20, height: 20 }} />}
             variante="fantasma"
             aoClicar={() => setFiltrosAbertos(true)}
             ariaLabel="Filtros"
@@ -222,7 +229,7 @@ const Explorar = () => {
                   onClick={() => setAvaliacaoMinima(n)}
                   aria-label={`${n} estrela${n > 1 ? 's' : ''} ou mais`}
                 >
-                  <IconeSvg nome="estrela" />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 16, height: 16 }} />
                 </button>
               ))}
             </div>
@@ -301,7 +308,7 @@ const Explorar = () => {
           </>
         ) : (
           <div className="explorar__vazio" data-testid="explorar-vazio">
-            <div className="explorar__vazio-icone"><IconeSvg nome="busca" /></div>
+            <div className="explorar__vazio-icone"><span dangerouslySetInnerHTML={{ __html: ICONES.busca }} className="icone" style={{ width: 48, height: 48 }} /></div>
             <h2 className="explorar__vazio-titulo">Nenhum estabelecimento encontrado</h2>
             <p className="explorar__vazio-texto">
               {temFiltrosAtivos
@@ -316,7 +323,7 @@ const Explorar = () => {
 
         {erro && (
           <div className="explorar__erro" role="alert">
-            <span><IconeSvg nome="alerta" /></span>
+            <span><span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 20, height: 20 }} /></span>
             <p>{erro}</p>
             <BotaoSecundario aoClicar={recarregar}>Tentar novamente</BotaoSecundario>
           </div>

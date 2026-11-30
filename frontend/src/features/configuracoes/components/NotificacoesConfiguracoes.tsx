@@ -12,19 +12,19 @@ import {
   CampoTexto,
 } from '@/componentes';
 import type { ConfiguracaoNotificacoes } from '../types';
-import './AbaNotificacoes.css';
+import './NotificacoesConfiguracoes.css';
 
-interface AbaNotificacoesProps {
+interface NotificacoesConfiguracoesProps {
   notificacoes: ConfiguracaoNotificacoes | null;
   carregando: boolean;
   aoAtualizar: (dados: Partial<ConfiguracaoNotificacoes>) => Promise<void>;
 }
 
-export const AbaNotificacoes = ({
+export const NotificacoesConfiguracoes = ({
   notificacoes,
   carregando,
   aoAtualizar,
-}: AbaNotificacoesProps) => {
+}: NotificacoesConfiguracoesProps) => {
   const handleChange = useCallback(<K extends keyof ConfiguracaoNotificacoes>(campo: K, valor: ConfiguracaoNotificacoes[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
@@ -36,8 +36,15 @@ export const AbaNotificacoes = ({
     if (carregando) return true;
     const masterKeys = ['pushAtivo', 'emailAtivo', 'smsAtivo'];
     if (masterKeys.includes(chave)) return false;
-    const masterKey = chave.replace('Ativo', '').toLowerCase() as keyof ConfiguracaoNotificacoes;
-    return !notificacoes[masterKey];
+    // Find the master key for this dependent switch
+    const pushPrefix = 'push';
+    const emailPrefix = 'email';
+    const smsPrefix = 'sms';
+
+    if (chave.startsWith(pushPrefix) && chave !== pushPrefix + 'Ativo') return !notificacoes.pushAtivo;
+    if (chave.startsWith(emailPrefix) && chave !== emailPrefix + 'Ativo') return !notificacoes.emailAtivo;
+    if (chave.startsWith(smsPrefix) && chave !== smsPrefix + 'Ativo') return !notificacoes.smsAtivo;
+    return false;
   };
 
   const secoes = [
@@ -161,4 +168,4 @@ export const AbaNotificacoes = ({
   );
 };
 
-export default AbaNotificacoes;
+export default NotificacoesConfiguracoes;

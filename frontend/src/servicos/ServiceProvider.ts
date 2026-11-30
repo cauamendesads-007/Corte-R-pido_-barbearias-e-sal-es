@@ -44,10 +44,10 @@ export interface IAuthService {
   atualizarPerfilCliente(dados: Partial<Usuario>): Promise<ResultadoServico<Usuario>>;
   alterarSenha(senhaAtual: string, novaSenha: string): Promise<ResultadoServico<void>>;
   excluirConta(): Promise<ResultadoServico<void>>;
-  validarToken(): Promise<ResultadoServico<SessaoUsuario | null>>;
+  validarToken(token?: string): Promise<ResultadoServico<SessaoUsuario | null>>;
   renovarSessao(): Promise<ResultadoServico<SessaoUsuario | null>>;
   recuperarSenha(email: string): Promise<ResultadoServico<void>>;
-  confirmarEmail(): Promise<ResultadoServico<SessaoUsuario | null>>;
+  confirmarEmail(token?: string): Promise<ResultadoServico<SessaoUsuario | null>>;
   login(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>>;
   cadastrar(dados: {
     nome: string; email: string; senha: string; telefone?: string; tipo: 'cliente' | 'barbeiro';
@@ -74,8 +74,8 @@ export interface IEstabelecimentosService {
   atualizarServico(estabelecimentoId: string, servicoId: string, dados: Partial<Servico>): Promise<ResultadoServico<Servico>>;
   excluirServico(estabelecimentoId: string, servicoId: string): Promise<ResultadoServico<void>>;
   reordenarServicos(estabelecimentoId: string, servicoIds: string[]): Promise<ResultadoServico<Servico[]>>;
-  adicionarMidiaServico(estabelecimentoId: string, servicoId: string, midia: { tipo: 'imagem' | 'video'; src: string }): Promise<ResultadoServico<Servico>>;
-  removerMidiaServico(estabelecimentoId: string, servicoId: string, midiaIndex: number): Promise<ResultadoServico<Servico>>;
+  adicionarMidiaServico(estabelecimentoId: string, item: Omit<ItemGaleria, 'id'>): Promise<ResultadoServico<ItemGaleria>>;
+  removerMidiaServico(estabelecimentoId: string, servicoId: string, midiaIndex: number): Promise<ResultadoServico<void>>;
   adicionarGaleria(estabelecimentoId: string, item: Omit<ItemGaleria, 'id'>): Promise<ResultadoServico<ItemGaleria>>;
   removerGaleria(estabelecimentoId: string, itemId: string): Promise<ResultadoServico<void>>;
   reordenarGaleria(estabelecimentoId: string, itemIds: string[]): Promise<ResultadoServico<ItemGaleria[]>>;
@@ -186,13 +186,13 @@ export interface IAdminService {
   excluirPlanoAdmin(planoId: string): Promise<ResultadoServico<void>>;
   listarAssinaturasAdmin(): Promise<ResultadoServico<Record<string, AssinaturaEstabelecimento>>>;
   obterAssinatura(estabelecimentoId: string): Promise<ResultadoServico<AssinaturaEstabelecimento | null>>;
-  atualizarContrato(estabelecimentoId: string): Promise<ResultadoServico<void>>;
+  atualizarContrato(estabelecimentoId: string, dados: { planoId: string; inicioContrato: string; vencimento: string; desconto?: { tipo: 'percentual' | 'valor_fixo'; valor: number; motivo?: string } | null }): Promise<ResultadoServico<void>>;
   registrarPagamento(estabelecimentoId: string): Promise<ResultadoServico<void>>;
   ajustarVencimento(estabelecimentoId: string, dias: number): Promise<ResultadoServico<void>>;
   definirAutoEdicao(estabelecimentoId: string, permitido: boolean): Promise<ResultadoServico<void>>;
   listarTodosEstabelecimentosAdmin(): Promise<ResultadoServico<Estabelecimento[]>>;
   listarUsuarios(): Promise<ResultadoServico<Usuario[]>>;
-  obterUsuario(): Promise<ResultadoServico<Usuario | null>>;
+  obterUsuario(id: string): Promise<ResultadoServico<Usuario | null>>;
   listarPagamentos(): Promise<ResultadoServico<Array<{ estabelecimento: string; data: string; valor: number; status: string }>>>;
   obterPlanos(): Promise<ResultadoServico<PlanoAssinatura[]>>;
   criarPlano(dados: Omit<PlanoAssinatura, 'id'>): Promise<ResultadoServico<PlanoAssinatura>>;

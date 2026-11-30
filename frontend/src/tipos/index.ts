@@ -173,6 +173,7 @@ export interface Agendamento {
   status: StatusAgendamento;
   servicoIds: string[];
   avaliacao?: AvaliacaoAgendamento;
+  observacoes?: string;
 }
 
 /** Publicação no feed */
@@ -182,6 +183,7 @@ export interface Publicacao {
   tipo: 'imagem' | 'video' | 'texto';
   src?: string;
   legenda: string;
+  conteudo: string; // alias for legenda
   tagServico?: string;
   curtidas: string[]; // ids de usuários
   salvos: string[]; // ids de usuários
@@ -189,16 +191,100 @@ export interface Publicacao {
   compartilhamentos: number;
   comentarios: Comentario[];
   dataCriacao: number; // timestamp
+  criadoEm: string; // ISO date string
   usuarioCurtiu?: boolean;
   usuarioSalvou?: boolean;
+  estaCurtido?: boolean; // alias for usuarioCurtiu
+  estaSalvo?: boolean; // alias for usuarioSalvou
+  autorId?: string;
+  autorNome?: string;
+  midias?: Array<{ src: string; tipo: 'imagem' | 'video' | 'texto'; alt?: string }>;
 }
 
 /** Comentário em publicação */
 export interface Comentario {
   id: string;
   nomeAutor: string;
+  avatar?: string;
   texto: string;
   dataCriacao: number;
+  publicacaoId?: string;
+}
+
+/** Tipo de publicação (compatibilidade com componentes legados) */
+export type PublicacaoTipo = Publicacao['tipo'];
+
+/** Status de publicação */
+export type PublicacaoStatus = 'publicado' | 'rascunho' | 'arquivado';
+
+/** Input para criar/editar publicação */
+export interface PublicacaoInput {
+  conteudo: string;
+  tipo: PublicacaoTipo;
+  midias: Array<{ src: string; tipo: PublicacaoTipo; alt?: string; thumbnail?: string }>;
+  tagServico?: string;
+  estabelecimentoId?: string;
+}
+
+/** Input para criar comentário */
+export interface ComentarioInput {
+  texto: string;
+  publicacaoId: string;
+}
+
+/** Curtida em publicação */
+export interface Curtida {
+  id: string;
+  publicacaoId: string;
+  usuarioId: string;
+  dataCriacao: number;
+}
+
+/** Categoria de inspiração */
+export type InspiracaoCategoria = 'classico' | 'moderno' | 'degrade' | 'barba' | 'colorido' | 'infantil' | 'outro';
+
+/** Inspiração (referência visual) */
+export interface Inspiracao {
+  id: string;
+  titulo: string;
+  categoria: InspiracaoCategoria;
+  descricao?: string;
+  midias: Array<{ src: string; tipo: 'imagem' | 'video' }>;
+  curtidas: number;
+  dataCriacao: number;
+  autorId?: string;
+  autorNome?: string;
+  autorAvatar?: string;
+}
+
+/** Input para criar inspiração */
+export interface InspiracaoInput {
+  titulo: string;
+  categoria: InspiracaoCategoria;
+  descricao?: string;
+  midias: Array<{ src: string; tipo: 'imagem' | 'video' }>;
+}
+
+/** Filtros do feed */
+export interface FeedFiltros {
+  tipo?: PublicacaoTipo;
+  busca?: string;
+  salvos?: boolean;
+  seguidos?: boolean;
+  autorId?: string;
+  dataInicio?: string;
+  dataFim?: string;
+}
+
+/** Ordenação do feed */
+export type FeedOrdenacao = 'recentes' | 'populares' | 'relevantes';
+
+/** Recomendação personalizada */
+export interface Recomendacao {
+  id: string;
+  estabelecimentoId: string;
+  motivo: string;
+  pontuacao: number;
 }
 
 /** Usuário do sistema */
@@ -318,6 +404,8 @@ export interface PropsBotao extends PropsComponenteBase {
   aoClicar?: () => void;
   tipo?: 'button' | 'submit' | 'reset';
   ariaLabel?: string;
+  role?: string;
+  id?: string;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }
@@ -338,6 +426,8 @@ export interface PropsCampoTexto extends PropsComponenteBase {
   inputMode?: string;
   maxLength?: number;
   autoFocus?: boolean;
+  autoCapitalize?: string;
+  autoCorrect?: string;
   min?: number;
   max?: number;
   step?: number;

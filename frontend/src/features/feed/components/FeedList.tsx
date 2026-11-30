@@ -7,14 +7,13 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   BotaoSecundario,
   BotaoFantasma,
-  Icone,
   Skeleton,
   EmptyState,
   Chip,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import { PublicacaoCard } from './PublicacaoCard';
-import type { Publicacao, FeedFiltros, FeedOrdenacao } from '../types';
-import type { NomeIcone } from '@/componentes/ui/Icone';
+import type { Publicacao, FeedFiltros, FeedOrdenacao } from '@/tipos';
 import './FeedList.css';
 
 interface FeedListProps {
@@ -48,8 +47,8 @@ interface FeedListProps {
   aoCompartilhar?: (id: string) => void;
   /** Callback ao denunciar */
   aoDenunciar?: (id: string, motivo: string) => void;
-  /** Callback ao clicar autor */
-  aoClicarAutor?: (autorId: string) => void;
+  /** Callback ao clicar autor (estabelecimento) */
+  aoClicarAutor?: (estabelecimentoId: string) => void;
   /** Mostra ações de moderação */
   mostrarModeracao?: boolean;
   /** Callback para editar */
@@ -64,19 +63,16 @@ interface FeedListProps {
   'data-testid'?: string;
 }
 
-const ORDENACAO_OPCOES: { valor: FeedOrdenacao; rotulo: string; icone: NomeIcone }[] = [
+const ORDENACAO_OPCOES: { valor: FeedOrdenacao; rotulo: string; icone: string }[] = [
   { valor: 'recentes', rotulo: 'Mais recentes', icone: 'relogio' },
   { valor: 'populares', rotulo: 'Mais populares', icone: 'grafico' },
   { valor: 'relevantes', rotulo: 'Mais relevantes', icone: 'estrela' },
 ];
 
 const TIPO_OPCOES: { valor: Publicacao['tipo']; rotulo: string }[] = [
-  { valor: 'corte', rotulo: 'Cortes' },
-  { valor: 'barba', rotulo: 'Barbas' },
-  { valor: 'combo', rotulo: 'Combos' },
-  { valor: 'inspiracao', rotulo: 'Inspirações' },
-  { valor: 'dica', rotulo: 'Dicas' },
-  { valor: 'outro', rotulo: 'Outros' },
+  { valor: 'imagem', rotulo: 'Imagens' },
+  { valor: 'video', rotulo: 'Vídeos' },
+  { valor: 'texto', rotulo: 'Textos' },
 ];
 
 export const FeedList = ({
@@ -215,7 +211,7 @@ export const FeedList = ({
   // Build filter dropdown items
   interface FiltroItem {
     rotulo: string;
-    icone?: NomeIcone;
+    icone?: string;
     aoClicar?: () => void;
     ativo?: boolean;
     divisor?: boolean;
@@ -252,7 +248,7 @@ export const FeedList = ({
         <div className="feed-list__filtros" ref={filtrosRef}>
           <BotaoSecundario
             tamanho="pequeno"
-            iconeEsquerda={<Icone nome="filtro" tamanho={16} />}
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.filtro }} className="icone" style={{ width: 16, height: 16 }} />}
             aoClicar={() => setMostrarFiltros(!mostrarFiltros)}
             data-testid="feed-filtros-btn"
           >
@@ -273,7 +269,7 @@ export const FeedList = ({
                     onClick={item.aoClicar}
                     data-testid={`feed-filtro-${idx}`}
                   >
-                    {item.icone && <Icone nome={item.icone} tamanho={14} />}
+                    {item.icone && <span dangerouslySetInnerHTML={{ __html: ICONES[item.icone as keyof typeof ICONES] }} className="icone" style={{ width: 14, height: 14 }} />}
                     {item.rotulo}
                   </button>
                 )
@@ -286,7 +282,7 @@ export const FeedList = ({
           <span className="feed-list__ordenacao-label">Ordenar por:</span>
           <BotaoFantasma
             tamanho="pequeno"
-            iconeDireita={<Icone nome="setaBaixo" tamanho={14} />}
+            iconeDireita={<span dangerouslySetInnerHTML={{ __html: ICONES.setaBaixo }} className="icone" style={{ width: 14, height: 14 }} />}
             aoClicar={() => setMostrarOrdenacao(!mostrarOrdenacao)}
             data-testid="feed-ordenacao-btn"
           >
@@ -302,7 +298,7 @@ export const FeedList = ({
                   onClick={() => { aoAtualizarOrdenacao?.(op.valor); setMostrarOrdenacao(false); }}
                   data-testid={`feed-ordenacao-${op.valor}`}
                 >
-                  <Icone nome={op.icone} tamanho={14} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES[op.icone as keyof typeof ICONES] }} className="icone" style={{ width: 14, height: 14 }} />
                   {op.rotulo}
                 </button>
               ))}
@@ -336,7 +332,7 @@ export const FeedList = ({
         <div ref={sentinelaRef} className="feed-list__sentinela" aria-hidden="true">
           {carregandoMais && (
             <div className="feed-list__carregando-mais" role="status" aria-label="Carregando mais publicações">
-              <Icone nome="carregando" tamanho={20} className="animar-giro" />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.carregando }} className="icone animar-giro" style={{ width: 20, height: 20 }} />
               <span>Carregando mais...</span>
             </div>
           )}
