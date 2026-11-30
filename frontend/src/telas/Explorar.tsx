@@ -18,8 +18,9 @@ import {
   Modal,
   BotaoSecundario,
   Mapa,
+  Icone,
 } from '@/componentes';
-import { ICONES, NICHOS } from '@/constantes';
+import { NICHOS } from '@/constantes';
 import './Explorar.css';
 
 const Explorar = () => {
@@ -135,9 +136,9 @@ const Explorar = () => {
         <div className="explorar__acoes">
           <BotaoIcone
             icone={
-              visualizacao === 'grid' ? ICONES.lista :
-              visualizacao === 'lista' ? ICONES.mapa :
-              ICONES.grade
+              visualizacao === 'grid' ? <Icone nome="lista" tamanho={20} /> :
+              visualizacao === 'lista' ? <Icone nome="mapa" tamanho={20} /> :
+              <Icone nome="grade" tamanho={20} />
             }
             variante="fantasma"
             aoClicar={() => setVisualizacao((v) =>
@@ -151,7 +152,7 @@ const Explorar = () => {
             data-testid="explorar-toggle-visualizacao"
           />
           <BotaoIcone
-            icone={temFiltrosAtivos ? ICONES.filtroAtivo : ICONES.filtro}
+            icone={temFiltrosAtivos ? <Icone nome="filtroAtivo" tamanho={20} /> : <Icone nome="filtro" tamanho={20} />}
             variante="fantasma"
             aoClicar={() => setFiltrosAbertos(true)}
             ariaLabel="Filtros"
@@ -232,7 +233,7 @@ const Explorar = () => {
                   onClick={() => setAvaliacaoMinima(n)}
                   aria-label={`${n} estrela${n > 1 ? 's' : ''} ou mais`}
                 >
-                  {ICONES.estrela}
+                  <Icone nome="estrela" tamanho={16} />
                 </button>
               ))}
             </div>
@@ -317,7 +318,7 @@ const Explorar = () => {
           </>
         ) : (
           <div className="explorar__vazio" data-testid="explorar-vazio">
-            <div className="explorar__vazio-icone">{ICONES.busca}</div>
+            <div className="explorar__vazio-icone"><Icone nome="busca" tamanho={48} /></div>
             <h2 className="explorar__vazio-titulo">Nenhum estabelecimento encontrado</h2>
             <p className="explorar__vazio-texto">
               {temFiltrosAtivos
@@ -332,7 +333,7 @@ const Explorar = () => {
 
         {erro && (
           <div className="explorar__erro" role="alert">
-            <span>{ICONES.alerta}</span>
+            <span><Icone nome="alerta" tamanho={20} /></span>
             <p>{erro}</p>
             <BotaoSecundario aoClicar={recarregar}>Tentar novamente</BotaoSecundario>
           </div>

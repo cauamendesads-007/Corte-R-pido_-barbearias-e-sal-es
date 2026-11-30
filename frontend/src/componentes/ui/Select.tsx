@@ -47,7 +47,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     },
     ref
   ) => {
-    void autoComplete;
     const idGerado = useId();
     const id = idProp || idGerado;
     const erroId = `${id}-erro`;

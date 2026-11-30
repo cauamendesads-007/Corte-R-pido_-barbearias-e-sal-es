@@ -22,8 +22,8 @@ import {
   ToastProvider,
   useGlobalToast,
   Skeleton,
+  Icone,
 } from '@/componentes';
-import { ICONES } from '@/constantes';
 import { formatarDataCurta } from '@/utilitarios/formatar';
 import './Agendamento.css';
 
@@ -120,7 +120,7 @@ const Agendamento = () => {
       <ToastProvider>
         <Container variante="com-cabecalho" data-testid="agendamento-container">
           <div className="agendamento__erro" role="alert">
-            <span className="agendamento__erro-icone" aria-hidden="true">{ICONES.alerta}</span>
+            <span className="agendamento__erro-icone" aria-hidden="true"><Icone nome="alerta" tamanho={18} /></span>
             <h2>Agendamento não encontrado</h2>
             <p>Este agendamento não existe ou foi removido.</p>
             <BotaoPrimario aoClicar={() => navigate(isBarbeiro ? '/painel/agenda' : '/perfil/agendamentos')}>
@@ -133,10 +133,10 @@ const Agendamento = () => {
   }
 
   const statusConfig = {
-    pendente: { label: 'Pendente', variante: 'aviso' as const, icone: ICONES.relogio },
-    confirmado: { label: 'Confirmado', variante: 'sucesso' as const, icone: ICONES.verificarCirculo },
-    concluido: { label: 'Concluído', variante: 'padrao' as const, icone: ICONES.verificarCirculo },
-    cancelado: { label: 'Cancelado', variante: 'perigo' as const, icone: ICONES.xCirculo },
+    pendente: { label: 'Pendente', variante: 'aviso' as const, icone: <Icone nome="relogio" tamanho={14} /> },
+    confirmado: { label: 'Confirmado', variante: 'sucesso' as const, icone: <Icone nome="verificarCirculo" tamanho={14} /> },
+    concluido: { label: 'Concluído', variante: 'padrao' as const, icone: <Icone nome="verificarCirculo" tamanho={14} /> },
+    cancelado: { label: 'Cancelado', variante: 'perigo' as const, icone: <Icone nome="xCirculo" tamanho={14} /> },
   } as const;
 
   const status = statusConfig[agendamento.status as keyof typeof statusConfig] || statusConfig.pendente;
@@ -147,7 +147,7 @@ const Agendamento = () => {
         <header className="agendamento__header">
           <div className="agendamento__header-conteudo">
             <Link to={isBarbeiro ? '/painel/agenda' : '/perfil/agendamentos'} className="agendamento__voltar" aria-label="Voltar">
-              {ICONES.voltar}
+              <Icone nome="voltar" tamanho={20} />
             </Link>
             <div>
               <h1 className="agendamento__titulo">Detalhes do agendamento</h1>
@@ -179,7 +179,7 @@ const Agendamento = () => {
                 {isCliente && (
                   <BotaoSecundario
                     aoClicar={() => setMostrarModalReagendar(true)}
-                    iconeEsquerda={ICONES.calendario}
+                    iconeEsquerda={<Icone nome="calendario" tamanho={16} />}
                     data-testid="btn-reagendar"
                   >
                     Reagendar
@@ -188,7 +188,7 @@ const Agendamento = () => {
                 {isBarbeiro && (
                   <BotaoPrimario
                     aoClicar={() => { /* TODO: confirmar */ }}
-                    iconeEsquerda={ICONES.verificarCirculo}
+                    iconeEsquerda={<Icone nome="verificarCirculo" tamanho={16} />}
                     data-testid="btn-confirmar"
                   >
                     Confirmar
@@ -196,7 +196,7 @@ const Agendamento = () => {
                 )}
                 <BotaoPerigo
                   aoClicar={() => setMostrarModalCancelar(true)}
-                  iconeEsquerda={ICONES.x}
+                  iconeEsquerda={<Icone nome="x" tamanho={16} />}
                   data-testid="btn-cancelar"
                 >
                   Cancelar
@@ -207,7 +207,7 @@ const Agendamento = () => {
             {agendamento.status === 'confirmado' && isBarbeiro && (
               <BotaoPrimario
                 aoClicar={() => { /* TODO: concluir */ }}
-                iconeEsquerda={ICONES.verificarCirculo}
+                iconeEsquerda={<Icone nome="verificarCirculo" tamanho={16} />}
                 data-testid="btn-concluir"
               >
                 Marcar como concluído
@@ -217,7 +217,7 @@ const Agendamento = () => {
             {agendamento.status === 'concluido' && isCliente && !agendamento.avaliacao && (
               <BotaoSecundario
                 aoClicar={() => setMostrarModalAvaliar(true)}
-                iconeEsquerda={ICONES.estrela}
+                iconeEsquerda={<Icone nome="estrela" tamanho={16} />}
                 data-testid="btn-avaliar"
               >
                 Avaliar

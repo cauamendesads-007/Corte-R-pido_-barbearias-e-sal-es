@@ -24,8 +24,8 @@ import {
   ToastProvider,
   useGlobalToast,
   Skeleton,
+  Icone,
 } from '@/componentes';
-import { ICONES } from '@/constantes';
 import './PainelBarbeiro.css';
 
 type AbaPainel = 'visao' | 'agenda' | 'servicos' | 'fila' | 'galeria' | 'configuracoes';
@@ -101,12 +101,12 @@ const PainelBarbeiro = () => {
   };
 
   const abas = [
-    { id: 'visao', rotulo: 'Visão geral', icone: ICONES.painel },
-    { id: 'agenda', rotulo: 'Agenda', icone: ICONES.calendario, contador: agendamentosHoje.length },
-    { id: 'servicos', rotulo: 'Serviços', icone: ICONES.tesoura, contador: servicos.length },
-    { id: 'fila', rotulo: 'Fila', icone: ICONES.fila, contador: filaAtual },
-    { id: 'galeria', rotulo: 'Galeria', icone: ICONES.foto },
-    { id: 'configuracoes', rotulo: 'Configurações', icone: ICONES.configuracoes },
+    { id: 'visao', rotulo: 'Visão geral', icone: <Icone nome="painel" tamanho={18} /> },
+    { id: 'agenda', rotulo: 'Agenda', icone: <Icone nome="calendario" tamanho={18} />, contador: agendamentosHoje.length },
+    { id: 'servicos', rotulo: 'Serviços', icone: <Icone nome="tesoura" tamanho={18} />, contador: servicos.length },
+    { id: 'fila', rotulo: 'Fila', icone: <Icone nome="fila" tamanho={18} />, contador: filaAtual },
+    { id: 'galeria', rotulo: 'Galeria', icone: <Icone nome="foto" tamanho={18} /> },
+    { id: 'configuracoes', rotulo: 'Configurações', icone: <Icone nome="configuracoes" tamanho={18} /> },
   ];
 
   if (!usuario || usuario.papel !== 'barbeiro') {
@@ -131,7 +131,7 @@ const PainelBarbeiro = () => {
           </div>
           <div className="painel__acoes">
             <BotaoIcone
-              icone={ICONES.sino}
+              icone={<Icone nome="sino" tamanho={20} />}
               variante="fantasma"
               aoClicar={() => window.location.href = '/notificacoes'}
               ariaLabel="Notificações"
@@ -151,7 +151,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-primaria-transparente)', color: 'var(--cor-primaria)' }}>
-                  {ICONES.calendario}
+                  <Icone nome="calendario" tamanho={20} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{agendamentosHoje.length}</p>
@@ -162,7 +162,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-sucesso-transparente)', color: 'var(--cor-sucesso)' }}>
-                  {ICONES.verificarCirculo}
+                  <Icone nome="verificarCirculo" tamanho={20} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{agendamentosConfirmados.length}</p>
@@ -173,7 +173,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-aviso-transparente)', color: 'var(--cor-aviso)' }}>
-                  {ICONES.relogio}
+                  <Icone nome="relogio" tamanho={20} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{agendamentosPendentes.length}</p>
@@ -184,7 +184,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-primaria-transparente)', color: 'var(--cor-primaria)' }}>
-                  {ICONES.usuarios}
+                  <Icone nome="usuarios" tamanho={20} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{filaAtual}</p>
@@ -294,14 +294,14 @@ const PainelBarbeiro = () => {
                     <span className={`painel__status-${agendamento.statusPagamento}`}>
                       {agendamento.statusPagamento === 'pago' ? '✓ Pago' : agendamento.statusPagamento === 'aguardando_pix' ? '⏳ Aguardando Pix' : '💰 No local'}
                     </span>
-                    <BotaoIcone icone={ICONES.x} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
+                    <BotaoIcone icone={<Icone nome="x" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
                   </div>
                 </div>
               ))}
             </div>
           ) : (
             <div className="painel__vazio">
-              <div className="painel__vazio-icone">{ICONES.calendario}</div>
+              <div className="painel__vazio-icone"><Icone nome="calendario" tamanho={48} /></div>
               <h3>Nenhum agendamento</h3>
               <p>{filtros.status ? 'Nenhum agendamento com este status.' : 'Agendamentos aparecerão aqui.'}</p>
             </div>
@@ -327,8 +327,8 @@ const PainelBarbeiro = () => {
                   <span>{servico.duracaoMinutos} min</span>
                 </div>
                 <div className="painel__servico-acoes">
-                  <BotaoIcone icone={ICONES.editar} variante="fantasma" tamanho="pequeno" aoClicar={() => handleAbrirModalServico(servico)} ariaLabel="Editar" />
-                  <BotaoIcone icone={ICONES.lixeira} variante="fantasma" tamanho="pequeno" aoClicar={() => { if (window.confirm('Excluir este serviço?')) handleExcluirServico(servico.id); }} ariaLabel="Excluir" />
+                  <BotaoIcone icone={<Icone nome="editar" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => handleAbrirModalServico(servico)} ariaLabel="Editar" />
+                  <BotaoIcone icone={<Icone nome="lixeira" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => { if (window.confirm('Excluir este serviço?')) handleExcluirServico(servico.id); }} ariaLabel="Excluir" />
                 </div>
               </div>
             ))}
@@ -336,7 +336,7 @@ const PainelBarbeiro = () => {
 
           {servicos.length === 0 && (
             <div className="painel__vazio">
-              <div className="painel__vazio-icone">{ICONES.tesoura}</div>
+              <div className="painel__vazio-icone"><Icone nome="tesoura" tamanho={48} /></div>
               <h3>Nenhum serviço cadastrado</h3>
               <p>Adicione seus serviços para que clientes possam agendar.</p>
               <BotaoPrimario aoClicar={() => handleAbrirModalServico()}>Criar primeiro serviço</BotaoPrimario>
@@ -382,7 +382,7 @@ const PainelBarbeiro = () => {
                     <span className={`painel__status-${agendamento.statusPagamento}`}>
                       {agendamento.statusPagamento === 'pago' ? '✓ Em atendimento' : '⏳ Aguardando'}
                     </span>
-                    <BotaoIcone icone={ICONES.x} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
+                    <BotaoIcone icone={<Icone nome="x" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
                   </div>
                 </div>
               ))}
@@ -396,7 +396,7 @@ const PainelBarbeiro = () => {
             <BotaoPrimario>Adicionar foto/vídeo</BotaoPrimario>
           </div>
           <div className="painel__vazio">
-            <div className="painel__vazio-icone">{ICONES.foto}</div>
+            <div className="painel__vazio-icone"><Icone nome="foto" tamanho={48} /></div>
             <h3>Galeria vazia</h3>
             <p>Adicione fotos dos seus cortes para atrair mais clientes.</p>
           </div>

@@ -18,8 +18,8 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
+  Icone,
 } from '@/componentes';
-import { ICONES } from '@/constantes';
 import './Login.css';
 
 type TipoAuth = 'cliente' | 'barbeiro' | 'admin';
@@ -109,9 +109,9 @@ const Login = () => {
                 <legend>Entrar como</legend>
                 <ChipGrupo
                   opcoes={[
-                    { valor: 'cliente', rotulo: '👤 Cliente', icone: ICONES.usuario },
-                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: ICONES.tesoura },
-                    { valor: 'admin', rotulo: '⚙️ Admin', icone: ICONES.configuracoes },
+                    { valor: 'cliente', rotulo: '👤 Cliente', icone: <Icone nome="usuario" tamanho={18} /> },
+                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <Icone nome="tesoura" tamanho={18} /> },
+                    { valor: 'admin', rotulo: '⚙️ Admin', icone: <Icone nome="configuracoes" tamanho={18} /> },
                   ]}
                   selecionados={[tipo]}
                   aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
@@ -149,7 +149,7 @@ const Login = () => {
 
                 {erro && (
                   <div className="login__erro" role="alert" data-testid="login-erro">
-                    {ICONES.alerta} {erro}
+                    <Icone nome="alerta" tamanho={18} /> {erro}
                   </div>
                 )}
 

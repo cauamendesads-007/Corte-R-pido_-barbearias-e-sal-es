@@ -68,15 +68,18 @@
 
 @page { size: 1280px 720px; margin: 0; }
 @media print {
-  html, body { width: 1280px; height: 720px; background: #F7F4EF !important; }
-  .slide { page-break-after: always; break-after: page; display: flex !important; }
+  html, body { width: 1280px; height: auto; min-height: 100%; background: #F7F4EF !important; overflow: visible; }
+  .slide { width: 1280px; height: 720px; page-break-after: always; break-after: page; display: flex !important; flex-direction: column; padding: 56px 72px !important; position: relative; box-sizing: border-box; }
   .slide:last-child { page-break-after: auto; }
   .no-print { display: none !important; }
-  .slide { padding: 56px 72px !important; }
+  .nav-hint { display: none !important; }
+  .footer { position: absolute; bottom: 56px; left: 72px; right: 72px; }
+  html { overflow: visible; }
+  body { overflow: visible; }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: var(--slide-w); height: var(--slide-h); font-family: var(--font-body); background: var(--color-bg); color: var(--color-text-primary); overflow: hidden; -webkit-font-smoothing: antialiased; }
+html, body { width: var(--slide-w); height: var(--slide-h); font-family: var(--font-body); background: var(--color-bg); color: var(--color-text-primary); -webkit-font-smoothing: antialiased; }
 
 .slide { width: 100%; height: 100%; display: none; flex-direction: column; padding: var(--space-6) var(--space-6); position: relative; }
 .slide.active { display: flex; }
@@ -1026,15 +1029,6 @@ document.addEventListener('keydown', (e) => {
 
 // Inicializa
 showSlide(0);
-
-// Suporte a impressão: mostra todos os slides
-window.addEventListener('beforeprint', () => {
-  slides.forEach(slide => slide.classList.add('active'));
-});
-window.addEventListener('afterprint', () => {
-  slides.forEach(slide => slide.classList.remove('active'));
-  showSlide(currentSlide);
-});
 </script>
 </body>
 </html>

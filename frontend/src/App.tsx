@@ -15,8 +15,8 @@ import './App.css';
 const Feed = lazy(() => import('./telas/Feed').then((m) => ({ default: m.default })));
 const Explorar = lazy(() => import('./telas/Explorar').then((m) => ({ default: m.default })));
 const Perfil = lazy(() => import('./features/perfil/components/Perfil').then((m) => ({ default: m.default })));
-const PainelBarbeiro = lazy(() => import('./features/barbeiro/components/PainelBarbeiro').then((m) => ({ default: m.default })));
-const PainelAdmin = lazy(() => import('./features/admin/components/PainelAdmin').then((m) => ({ default: m.default })));
+const PainelBarbeiro = lazy(() => import('./telas/PainelBarbeiro').then((m) => ({ default: m.default })));
+const PainelAdmin = lazy(() => import('./telas/PainelAdmin').then((m) => ({ default: m.default })));
 const Login = lazy(() => import('./telas/Login').then((m) => ({ default: m.default })));
 const Cadastro = lazy(() => import('./telas/Cadastro').then((m) => ({ default: m.default })));
 const Estabelecimento = lazy(() => import('./telas/Estabelecimento').then((m) => ({ default: m.default })));
@@ -37,7 +37,7 @@ const RotaComErrorBoundary = ({ children, fallback }: {
   fallback?: React.ReactNode;
 }) => (
   <ErrorBoundary
-    fallbackRender={({ error, resetErrorBoundary, errorId }) => (
+    fallbackRender={(error, resetErrorBoundary, errorId) => (
       fallback || (
         <div className="rota-error-boundary" role="alert">
           <div className="rota-error-boundary__conteudo">
@@ -102,7 +102,7 @@ const RotaPublica = ({ children }: { children: React.ReactNode }) => {
 /** ErrorBoundary global - captura erros não tratados em toda a app */
 const ErrorBoundaryGlobal = ({ children }: { children: React.ReactNode }) => (
   <ErrorBoundary
-    fallbackRender={({ error, resetErrorBoundary, errorId }) => (
+    fallbackRender={(error, resetErrorBoundary, errorId) => (
       <div className="error-boundary-global" role="alert">
         <div className="error-boundary-global__conteudo">
           <h1>Erro Crítico da Aplicação</h1>

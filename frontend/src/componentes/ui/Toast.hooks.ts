@@ -2,8 +2,9 @@
  * Hooks para Toast - Separado para evitar warning de fast-refresh.
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useContext } from 'react';
 import type { ToastProps } from './Toast';
+import { ToastContext } from './Toast.provider';
 
 /** Estado do toast retornado pelo hook */
 export type ToastState = ReturnType<typeof useToast>;
@@ -34,4 +35,13 @@ export const useToast = () => {
   const carregando = useCallback((mensagem: string, opcoes?: Partial<ToastProps>) => adicionar({ tipo: 'carregando', mensagem, duracao: 0, ...opcoes }), [adicionar]);
 
   return { toasts, adicionar, remover, limpar, info, sucesso, aviso, erro, carregando };
+};
+
+/** Hook global para acessar toasts do ToastProvider */
+export const useGlobalToast = () => {
+  const context = useContext(ToastContext);
+  if (!context) {
+    throw new Error('useGlobalToast deve ser usado dentro de um ToastProvider');
+  }
+  return context;
 };

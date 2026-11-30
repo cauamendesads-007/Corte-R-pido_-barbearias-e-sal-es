@@ -18,8 +18,8 @@ import {
   Modal,
   ToastProvider,
   useGlobalToast,
+  Icone,
 } from '@/componentes';
-import { ICONES } from '@/constantes';
 import { formatarMoeda, formatarDataCurta } from '@/utilitarios/formatar';
 import './Estabelecimento.css';
 
@@ -86,7 +86,7 @@ const Estabelecimento = () => {
       <ToastProvider>
         <Container variante="com-cabecalho" data-testid="estabelecimento-container">
           <div className="estabelecimento__erro" role="alert">
-            <span className="estabelecimento__erro-icone" aria-hidden="true">{ICONES.alerta}</span>
+            <span className="estabelecimento__erro-icone" aria-hidden="true"><Icone nome="alerta" tamanho={24} /></span>
             <h2>Estabelecimento não encontrado</h2>
             <p>Este estabelecimento não existe ou foi removido.</p>
             <BotaoPrimario aoClicar={() => navigate('/explorar')} data-testid="btn-voltar-explorar">
@@ -116,7 +116,7 @@ const Estabelecimento = () => {
               <p className="estabelecimento__categoria">
                 <Chip
                   variante="nicho"
-                  icone={ICONES[estabelecimento.nicho as keyof typeof ICONES] || ICONES.tesoura}
+                  icone={<Icone nome="tesoura" tamanho={16} />}
                 >
                   {estabelecimento.nicho}
                 </Chip>
@@ -127,11 +127,11 @@ const Estabelecimento = () => {
                   <span className="estabelecimento__avaliacao-count">({estabelecimento.avaliacoes?.length || 0})</span>
                 </span>
                 <span className="estabelecimento__localizacao">
-                  {ICONES.localizacao} {estabelecimento.cidade}
+                  <Icone nome="localizacao" tamanho={16} /> {estabelecimento.cidade}
                 </span>
                 <span className="estabelecimento__whatsapp">
                   <a href={`https://wa.me/${estabelecimento.whatsapp?.replace(/\D/g, '')}`} target="_blank" rel="noopener">
-                    {ICONES.whatsapp} Agendar
+                    <Icone nome="whatsapp" tamanho={16} /> Agendar
                   </a>
                 </span>
               </div>
@@ -146,7 +146,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('servicos')}
             className={abaAtiva === 'servicos' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            {ICONES.tesoura} Serviços
+            <Icone nome="tesoura" tamanho={18} /> Serviços
           </button>
           <button
             role="tab"
@@ -154,7 +154,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('galeria')}
             className={abaAtiva === 'galeria' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            {ICONES.foto} Galeria
+            <Icone nome="foto" tamanho={18} /> Galeria
           </button>
           <button
             role="tab"
@@ -162,7 +162,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('avaliacoes')}
             className={abaAtiva === 'avaliacoes' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            {ICONES.estrela} Avaliações
+            <Icone nome="estrela" tamanho={18} /> Avaliações
           </button>
           <button
             role="tab"
@@ -170,7 +170,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('info')}
             className={abaAtiva === 'info' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            {ICONES.info} Informações
+            <Icone nome="info" tamanho={18} /> Informações
           </button>
         </nav>
 
@@ -190,14 +190,14 @@ const Estabelecimento = () => {
                         <span>{servico.duracaoMinutos} min</span>
                       </div>
                       <button className="estabelecimento__servico-btn" onClick={(e) => { e.stopPropagation(); handleAgendar(servico); }}>
-                        {ICONES.setaDireita}
+                        <Icone nome="setaDireita" tamanho={16} />
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="estabelecimento__vazio">
-                  <span aria-hidden="true">{ICONES.tesoura}</span>
+                  <Icone nome="tesoura" tamanho={32} />
                   <p>Nenhum serviço cadastrado</p>
                 </div>
               )}
@@ -220,7 +220,7 @@ const Estabelecimento = () => {
                 </div>
               ) : (
                 <div className="estabelecimento__vazio">
-                  <span aria-hidden="true">{ICONES.foto}</span>
+                  <Icone nome="foto" tamanho={32} />
                   <p>Nenhuma foto na galeria</p>
                 </div>
               )}
@@ -255,7 +255,7 @@ const Estabelecimento = () => {
                 </div>
               ) : (
                 <div className="estabelecimento__vazio">
-                  <span aria-hidden="true">{ICONES.estrela}</span>
+                  <Icone nome="estrela" tamanho={32} />
                   <p>Nenhuma avaliação ainda</p>
                 </div>
               )}
@@ -266,20 +266,20 @@ const Estabelecimento = () => {
             <section className="estabelecimento__secao" aria-label="Informações">
               <div className="estabelecimento__info-grid">
                 <article className="estabelecimento__info-card">
-                  <h3>{ICONES.info} Sobre</h3>
+                  <h3><Icone nome="info" tamanho={18} /> Sobre</h3>
                   <p>{estabelecimento.sobre || 'Sem descrição disponível.'}</p>
                 </article>
                 <article className="estabelecimento__info-card">
-                  <h3>{ICONES.localizacao} Endereço</h3>
+                  <h3><Icone nome="localizacao" tamanho={18} /> Endereço</h3>
                   <address>{estabelecimento.endereco}</address>
                   <p>{estabelecimento.cidade}</p>
                 </article>
                 <article className="estabelecimento__info-card">
-                  <h3>{ICONES.relogio} Horário de Funcionamento</h3>
+                  <h3><Icone nome="relogio" tamanho={18} /> Horário de Funcionamento</h3>
                   <p>{estabelecimento.horarioFuncionamento || 'Não informado'}</p>
                 </article>
                 <article className="estabelecimento__info-card">
-                  <h3>{ICONES.whatsapp} Contato</h3>
+                  <h3><Icone nome="whatsapp" tamanho={18} /> Contato</h3>
                   <a href={`https://wa.me/${estabelecimento.whatsapp?.replace(/\D/g, '')}`} target="_blank" rel="noopener">
                     {estabelecimento.whatsapp}
                   </a>

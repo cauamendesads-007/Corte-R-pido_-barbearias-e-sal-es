@@ -6,7 +6,7 @@
 
 import React, { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { ICONES } from '@/constantes';
+import { Icone } from './Icone';
 import './Toast.css';
 
 export interface ToastProps {
@@ -56,11 +56,11 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
   }, []);
 
   const configTipo = {
-    info: { icone: ICONES.info, role: 'status', label: 'Informação' },
-    sucesso: { icone: ICONES.verificarCirculo, role: 'status', label: 'Sucesso' },
-    aviso: { icone: ICONES.alerta, role: 'alert', label: 'Aviso' },
-    erro: { icone: ICONES.alerta, role: 'alert', label: 'Erro' },
-    carregando: { icone: ICONES.carregando, role: 'status', label: 'Carregando' },
+    info: { icone: 'info' as const, role: 'status', label: 'Informação' },
+    sucesso: { icone: 'verificarCirculo' as const, role: 'status', label: 'Sucesso' },
+    aviso: { icone: 'alerta' as const, role: 'alert', label: 'Aviso' },
+    erro: { icone: 'alerta' as const, role: 'alert', label: 'Erro' },
+    carregando: { icone: 'carregando' as const, role: 'status', label: 'Carregando' },
   }[tipo];
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -83,8 +83,11 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
       tabIndex={-1}
     >
       <span className="toast__icone" aria-hidden="true">
-        {tipo === 'carregando' && <span className="toast__icone--girar">{configTipo.icone}</span>}
-        {tipo !== 'carregando' && configTipo.icone}
+        {tipo === 'carregando' ? (
+          <span className="toast__icone--girar"><Icone nome={configTipo.icone} tamanho={20} /></span>
+        ) : (
+          <Icone nome={configTipo.icone} tamanho={20} />
+        )}
       </span>
       <p className="toast__mensagem">{mensagem}</p>
       {acao && (
@@ -104,7 +107,7 @@ const ToastItem = React.memo(({ id, mensagem, tipo = 'info', duracao = 5000, aca
         aria-label="Fechar notificação"
         data-testid={`${testId}-fechar`}
       >
-        {ICONES.fechar}
+        <Icone nome="fechar" tamanho={16} />
       </button>
     </div>
   );

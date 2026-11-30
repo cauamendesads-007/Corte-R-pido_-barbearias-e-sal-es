@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import tsconfigPaths from 'vite-tsconfig-paths';
 import { visualizer } from 'rollup-plugin-visualizer';
 var isGitHubPages = process.env.GITHUB_PAGES === 'true';
 var repoName = 'Corte-R-pido_-barbearias-e-sal-es';
@@ -8,6 +9,7 @@ var isAnalyze = process.env.ANALYZE === 'true';
 export default defineConfig({
     plugins: [
         react(),
+        tsconfigPaths(),
         isAnalyze && visualizer({
             filename: 'dist/stats.html',
             open: true,

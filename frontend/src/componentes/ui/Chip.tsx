@@ -4,7 +4,7 @@
  */
 
 import React, { forwardRef } from 'react';
-import { ICONES } from '@/constantes';
+import { Icone } from './Icone';
 import './Chip.css';
 
 interface ChipProps {
@@ -94,7 +94,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(
             aria-label={`Remover ${children}`}
             tabIndex={-1}
           >
-            {ICONES.x}
+            <Icone nome="x" tamanho={14} />
           </button>
         )}
       </div>

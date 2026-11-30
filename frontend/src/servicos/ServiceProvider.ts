@@ -33,7 +33,7 @@ function getBackendMode(): 'mysql' | 'mock' {
 }
 
 // Tipos para as interfaces dos serviços
-interface IAuthService {
+export interface IAuthService {
   entrar(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>>;
   cadastrarCliente(dados: { nome: string; email: string; senha: string }): Promise<ResultadoServico<SessaoUsuario>>;
   cadastrarProfissional(dados: {
@@ -62,7 +62,7 @@ interface IAuthService {
   excluirUsuarioAdmin(id: string): Promise<ResultadoServico<void>>;
 }
 
-interface IEstabelecimentosService {
+export interface IEstabelecimentosService {
   listarEstabelecimentos(filtros: FiltrosBusca): Promise<ResultadoServico<Estabelecimento[]>>;
   buscarEstabelecimentoPorSlug(slug: string): Promise<ResultadoServico<Estabelecimento | null>>;
   buscarEstabelecimentoPorId(id: string): Promise<ResultadoServico<Estabelecimento | null>>;
@@ -105,7 +105,7 @@ interface IEstabelecimentosService {
   adicionarAvaliacao(estabelecimentoId: string, avaliacao: Omit<Avaliacao, 'id'>): Promise<ResultadoServico<Avaliacao>>;
 }
 
-interface IAgendamentosService {
+export interface IAgendamentosService {
   listarAgendamentosEstabelecimento(estabelecimentoId: string): Promise<ResultadoServico<Agendamento[]>>;
   listarAgendamentosCliente(usuarioId: string): Promise<ResultadoServico<Agendamento[]>>;
   listarAgendamentos(filtros: { estabelecimentoId?: string; usuarioId?: string }): Promise<ResultadoServico<Agendamento[]>>;
@@ -126,7 +126,7 @@ interface IAgendamentosService {
   obterHorariosDisponiveisWrapper(estabelecimentoId: string, dia: string, duracaoMinutos: number): Promise<ResultadoServico<Array<{ horario: string; disponivel: boolean }>>>;
 }
 
-interface IFeedService {
+export interface IFeedService {
   listarFeed(filtro: string, usuarioEmail?: string): Promise<ResultadoServico<Publicacao[]>>;
   obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>>;
   criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'visualizacoes' | 'compartilhamentos' | 'comentarios' | 'dataCriacao' | 'criadoEm' | 'autorId' | 'autorNome' | 'conteudo' | 'usuarioCurtiu' | 'estaCurtido' | 'usuarioSalvou' | 'estaSalvo'>): Promise<ResultadoServico<Publicacao>>;
@@ -146,7 +146,7 @@ interface IFeedService {
   denunciarPublicacao(publicacaoId: string, motivo: string): Promise<ResultadoServico<void>>;
 }
 
-interface INotificacoesService {
+export interface INotificacoesService {
   listarNotificacoes(usuarioEmail: string, filtro: string): Promise<ResultadoServico<Notificacao[]>>;
   marcarNotificacaoLida(notificacaoId: string): Promise<ResultadoServico<void>>;
   marcarTodasNotificacoesLidas(usuarioEmail: string): Promise<ResultadoServico<void>>;
@@ -160,7 +160,7 @@ interface INotificacoesService {
   excluirTodasLidasWrapper(usuarioEmail: string): Promise<ResultadoServico<void>>;
 }
 
-interface IBarbeiroService {
+export interface IBarbeiroService {
   obterDashboardBarbeiro(): Promise<ResultadoServico<{
     agendamentosHoje: number;
     agendamentosSemana: number;
@@ -177,7 +177,7 @@ interface IBarbeiroService {
   }>>;
 }
 
-interface IAdminService {
+export interface IAdminService {
   listarUsuariosAdmin(): Promise<ResultadoServico<Usuario[]>>;
   obterUsuarioAdmin(id: string): Promise<ResultadoServico<Usuario | null>>;
   atualizarUsuarioAdmin(id: string, dados: Partial<Usuario>): Promise<ResultadoServico<Usuario>>;
