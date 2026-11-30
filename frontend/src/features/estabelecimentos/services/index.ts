@@ -344,7 +344,7 @@ export class EstabelecimentoService implements IEstabelecimentoService {
   // Galeria
   async adicionarGaleria(estabelecimentoId: string, item: GaleriaItemInput): Promise<Result<ItemGaleria>> {
     try {
-      const resposta = await api.estabelecimentos.adicionarMidiaGaleria(estabelecimentoId, item);
+      const resposta = await api.estabelecimentos.adicionarGaleria(estabelecimentoId, item);
       return resposta;
     } catch (error) {
       return handleApiError<ItemGaleria>(error, 'ERRO_CONEXAO');
@@ -353,7 +353,7 @@ export class EstabelecimentoService implements IEstabelecimentoService {
 
   async removerGaleria(estabelecimentoId: string, itemId: string): Promise<Result<void>> {
     try {
-      const resposta = await api.estabelecimentos.removerMidiaGaleria(estabelecimentoId, itemId);
+      const resposta = await api.estabelecimentos.removerGaleria(estabelecimentoId, itemId);
       return resposta;
     } catch (error) {
       return handleApiError<void>(error, 'ERRO_CONEXAO');

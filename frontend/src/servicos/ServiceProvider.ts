@@ -20,9 +20,7 @@ import type {
   PlanoAssinatura,
   AssinaturaEstabelecimento,
   Comentario,
-  TipoLayout,
   NichoEstabelecimento,
-  StatusEstabelecimento,
   StatusAgendamento,
 } from '@/tipos';
 
