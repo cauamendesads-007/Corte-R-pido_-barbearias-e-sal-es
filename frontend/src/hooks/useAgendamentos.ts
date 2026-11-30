@@ -4,7 +4,7 @@
  * Usa ServiceProvider (DIP) para injeção de dependência.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAgendamentosService, useEstabelecimentosService } from '@/contexto/ServiceHooks';
 import { useAuth } from './useAuth';
 import type { Agendamento, Servico, StatusPagamento, StatusAgendamento } from '@/tipos';
@@ -129,13 +129,13 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
 
     try {
       // Busca detalhes dos serviços para calcular valor total
-      const estResposta = await estabelecimentosService.obterEstabelecimento(dados.estabelecimentoId);
+const estResposta = await estabelecimentosService.obterEstabelecimento(dados.estabelecimentoId);
       if (!estResposta.sucesso || !estResposta.dados) {
         return { sucesso: false, erro: 'Estabelecimento não encontrado' };
       }
       const estabelecimento = estResposta.dados;
 
-      const servicos = estabelecimento.servicos.filter((s: Servico) => dados.servicosIds.includes(s.id));
+const servicos = estabelecimento.servicos.filter((s: Servico) => dados.servicosIds.includes(s.id));
       const valorTotal = servicos.reduce((acc: number, s: Servico) => acc + s.preco, 0);
       const duracaoMinutos = servicos.reduce((acc: number, s: Servico) => acc + s.duracaoMinutos, 0);
       const servicosNomes = servicos.map((s: Servico) => s.nome).join(' + ');
@@ -244,13 +244,13 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
 
   // Computados
   const agora = new Date();
-  const proximos = agendamentos
+  const proximos = useMemo(() => agendamentos
     .filter((a) => new Date(`${a.dia}T${a.horario}`) >= agora && !['cancelado', 'concluido'].includes(a.status))
-    .sort((a, b) => new Date(`${a.dia}T${a.horario}`).getTime() - new Date(`${b.dia}T${b.horario}`).getTime());
+    .sort((a, b) => new Date(`${a.dia}T${a.horario}`).getTime() - new Date(`${b.dia}T${b.horario}`).getTime()), [agendamentos]);
 
-  const passados = agendamentos
+  const passados = useMemo(() => agendamentos
     .filter((a) => new Date(`${a.dia}T${a.horario}`) < agora || ['cancelado', 'concluido'].includes(a.status))
-    .sort((a, b) => new Date(`${b.dia}T${b.horario}`).getTime() - new Date(`${a.dia}T${a.horario}`).getTime());
+    .sort((a, b) => new Date(`${b.dia}T${b.horario}`).getTime() - new Date(`${a.dia}T${a.horario}`).getTime()), [agendamentos]);
 
   return {
     agendamentos,
@@ -279,7 +279,7 @@ export const useAgendamentosBarbeiro = (estabelecimentoId?: string) => {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [filtros, setFiltros] = useState<{
-    status?: StatusPagamento;
+    status?: string;
     dataInicio?: string;
     dataFim?: string;
   }>({});

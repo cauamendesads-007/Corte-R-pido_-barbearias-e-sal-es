@@ -137,7 +137,7 @@ export const AgendamentoList = ({
           titulo: 'Nenhum resultado',
           mensagem: 'Nenhum agendamento encontrado com os filtros atuais.',
           acao: aoCarregarMais ? { rotulo: 'Limpar filtros', aoClicar: aoCarregarMais } : undefined,
-          icone: 'filtro' as keyof typeof ICONES,
+icone: 'filtro' as keyof typeof ICONES,
         }
       : {
           titulo: 'Nenhum agendamento',

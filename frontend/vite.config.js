@@ -29,6 +29,7 @@ export default defineConfig({
         outDir: 'dist',
         sourcemap: true,
         rollupOptions: {
+            external: function (id) { return id.startsWith('react-aria/'); },
             output: {
                 manualChunks: {
                     'vendor-react': ['react', 'react-dom', 'react-router-dom'],

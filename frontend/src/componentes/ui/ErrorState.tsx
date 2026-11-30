@@ -10,7 +10,7 @@ import './ErrorState.css';
 
 export interface ErrorStateProps {
   /** Ícone (chave de ICONES) */
-  icone?: string;
+  icone?: keyof typeof ICONES;
   /** Título principal */
   titulo: string;
   /** Mensagem descritiva do erro */

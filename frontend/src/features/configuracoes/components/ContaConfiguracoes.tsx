@@ -68,7 +68,7 @@ export const ContaConfiguracoes = ({
   const handleChange = useCallback((campo: keyof ConfiguracaoConta, valor: string) => {
     setDados((prev: Partial<ConfiguracaoConta>) => ({ ...prev, [campo]: valor }));
     const erro = validarCampoIndividual(campo, valor);
-    setErros((prev) => ({ ...prev, [campo]: erro }));
+    setErros((prev: Record<string, string | null>) => ({ ...prev, [campo]: erro }));
   }, []);
 
   const validarCampoIndividual = (campo: string, valor: string): string | null => {
@@ -210,7 +210,7 @@ export const ContaConfiguracoes = ({
               <h4>Senha</h4>
               <p>Alterar sua senha de acesso</p>
             </div>
-            <Botao aoClicar={() => setMostrarModalSenha(true)} variante="secundario" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 16, height: 16 }} />} desabilitado={carregando} data-testid="btn-alterar-senha">Alterar senha</Botao>
+<Botao aoClicar={() => setMostrarModalSenha(true)} variante="secundario" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 18, height: 18 }} />} desabilitado={carregando} data-testid="btn-alterar-senha">Alterar senha</Botao>
           </div>
 
           <Divisor />
@@ -221,9 +221,9 @@ export const ContaConfiguracoes = ({
               <p>{seguranca?.doisFatoresAtivo ? 'Ativo - Adiciona uma camada extra de segurança' : 'Inativo - Ative para maior proteção'}</p>
             </div>
             {seguranca?.doisFatoresAtivo ? (
-              <Botao aoClicar={() => { setMostrarModal2FA('desativar'); setErro2FA(null); setSenhaDesativar2FA(''); }} variante="perigo" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 16, height: 16 }} />} desabilitado={carregando} data-testid="btn-desativar-2fa">Desativar 2FA</Botao>
+<Botao aoClicar={() => { setMostrarModal2FA('desativar'); setErro2FA(null); setSenhaDesativar2FA(''); }} variante="perigo" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 18, height: 18 }} />} desabilitado={carregando} data-testid="btn-desativar-2fa">Desativar 2FA</Botao>
             ) : (
-              <Botao aoClicar={() => { setMostrarModal2FA('ativar'); setErro2FA(null); setCodigo2FA(''); setQrCode2FA(null); setSecret2FA(null); }} variante="primario" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 16, height: 16 }} />} desabilitado={carregando} data-testid="btn-ativar-2fa">Ativar 2FA</Botao>
+              <Botao aoClicar={() => { setMostrarModal2FA('ativar'); setErro2FA(null); setCodigo2FA(''); setQrCode2FA(null); setSecret2FA(null); }} variante="primario" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 18, height: 18 }} />} desabilitado={carregando} data-testid="btn-ativar-2fa">Ativar 2FA</Botao>
             )}
           </div>
         </CartaoCorpo>
@@ -243,7 +243,7 @@ export const ContaConfiguracoes = ({
               <h4>Exportar dados</h4>
               <p>Baixe uma cópia de todos os seus dados em formato JSON</p>
             </div>
-            <Botao aoClicar={handleExportar} variante="secundario" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.salvar }} className="icone" style={{ width: 16, height: 16 }} />} desabilitado={carregando} data-testid="btn-exportar">Exportar dados</Botao>
+<Botao aoClicar={handleExportar} variante="secundario" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.salvar }} className="icone" style={{ width: 18, height: 18 }} />} desabilitado={carregando} data-testid="btn-exportar">Exportar dados</Botao>
           </div>
 
           <Divisor />
@@ -253,7 +253,7 @@ export const ContaConfiguracoes = ({
               <h4>Excluir conta</h4>
               <p>Exclusão permanente e irreversível de todos os seus dados</p>
             </div>
-            <Botao aoClicar={() => { setMostrarModalExcluir(true); setErroExcluir(null); setConfirmacaoExcluir(''); setSenhaExcluir(''); }} variante="perigo" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.lixeira }} className="icone" style={{ width: 16, height: 16 }} />} desabilitado={carregando} data-testid="btn-excluir-conta">Excluir minha conta</Botao>
+<Botao aoClicar={() => { setMostrarModalExcluir(true); setErroExcluir(null); setConfirmacaoExcluir(''); setSenhaExcluir(''); }} variante="perigo" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.lixeira }} className="icone" style={{ width: 18, height: 18 }} />} desabilitado={carregando} data-testid="btn-excluir-conta">Excluir minha conta</Botao>
           </div>
         </CartaoCorpo>
       </Cartao>
@@ -320,7 +320,7 @@ export const ContaConfiguracoes = ({
       {/* Modal Excluir Conta */}
       <Modal aberto={mostrarModalExcluir} aoFechar={() => { setMostrarModalExcluir(false); setConfirmacaoExcluir(''); setSenhaExcluir(''); setErroExcluir(null); }} titulo="Excluir minha conta" tamanho="medio" className="aba-conta__modal aba-conta__modal--perigo" data-testid="modal-excluir">
         <div className="aba-conta__excluir-aviso">
-          <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone aba-conta__excluir-icone" style={{ width: 32, height: 32 }} />
+<span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone aba-conta__excluir-icone" style={{ width: 32, height: 32 }} />
           <h3>Esta ação é irreversível</h3>
           <p>Todos os seus dados, agendamentos, histórico e configurações serão permanentemente excluídos.</p>
         </div>

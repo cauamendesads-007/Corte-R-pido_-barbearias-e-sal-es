@@ -16,7 +16,7 @@ import {
 } from '@/componentes';
 import type { ConfiguracaoSeguranca } from '../types';
 import { formatarDataRelativa } from '../rules';
-import './AbaSeguranca.css';
+import './SegurancaConfiguracoes.css';
 
 interface SegurancaConfiguracoesProps {
   seguranca: ConfiguracaoSeguranca | null;
@@ -120,10 +120,10 @@ export const SegurancaConfiguracoes = ({
               <div className="aba-seguranca__2fa-status">
                 <span className="aba-seguranca__2fa-badge">Ativado</span>
                 <p className="aba-seguranca__2fa-metodo">
-                  Método: <strong>{getMetodo2FALabel(seguranca.doisFatoresMetodo)}</strong>
+                  Método: <strong>{seguranca.doisFatoresMetodo ? getMetodo2FALabel(seguranca.doisFatoresMetodo) : 'Não definido'}</strong>
                 </p>
                 <p className="aba-seguranca__2fa-atualizado">
-                  Última atualização: {formatarDataRelativa(seguranca.senhaAtualizadaEm)}
+                  Última atualização: {seguranca.senhaAtualizadaEm ? formatarDataRelativa(seguranca.senhaAtualizadaEm) : 'Nunca'}
                 </p>
               </div>
               <div className="aba-seguranca__2fa-acoes">
@@ -184,7 +184,7 @@ export const SegurancaConfiguracoes = ({
         </CartaoCabecalho>
         <CartaoCorpo>
           <div className="aba-seguranca__senha-info">
-            <p>Última alteração: <strong>{formatarDataRelativa(seguranca.senhaAtualizadaEm)}</strong></p>
+            <p>Última alteração: <strong>{seguranca.senhaAtualizadaEm ? formatarDataRelativa(seguranca.senhaAtualizadaEm) : 'Nunca'}</strong></p>
           </div>
           <Botao
             variante="primario"
@@ -273,7 +273,7 @@ export const SegurancaConfiguracoes = ({
             <p className="aba-seguranca__vazio">Nenhum dispositivo confiável cadastrado.</p>
           ) : (
             <div className="aba-seguranca__dispositivos-lista">
-              {seguranca.dispositivosConfiaveis.map((dispositivo) => (
+              {seguranca.dispositivosConfiaveis.map((dispositivo: { id: string; nome: string; tipo: string; criadoEm: string; ultimoAcesso: string }) => (
                 <div
                   key={dispositivo.id}
                   className="aba-seguranca__dispositivo-item"

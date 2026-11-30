@@ -16,6 +16,7 @@ import {
 } from '@/componentes';
 import { ICONES } from '@/constantes';
 import type { AgendamentoComputado } from '../types';
+import type { StatusAgendamento, StatusPagamento } from '@/tipos';
 import './AgendamentoCard.css';
 
 interface AgendamentoCardProps {
@@ -53,11 +54,11 @@ export const AgendamentoCard = ({
   const { agendamento: ag, servicos, isHoje, isProximo, duracaoTotal, valorTotal, podeReagendar, podeCancelar, podeAvaliar, podeConfirmar } = agendamento;
 
   const statusChip = useMemo(() => (
-    <ChipStatus status={ag.status as any} />
+    <ChipStatus status={ag.status as StatusAgendamento} />
   ), [ag.status]);
 
   const pagamentoChip = useMemo(() => (
-    <ChipStatus status={ag.statusPagamento as any} />
+    <ChipStatus status={ag.statusPagamento as StatusPagamento} />
   ), [ag.statusPagamento]);
 
   return (

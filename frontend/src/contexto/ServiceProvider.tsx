@@ -18,7 +18,7 @@ interface ServicosContextValue {
 }
 
 // Contexto com valor padrão undefined para forçar uso dentro do Provider
-const ServicosContext = createContext<ServicosContextValue | undefined>(undefined);
+export const ServicosContext = createContext<ServicosContextValue | undefined>(undefined);
 
 /**
  * Provider principal que deve envolver toda a aplicação.
@@ -38,7 +38,6 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
       api.barbeiro,
       api.admin,
     ]);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   }, []);
   void servicos; // Suprime warning de variável não usada
 

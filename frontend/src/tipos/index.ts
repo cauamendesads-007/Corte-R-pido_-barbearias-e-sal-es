@@ -183,6 +183,7 @@ export interface Publicacao {
   tipo: 'imagem' | 'video' | 'texto';
   src?: string;
   legenda: string;
+  conteudo: string; // alias for legenda
   tagServico?: string;
   curtidas: string[]; // ids de usuários
   salvos: string[]; // ids de usuários
@@ -190,8 +191,14 @@ export interface Publicacao {
   compartilhamentos: number;
   comentarios: Comentario[];
   dataCriacao: number; // timestamp
+  criadoEm: string; // ISO date string
   usuarioCurtiu?: boolean;
   usuarioSalvou?: boolean;
+  estaCurtido?: boolean; // alias for usuarioCurtiu
+  estaSalvo?: boolean; // alias for usuarioSalvou
+  autorId?: string;
+  autorNome?: string;
+  midias?: Array<{ src: string; tipo: 'imagem' | 'video' | 'texto'; alt?: string }>;
 }
 
 /** Comentário em publicação */
@@ -201,6 +208,7 @@ export interface Comentario {
   avatar?: string;
   texto: string;
   dataCriacao: number;
+  publicacaoId?: string;
 }
 
 /** Tipo de publicação (compatibilidade com componentes legados) */
@@ -213,7 +221,7 @@ export type PublicacaoStatus = 'publicado' | 'rascunho' | 'arquivado';
 export interface PublicacaoInput {
   conteudo: string;
   tipo: PublicacaoTipo;
-  midias: Array<{ src: string; tipo: 'imagem' | 'video'; alt?: string; thumbnail?: string }>;
+  midias: Array<{ src: string; tipo: PublicacaoTipo; alt?: string; thumbnail?: string }>;
   tagServico?: string;
   estabelecimentoId?: string;
 }
@@ -246,6 +254,7 @@ export interface Inspiracao {
   dataCriacao: number;
   autorId?: string;
   autorNome?: string;
+  autorAvatar?: string;
 }
 
 /** Input para criar inspiração */
@@ -262,6 +271,9 @@ export interface FeedFiltros {
   busca?: string;
   salvos?: boolean;
   seguidos?: boolean;
+  autorId?: string;
+  dataInicio?: string;
+  dataFim?: string;
 }
 
 /** Ordenação do feed */
@@ -392,6 +404,8 @@ export interface PropsBotao extends PropsComponenteBase {
   aoClicar?: () => void;
   tipo?: 'button' | 'submit' | 'reset';
   ariaLabel?: string;
+  role?: string;
+  id?: string;
   children: React.ReactNode;
   style?: React.CSSProperties;
   // Acessibilidade (tabs, menus, etc.)

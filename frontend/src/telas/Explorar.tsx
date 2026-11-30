@@ -17,7 +17,6 @@ import {
   Select,
   Modal,
   BotaoSecundario,
-  Mapa,
 } from '@/componentes';
 import { NICHOS, ICONES } from '@/constantes';
 import './Explorar.css';
@@ -31,7 +30,7 @@ const Explorar = () => {
   const [apenasAbertos, setApenasAbertos] = useState(false);
   const [avaliacaoMinima, setAvaliacaoMinima] = useState(0);
   const [precoMaximo, setPrecoMaximo] = useState(500);
-  const [visualizacao, setVisualizacao] = useState<'grid' | 'lista' | 'mapa'>('grid');
+  const [visualizacao, setVisualizacao] = useState<'grid' | 'lista'>('grid');
 
   const { nichos } = useNichos();
   const { cidades: cidadesHook } = useCidades();
@@ -142,14 +141,8 @@ const Explorar = () => {
                 : <span dangerouslySetInnerHTML={{ __html: ICONES.grade }} className="icone" style={{ width: 20, height: 20 }} />
             }
             variante="fantasma"
-            aoClicar={() => setVisualizacao((v) =>
-              v === 'grid' ? 'lista' : v === 'lista' ? 'mapa' : 'grid'
-            )}
-            ariaLabel={
-              visualizacao === 'grid' ? 'Visualizar como lista' :
-              visualizacao === 'lista' ? 'Visualizar no mapa' :
-              'Visualizar como grade'
-            }
+            aoClicar={() => setVisualizacao((v) => v === 'grid' ? 'lista' : 'grid')}
+            ariaLabel={visualizacao === 'grid' ? 'Visualizar como lista' : 'Visualizar como grade'}
             data-testid="explorar-toggle-visualizacao"
           />
           <BotaoIcone
@@ -287,7 +280,7 @@ const Explorar = () => {
                   </Link>
                 ))}
               </div>
-            ) : visualizacao === 'lista' ? (
+            ) : (
               <div className="explorar__lista" role="list" aria-label="Estabelecimentos">
                 {estabelecimentos.map((estabelecimento) => (
                   <Link
@@ -303,15 +296,9 @@ const Explorar = () => {
                   </Link>
                 ))}
               </div>
-            ) : (
-              <Mapa
-                estabelecimentos={estabelecimentos}
-                aoSelecionar={() => {}}
-                data-testid="explorar-mapa"
-              />
             )}
 
-            {visualizacao !== 'mapa' && temMais && (
+            {temMais && (
               <div className="explorar__carregar-mais">
                 <BotaoSecundario aoClicar={carregarMais} desabilitado={carregando}>
                   {carregando ? 'Carregando...' : 'Carregar mais'}

@@ -174,7 +174,7 @@ export const CartaoEstabelecimento = ({
 
         {temFila && (
           <CartaoBadge variante="aviso" className="cartao-estabelecimento__fila">
-            {ICONES.relogio} {estabelecimento.fila.length} na fila · ~{esperaEstimada} min
+<span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" /> {estabelecimento.fila.length} na fila · ~{esperaEstimada} min
           </CartaoBadge>
         )}
       </CartaoMidia>
@@ -189,7 +189,7 @@ export const CartaoEstabelecimento = ({
             <p className="cartao-estabelecimento__meta">
               {estabelecimento.avaliacao ? (
                 <>
-                  {ICONES.estrela} {estabelecimento.avaliacao.toFixed(1)}
+<span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" /> {estabelecimento.avaliacao.toFixed(1)}
                 </>
               ) : (
                 'Novo'
@@ -209,7 +209,7 @@ export const CartaoEstabelecimento = ({
 
         {horarioDisponivelHoje && (
           <CartaoBadge variante="sucesso" className="cartao-estabelecimento__disponivel">
-            {ICONES.verificarCirculo} Hoje, {horarioDisponivelHoje}
+<span dangerouslySetInnerHTML={{ __html: ICONES.verificarCirculo }} className="icone" /> Hoje, {horarioDisponivelHoje}
           </CartaoBadge>
         )}
       </CartaoCorpo>
@@ -313,7 +313,7 @@ export const CartaoPublicacao = ({
         <p className="cartao-publicacao__preco-meta">
           <span className="cartao-publicacao__preco">{tagServico ? 'Preço do serviço' : ''}</span>
           <span className="cartao-publicacao__avaliacao">
-            {estabelecimento.avaliacao ? `${ICONES.estrela} ${estabelecimento.avaliacao.toFixed(1)}` : 'Novo'}
+{estabelecimento.avaliacao ? `<span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" /> ${estabelecimento.avaliacao.toFixed(1)}` : 'Novo'}
           </span>
         </p>
         <p className="cartao-publicacao__legenda">{legenda}</p>
@@ -352,7 +352,7 @@ export const CartaoPublicacao = ({
 
           {comentarios.length > 0 && (
             <span className="cartao-publicacao__comentarios">
-              {ICONES.mensagem} {formatarNumeroCurto(comentarios.length)}
+<span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" /> {formatarNumeroCurto(comentarios.length)}
             </span>
           )}
         </div>
@@ -417,7 +417,7 @@ export const CartaoServico = ({
         </label>
 
         <div className="cartao-servico__detalhes">
-          <span className="cartao-servico__duracao">{ICONES.relogio} {servico.duracaoMinutos} min</span>
+<span className="cartao-servico__duracao"><span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" /> {servico.duracaoMinutos} min</span>
           <strong className="cartao-servico__preco">{formatarMoeda(servico.preco)}</strong>
         </div>
 
@@ -437,7 +437,7 @@ export const CartaoServico = ({
                     onClick={(e) => { e.stopPropagation(); aoExcluir(); }}
                     aria-label="Remover mídia"
                   >
-                    {ICONES.x}
+<span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" />
                   </button>
                 )}
               </div>
@@ -447,7 +447,7 @@ export const CartaoServico = ({
 
         {aoAdicionarMidia && (
           <label className="cartao-servico__add-midia">
-            {ICONES.mais} Cortes exemplo
+<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" /> Cortes exemplo
             <input
               type="file"
               accept="image/*,video/*"

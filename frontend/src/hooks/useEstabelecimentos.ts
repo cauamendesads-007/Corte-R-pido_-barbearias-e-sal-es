@@ -223,7 +223,7 @@ export const useEstabelecimento = (id: string | null) => {
     setErro(null);
 
     try {
-      const resposta = await estabelecimentosService.obter(id);
+      const resposta = await estabelecimentosService.buscarEstabelecimentoPorId(id);
       if (resposta.sucesso && resposta.dados) {
         setEstabelecimento(resposta.dados);
       } else {

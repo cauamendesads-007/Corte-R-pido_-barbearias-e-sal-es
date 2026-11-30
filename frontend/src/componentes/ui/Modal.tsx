@@ -150,7 +150,13 @@ export const Modal = React.forwardRef<HTMLDialogElement, ModalProps>(
                 {titulo}
               </h2>
               <BotaoIcone
-                icone={ICONES.fechar}
+                icone={
+                  <span
+                    className="icone"
+                    dangerouslySetInnerHTML={{ __html: ICONES.fechar }}
+                    aria-hidden="true"
+                  />
+                }
                 ariaLabel="Fechar modal"
                 variante="fantasma"
                 tamanho="pequeno"

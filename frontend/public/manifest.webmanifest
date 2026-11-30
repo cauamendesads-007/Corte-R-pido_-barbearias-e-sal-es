@@ -1,0 +1,26 @@
+{
+  "name": "Corte Rápido",
+  "short_name": "Corte Rápido",
+  "description": "Encontre e agende em barbearias e salões perto de você",
+  "start_url": "/feed",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#e11d48",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/vite.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "health"],
+  "lang": "pt-BR"
+}

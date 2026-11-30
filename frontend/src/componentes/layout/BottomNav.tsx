@@ -49,6 +49,17 @@ const ITENS_PADRAO_PUBLICO: ItemBottomNav[] = [
   { caminho: '/login', rotulo: 'Entrar', icone: ICONES.usuario },
 ];
 
+/** Renderiza ícone SVG via dangerouslySetInnerHTML para evitar SVG como texto */
+function renderIcone(svgString: string): React.ReactElement {
+  return (
+    <span
+      className="icone"
+      dangerouslySetInnerHTML={{ __html: svgString }}
+      aria-hidden="true"
+    />
+  );
+}
+
 export const BottomNav = ({
   itens,
   usuario,
@@ -105,7 +116,7 @@ export const BottomNav = ({
               }}
             >
               <span className="bottom-nav__icone" aria-hidden="true">
-                {iconeExibicao}
+                {renderIcone(iconeExibicao)}
               </span>
               <span className="bottom-nav__rotulo">{item.rotulo}</span>
               {item.badge && (
@@ -157,7 +168,7 @@ export const BottomNavSimples = ({
           data-testid={`${testId}-${item.rotulo.toLowerCase()}`}
         >
           <span className="bottom-nav__icone" aria-hidden="true">
-            {item.iconeAtivo && valor === item.caminho ? item.iconeAtivo : item.icone}
+            {renderIcone(item.iconeAtivo && valor === item.caminho ? item.iconeAtivo : item.icone)}
           </span>
           <span className="bottom-nav__rotulo">{item.rotulo}</span>
         </button>

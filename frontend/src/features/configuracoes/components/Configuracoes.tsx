@@ -31,18 +31,9 @@ const CONTA_INICIAL: ConfiguracaoConta = {
   telefone: '',
   bio: '',
   username: '',
-};
-
-const APARÊNCIA_INICIAL: ConfiguracaoAparencia = {
-  tema: 'sistema',
-  fonteTamanho: 'medio',
-  animacoes: true,
-  altoContraste: false,
-  reduzirMovimento: false,
-  idioma: 'pt-BR',
-  fusoHorario: 'America/Sao_Paulo',
-  formatoHora: '24h',
-  primeiraDiaSemana: 0,
+  whatsapp: '',
+  cidade: '',
+  avatar: null,
 };
 
 const NOTIFICACOES_INICIAL: ConfiguracaoNotificacoes = {
@@ -81,6 +72,18 @@ const PRIVACIDADE_INICIAL: ConfiguracaoPrivacidade = {
   mostrarAvaliacoes: true,
   compartilharDadosAnalytics: true,
   compartilharDadosMarketing: false,
+};
+
+const APARÊNCIA_INICIAL: ConfiguracaoAparencia = {
+  tema: 'sistema',
+  fonteTamanho: 'medio',
+  animacoes: true,
+  altoContraste: false,
+  reduzirMovimento: false,
+  idioma: 'pt-BR',
+  fusoHorario: 'America/Sao_Paulo',
+  formatoHora: '24h',
+  primeiraDiaSemana: 0,
 };
 
 const SEGURANCA_INICIAL: ConfiguracaoSeguranca = {

@@ -4,6 +4,7 @@
  */
 
 import type { NichoEstabelecimento, TipoLayout, PapelUsuario, FiltrosBusca } from '@/tipos';
+export { ICONES, type NomeIcone } from './icons';
 
 /** Roteamento da aplicação */
 export const ROTAS = {

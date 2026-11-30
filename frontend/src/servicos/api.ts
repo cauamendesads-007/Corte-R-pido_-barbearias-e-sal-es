@@ -25,7 +25,6 @@ import type {
   StatusEstabelecimento,
   Comentario,
   TipoLayout,
-  StatusAgendamento,
 } from '@/tipos';
 import { atrasar, clonarProfundo, formatarMoeda, formatarParaExibicao, calcularDistanciaKm } from '@/utilitarios';
 import { gerarId } from '@/utilitarios/formatar';

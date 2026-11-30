@@ -106,7 +106,7 @@ Chip.displayName = 'Chip';
 
 /** Chip de status (para filtros de agendamento, etc.) */
 interface ChipStatusProps {
-  status: 'agendado' | 'confirmado' | 'concluido' | 'cancelado' | 'pago' | 'no_local' | 'aguardando_pix';
+  status: 'agendado' | 'confirmado' | 'concluido' | 'cancelado' | 'pago' | 'no_local' | 'aguardando_pix' | 'nao_compareceu';
   className?: string;
   'data-testid'?: string;
 }
@@ -124,6 +124,7 @@ export const ChipStatus = ({
     pago: 'status',
     no_local: 'filtro',
     aguardando_pix: 'filtro',
+    nao_compareceu: 'status',
   };
 
   const mapaLabel: Record<string, string> = {
@@ -134,6 +135,7 @@ export const ChipStatus = ({
     pago: 'Pago',
     no_local: 'No local',
     aguardando_pix: 'Aguardando PIX',
+    nao_compareceu: 'Não compareceu',
   };
 
   return (

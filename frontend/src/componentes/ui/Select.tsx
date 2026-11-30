@@ -194,7 +194,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </select>
 
           <span className="select__seta" aria-hidden="true">
-            {ICONES.setaBaixo}
+            <span dangerouslySetInnerHTML={{ __html: ICONES.setaBaixo }} className="icone" />
           </span>
 
           {multiplo && valoresSelecionados.length > 0 && (
@@ -215,7 +215,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                       }}
                       aria-label={`Remover ${opcao.rotulo}`}
                     >
-                      {ICONES.x}
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.fechar }} className="icone" />
                     </button>
                   </span>
                 ) : null;
@@ -231,7 +231,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
         {erro && (
           <p id={erroId} className="select__erro" role="alert">
-            {ICONES.alerta} {erro}
+            <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" /> {erro}
           </p>
         )}
 

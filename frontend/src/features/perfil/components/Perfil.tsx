@@ -1,101 +1,53 @@
 /**
- * Perfil - Componente principal do perfil do usuário (feature-based).
+ * Tela Perfil - Perfil do usuário (cliente, barbeiro, admin).
  * Abas: Visão geral, Agendamentos, Inspirações, Configurações.
+ * Edição inline, avatar upload, tema do estabelecimento (barbeiro).
  */
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAgendamentos } from '@/hooks/useAgendamentos';
 import { useFeed } from '@/hooks/useFeed';
-import { useEstabelecimentos } from '@/hooks/useEstabelecimentos';
-import { useGlobalToast } from '@/componentes';
 import {
   Container,
   BotaoPrimario,
   BotaoSecundario,
+  BotaoPerigo,
+  CampoTexto,
+  CampoSenha,
+  CampoWhatsapp,
   Avatar,
   ToastProvider,
+  useGlobalToast,
+  Skeleton,
+  IconeSvg,
 } from '@/componentes';
 import { ICONES } from '@/constantes';
-import { AbasPerfil } from './AbasPerfil';
-import { VisaoPerfil } from './VisaoPerfil';
-import { AgendamentosPerfil } from './AgendamentosPerfil';
-import { InspiracoesPerfil } from './InspiracoesPerfil';
-import { ConfiguracoesPerfil } from './ConfiguracoesPerfil';
-import type { AbaPerfil, DadosEdicaoPerfil } from '../types';
-import type {
-  ConfiguracaoPerfil,
-  ConfiguracaoNotificacoes,
-  ConfiguracaoPrivacidade,
-  ConfiguracaoAparencia,
-  ConfiguracaoConta,
-} from '@/features/configuracoes/types';
 import type { Servico } from '@/tipos';
 import './Perfil.css';
 
-const PERFIL_DEFAULTS: DadosEdicaoPerfil = {
-  nome: '',
-  email: '',
-  telefone: '',
-  bio: '',
-  avatar: undefined,
-};
+type AbaPerfil = 'visao' | 'agendamentos' | 'inspiracoes' | 'configuracoes';
 
-const CONFIGURACAO_PERFIL_DEFAULTS: ConfiguracaoPerfil = {
-  nome: '',
-  bio: '',
-  whatsapp: '',
-  cidade: '',
-};
-
-const CONFIGURACAO_NOTIFICACOES_DEFAULTS: ConfiguracaoNotificacoes = {
-  agendamentos: true,
-  mensagens: true,
-  promocoes: false,
-  whatsapp: true,
-};
-
-const CONFIGURACAO_PRIVACIDADE_DEFAULTS: ConfiguracaoPrivacidade = {
-  perfilPublico: true,
-  mostrarAvaliacoes: true,
-  historicoVisivel: true,
-};
-
-const CONFIGURACAO_APARANCIA_DEFAULTS: ConfiguracaoAparencia = {
-  tema: 'sistema',
-  fonteGrande: false,
-  reduzirAnimacoes: false,
-};
-
-const CONFIGURACAO_CONTA_DEFAULTS: ConfiguracaoConta = {
-  senhaAtual: '',
-  novaSenha: '',
-  confirmarNovaSenha: '',
-};
-
-export const Perfil = () => {
-  const { usuario, atualizarPerfil, alterarSenha, sair } = useAuth();
-  const { agendamentos, cancelar: cancelarAgendamento } = useAgendamentos();
-  const { publicacoes: inspiracaoSalvas } = useFeed('inspiracoes');
-  const { estabelecimentos, buscar: buscarEstabelecimentos } = useEstabelecimentos();
+const Perfil = () => {
+  const { usuario, atualizarPerfil, sair } = useAuth();
+  const { agendamentos, proximos, passados, carregando: carregandoAgendamentos, cancelar } = useAgendamentos();
+  const { publicacoes: inspiracaoSalvas, carregando: carregandoInspiracoes } = useFeed('inspiracoes');
   const { sucesso, erro: toastErro } = useGlobalToast();
 
   const [abaAtiva, setAbaAtiva] = useState<AbaPerfil>('visao');
   const [editando, setEditando] = useState(false);
-  const [dadosEdicao, setDadosEdicao] = useState<DadosEdicaoPerfil>(PERFIL_DEFAULTS);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [dadosEdicao, setDadosEdicao] = useState({
+    nome: '',
+    email: '',
+    telefone: '',
+    bio: '',
+  });
+  const [senhaAtual, setSenhaAtual] = useState('');
+  const [novaSenha, setNovaSenha] = useState('');
+  const [confirmarSenha, setConfirmarSenha] = useState('');
+  const [modalExcluirAberto, setModalExcluirAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
-  const [erro, setErro] = useState('');
 
-  // Estados para configurações
-  const [perfilConfig, setPerfilConfig] = useState<ConfiguracaoPerfil>(CONFIGURACAO_PERFIL_DEFAULTS);
-  const [notificacoesConfig, setNotificacoesConfig] = useState<ConfiguracaoNotificacoes>(CONFIGURACAO_NOTIFICACOES_DEFAULTS);
-  const [privacidadeConfig, setPrivacidadeConfig] = useState<ConfiguracaoPrivacidade>(CONFIGURACAO_PRIVACIDADE_DEFAULTS);
-  const [aparenciaConfig, setAparenciaConfig] = useState<ConfiguracaoAparencia>(CONFIGURACAO_APARANCIA_DEFAULTS);
-  const [contaConfig, setContaConfig] = useState<ConfiguracaoConta>(CONFIGURACAO_CONTA_DEFAULTS);
-  const [mostrarModalExcluir, setMostrarModalExcluir] = useState(false);
-
-  // Sincronizar dados do usuário com estados locais
   useEffect(() => {
     if (usuario) {
       setDadosEdicao({
@@ -103,188 +55,87 @@ export const Perfil = () => {
         email: usuario.email || '',
         telefone: usuario.whatsapp || '',
         bio: usuario.bio || '',
-        avatar: usuario.avatar,
-      });
-      setPerfilConfig({
-        nome: usuario.nome || '',
-        bio: usuario.bio || '',
-        whatsapp: usuario.whatsapp || '',
-        cidade: usuario.cidade || '',
       });
     }
   }, [usuario]);
 
-  // Criar mapa de serviços a partir dos agendamentos
-  const servicosMap = useMemo(() => {
-    const map: Record<string, Servico> = {};
-    // Os agendamentos já têm servicoIds, mas não temos um hook de serviços direto
-    // Por enquanto usamos um mapa vazio - os componentes lidam com ausência
-    return map;
-  }, []);
-
-  const handleDadosChange = useCallback((dados: Partial<DadosEdicaoPerfil>) => {
-    setDadosEdicao((prev) => ({ ...prev, ...dados }));
-  }, []);
-
-  const handlePerfilChange = useCallback((valores: Partial<ConfiguracaoPerfil>) => {
-    setPerfilConfig((prev) => ({ ...prev, ...valores }));
-  }, []);
-
-  const handleNotificacoesChange = useCallback((valores: Partial<ConfiguracaoNotificacoes>) => {
-    setNotificacoesConfig((prev) => ({ ...prev, ...valores }));
-  }, []);
-
-  const handlePrivacidadeChange = useCallback((valores: Partial<ConfiguracaoPrivacidade>) => {
-    setPrivacidadeConfig((prev) => ({ ...prev, ...valores }));
-  }, []);
-
-  const handleAparenciaChange = useCallback((valores: Partial<ConfiguracaoAparencia>) => {
-    setAparenciaConfig((prev) => ({ ...prev, ...valores }));
-  }, []);
-
-  const handleContaChange = useCallback((valores: Partial<ConfiguracaoConta>) => {
-    setContaConfig((prev) => ({ ...prev, ...valores }));
-  }, []);
-
-  const handleAvatarChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const preview = event.target?.result as string;
-        setAvatarPreview(preview);
-        setDadosEdicao((prev) => ({ ...prev, avatar: preview }));
-      };
-      reader.readAsDataURL(file);
-    }
-  }, []);
-
-  const handleSalvarPerfil = useCallback(async () => {
+  const handleSalvarPerfil = async () => {
     setSalvando(true);
-    setErro('');
-    try {
-      const resultado = await atualizarPerfil(dadosEdicao);
-      if (resultado.sucesso) {
-        sucesso('Perfil atualizado!');
-        setEditando(false);
-        setAvatarPreview(null);
-      } else {
-        setErro(resultado.erro || 'Erro ao atualizar perfil');
-        toastErro(resultado.erro || 'Erro ao atualizar perfil');
-      }
-    } catch {
-      setErro('Erro inesperado ao salvar perfil');
-      toastErro('Erro inesperado ao salvar perfil');
-    } finally {
-      setSalvando(false);
+    const resultado = await atualizarPerfil(dadosEdicao);
+    if (resultado.sucesso) {
+      sucesso('Perfil atualizado!');
+      setEditando(false);
+    } else {
+      toastErro(resultado.erro || 'Erro ao atualizar perfil');
     }
-  }, [atualizarPerfil, dadosEdicao, sucesso, toastErro]);
+    setSalvando(false);
+  };
 
-  const handleCancelarEdicao = useCallback(() => {
+  const handleCancelarEdicao = () => {
     if (usuario) {
       setDadosEdicao({
         nome: usuario.nome || '',
         email: usuario.email || '',
         telefone: usuario.whatsapp || '',
         bio: usuario.bio || '',
-        avatar: usuario.avatar,
       });
-      setAvatarPreview(null);
     }
     setEditando(false);
-  }, [usuario]);
+  };
 
-  const handleAlterarSenha = useCallback(async () => {
-    if (contaConfig.novaSenha !== contaConfig.confirmarNovaSenha) {
+  const handleAlterarSenha = async () => {
+    if (novaSenha !== confirmarSenha) {
       toastErro('As senhas não coincidem');
       return;
     }
-    if (contaConfig.novaSenha.length < 6) {
+    if (novaSenha.length < 6) {
       toastErro('A senha deve ter pelo menos 6 caracteres');
       return;
     }
 
     setSalvando(true);
-    setErro('');
-    try {
-      const resultado = await alterarSenha(contaConfig.senhaAtual, contaConfig.novaSenha);
-      if (resultado.sucesso) {
-        sucesso('Senha alterada!');
-        setContaConfig((prev) => ({ ...prev, senhaAtual: '', novaSenha: '', confirmarNovaSenha: '' }));
-      } else {
-        setErro(resultado.erro || 'Erro ao alterar senha');
-        toastErro(resultado.erro || 'Erro ao alterar senha');
-      }
-    } catch {
-      setErro('Erro inesperado ao alterar senha');
-      toastErro('Erro inesperado ao alterar senha');
-    } finally {
-      setSalvando(false);
+    const resultado = await atualizarPerfil({ senha: novaSenha });
+    if (resultado.sucesso) {
+      sucesso('Senha alterada!');
+      setSenhaAtual('');
+      setNovaSenha('');
+      setConfirmarSenha('');
+    } else {
+      toastErro(resultado.erro || 'Erro ao alterar senha');
     }
-  }, [alterarSenha, contaConfig, sucesso, toastErro]);
+    setSalvando(false);
+  };
 
-  const handleExcluirConta = useCallback(async () => {
-    setSalvando(true);
-    setErro('');
-    try {
-      // Em um app real, chamaria api.usuarios.excluir()
-      await new Promise((r) => setTimeout(r, 1000));
-      sucesso('Conta excluída (simulado)');
-      sair();
-      setMostrarModalExcluir(false);
-    } catch {
-      setErro('Erro ao excluir conta');
-      toastErro('Erro ao excluir conta');
-    } finally {
-      setSalvando(false);
-    }
-  }, [sair, sucesso, toastErro]);
-
-  const handleSair = useCallback(() => {
+  const handleSair = () => {
     sair();
-  }, [sair]);
+  };
 
-  const handleSalvarConfiguracoes = useCallback(async () => {
+  const handleExcluirConta = async () => {
     setSalvando(true);
-    setErro('');
-    try {
-      // Atualizar perfil
-      await atualizarPerfil({
-        nome: perfilConfig.nome,
-        bio: perfilConfig.bio,
-        whatsapp: perfilConfig.whatsapp,
-        // cidade não está no tipo de atualizarPerfil
-      });
+    // Em um app real, chamaria api.usuarios.excluir()
+    // Por enquanto simula
+    await new Promise((r) => setTimeout(r, 1000));
+    sucesso('Conta excluída (simulado)');
+    sair();
+    setSalvando(false);
+    setModalExcluirAberto(false);
+  };
 
-      // Notificações, privacidade e aparência seriam salvas via API/backend
-      // Por enquanto apenas salvam localmente
-
-      sucesso('Configurações salvas!');
-    } catch {
-      setErro('Erro ao salvar configurações');
-      toastErro('Erro ao salvar configurações');
-    } finally {
-      setSalvando(false);
-    }
-  }, [atualizarPerfil, perfilConfig, sucesso, toastErro]);
-
-  // Buscar estabelecimentos para inspirações
-  useEffect(() => {
-    if (usuario) {
-      buscarEstabelecimentos();
-    }
-  }, [buscarEstabelecimentos, usuario]);
+  const abas = [
+    { id: 'visao', rotulo: 'Visão geral', icone: 'usuario', contador: undefined },
+    { id: 'agendamentos', rotulo: 'Agendamentos', icone: 'calendario', contador: agendamentos.length },
+    { id: 'inspiracoes', rotulo: 'Inspirações', icone: 'coracao', contador: inspiracaoSalvas.length },
+    { id: 'configuracoes', rotulo: 'Configurações', icone: 'configuracoes', contador: undefined },
+  ] as const;
 
   if (!usuario) {
     return (
-      <ToastProvider>
-        <Container variante="com-cabecalho">
-          <div className="perfil__nao-autenticado" data-testid="perfil-nao-autenticado">
-            <h1>Faça login para ver seu perfil</h1>
-            <BotaoPrimario aoClicar={() => { window.location.href = '/login'; }}>Entrar</BotaoPrimario>
-          </div>
-        </Container>
-      </ToastProvider>
+      <Container variante="com-cabecalho">
+        <div className="perfil__nao-autenticado">
+          <h1>Faça login para ver seu perfil</h1>
+          <BotaoPrimario aoClicar={() => window.location.href = '/login'}>Entrar</BotaoPrimario>
+        </div>
+      </Container>
     );
   }
 
@@ -295,8 +146,8 @@ export const Perfil = () => {
         <header className="perfil__cabecalho">
           <div className="perfil__avatar-wrapper">
             <Avatar
-              src={avatarPreview || usuario.avatar}
-              nome={dadosEdicao.nome || usuario.nome || usuario.email}
+              src={usuario.avatar}
+              nome={usuario.nome}
               corFundo="#64748b"
               tamanho="xl"
               className="perfil__avatar"
@@ -304,18 +155,33 @@ export const Perfil = () => {
             />
             {editando && (
               <label className="perfil__avatar-editar">
-                <span dangerouslySetInnerHTML={{ __html: ICONES.camera }} className="icone" style={{ width: 20, height: 20 }} />
+<IconeSvg nome="camera" tamanho={20} />
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={handleAvatarChange}
+                  onChange={(e) => {
+                    const arquivo = e.target.files?.[0];
+                    if (arquivo) {
+                      const src = URL.createObjectURL(arquivo);
+                      setDadosEdicao((prev) => ({ ...prev, avatar: src }));
+                    }
+                  }}
                   hidden
                 />
               </label>
             )}
           </div>
           <div className="perfil__info">
-            <h1 className="perfil__nome">{dadosEdicao.nome || usuario.nome || usuario.email}</h1>
+            <h1 className="perfil__nome">{editando ? (
+              <CampoTexto
+                label="Nome"
+                valor={dadosEdicao.nome}
+                aoAlterar={(v) => setDadosEdicao((prev) => ({ ...prev, nome: v }))}
+                className="perfil__nome-input"
+                autoFocus
+                data-testid="perfil-nome-input"
+              />
+            ) : usuario.nome}</h1>
             <p className="perfil__tipo">
               {usuario.papel === 'barbeiro' ? '💈 Barbeiro' : usuario.papel === 'admin' ? '⚙️ Admin' : '👤 Cliente'}
             </p>
@@ -334,57 +200,233 @@ export const Perfil = () => {
         </header>
 
         {/* Abas */}
-        <AbasPerfil
-          abaAtiva={abaAtiva}
-          onMudarAba={setAbaAtiva}
-        />
+        <nav className="perfil__abas" role="tablist" aria-label="Seções do perfil">
+          {abas.map((aba) => (
+            <button
+              key={aba.id}
+              role="tab"
+              aria-selected={abaAtiva === aba.id}
+              aria-controls={`painel-${aba.id}`}
+              id={`aba-${aba.id}`}
+              className={`perfil__aba ${abaAtiva === aba.id ? 'perfil__aba--ativa' : ''}`}
+              onClick={() => setAbaAtiva(aba.id as AbaPerfil)}
+              data-testid={`perfil-aba-${aba.id}`}
+            >
+              <span aria-hidden="true"><IconeSvg nome={aba.icone} tamanho={20} /></span>
+              {aba.rotulo}
+              {aba.contador !== undefined && aba.contador > 0 && (
+                <span className="perfil__aba-badge">{aba.contador}</span>
+              )}
+            </button>
+          ))}
+        </nav>
 
         {/* Painéis */}
-        <VisaoPerfil
-          usuario={usuario}
-          editando={editando}
-          dadosEdicao={dadosEdicao}
-          onDadosChange={handleDadosChange}
-        />
+        <div className="perfil__painel" role="tabpanel" id="painel-visao" aria-labelledby="aba-visao" hidden={abaAtiva !== 'visao'}>
+          <section className="perfil__secao" data-testid="perfil-visao">
+            <h2>Sobre mim</h2>
+            {editando ? (
+              <div>
+                <label className="perfil__campo-label">Bio</label>
+                <textarea
+                  placeholder="Conte um pouco sobre você..."
+                  value={dadosEdicao.bio}
+                  onChange={(e) => setDadosEdicao((prev) => ({ ...prev, bio: e.target.value }))}
+                  rows={4}
+                  maxLength={300}
+                  className="perfil__textarea"
+                  data-testid="perfil-bio"
+                />
+                <span className="perfil__contador">{dadosEdicao.bio.length}/300</span>
+              </div>
+            ) : (
+              <p className={usuario.bio ? '' : 'perfil__bio-vazia'}>
+                {usuario.bio || 'Nenhuma bio adicionada ainda.'}
+              </p>
+            )}
+          </section>
 
-        <AgendamentosPerfil
-          agendamentos={agendamentos}
-          servicos={servicosMap}
-          onCancelar={cancelarAgendamento}
-          onReagendar={() => {}}
-          onAvaliar={() => {}}
-        />
+          <section className="perfil__secao" data-testid="perfil-contato">
+            <h2>Contato</h2>
+            {editando ? (
+              <>
+                <CampoTexto
+                  label="Nome completo"
+                  valor={dadosEdicao.nome}
+                  aoAlterar={(v) => setDadosEdicao((prev) => ({ ...prev, nome: v }))}
+                  obrigatorio
+                  data-testid="perfil-nome"
+                />
+                <CampoTexto
+                  label="E-mail"
+                  tipo="email"
+                  valor={dadosEdicao.email}
+                  aoAlterar={(v) => setDadosEdicao((prev) => ({ ...prev, email: v }))}
+                  obrigatorio
+                  data-testid="perfil-email"
+                />
+                <CampoWhatsapp
+                  label="WhatsApp"
+                  valor={dadosEdicao.telefone}
+                  aoAlterar={(v) => setDadosEdicao((prev) => ({ ...prev, telefone: v }))}
+                  data-testid="perfil-telefone"
+                />
+              </>
+            ) : (
+              <dl className="perfil__contato-lista">
+                <div>
+                  <dt>Nome</dt>
+                  <dd>{usuario.nome}</dd>
+                </div>
+                <div>
+                  <dt>E-mail</dt>
+                  <dd>{usuario.email}</dd>
+                </div>
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd>{usuario.whatsapp || 'Não informado'}</dd>
+                </div>
+              </dl>
+            )}
+          </section>
 
-        <InspiracoesPerfil
-          favoritos={inspiracaoSalvas.map((i) => i.id)}
-          estabelecimentos={estabelecimentos}
-          onRemoverFavorito={() => {}}
-          onVerEstabelecimento={() => {}}
-        />
+          {usuario.papel === 'barbeiro' && (
+            <section className="perfil__secao" data-testid="perfil-barbeiro">
+              <h2>Estabelecimento</h2>
+              <p>Gerencie seu estabelecimento no <a href="/painel">Painel do Barbeiro</a>.</p>
+            </section>
+          )}
+        </div>
 
-        <ConfiguracoesPerfil
-          usuario={usuario}
-          perfil={perfilConfig}
-          notificacoes={notificacoesConfig}
-          privacidade={privacidadeConfig}
-          aparencia={aparenciaConfig}
-          conta={contaConfig}
-          avatarPreview={avatarPreview}
-          onAvatarChange={setAvatarPreview}
-          carregando={salvando}
-          erro={erro}
-          onPerfilChange={handlePerfilChange}
-          onNotificacoesChange={handleNotificacoesChange}
-          onPrivacidadeChange={handlePrivacidadeChange}
-          onAparenciaChange={handleAparenciaChange}
-          onContaChange={handleContaChange}
-          aoSalvarPerfil={handleSalvarConfiguracoes}
-          aoAlterarSenha={handleAlterarSenha}
-          aoExcluirConta={handleExcluirConta}
-          aoSair={handleSair}
-          mostrarModalExcluir={mostrarModalExcluir}
-          setMostrarModalExcluir={setMostrarModalExcluir}
-        />
+        <div className="perfil__painel" role="tabpanel" id="painel-agendamentos" aria-labelledby="aba-agendamentos" hidden={abaAtiva !== 'agendamentos'}>
+          {carregandoAgendamentos ? (
+            <div className="perfil__lista-carregando">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} variante="texto" data-testid={`perfil-agendamento-skeleton-${i}`} />
+              ))}
+            </div>
+          ) : proximos.length > 0 ? (
+            <>
+              <h3 className="perfil__subtitulo">Próximos</h3>
+              <div className="perfil__lista" data-testid="perfil-agendamentos-proximos">
+                {proximos.map((agendamento) => (
+                  <div key={agendamento.id} className="perfil__agendamento-item" data-testid={`perfil-agendamento-${agendamento.id}`}>
+                    <div className="perfil__agendamento-info">
+                      <strong>{agendamento.servicos}</strong>
+                      <span>{agendamento.dia} às {agendamento.horario}</span>
+                    </div>
+                    <div className="perfil__agendamento-acoes">
+                      <span className={`perfil__status-${agendamento.statusPagamento}`}>
+                        {agendamento.statusPagamento === 'pago' ? '✓ Confirmado' : agendamento.statusPagamento === 'aguardando_pix' ? '⏳ Aguardando Pix' : '💰 Pagar no local'}
+                      </span>
+                      <BotaoSecundario tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)}>Cancelar</BotaoSecundario>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {passados.length > 0 && (
+                <>
+                  <h3 className="perfil__subtitulo">Histórico</h3>
+                  <div className="perfil__lista" data-testid="perfil-agendamentos-passados">
+                    {passados.slice(0, 5).map((agendamento) => (
+                      <div key={agendamento.id} className="perfil__agendamento-item" data-testid={`perfil-agendamento-${agendamento.id}`}>
+                        <div className="perfil__agendamento-info">
+                          <strong>{agendamento.servicos}</strong>
+                          <span>{agendamento.dia} às {agendamento.horario}</span>
+                        </div>
+                        <span className="perfil__status-concluido">✓ Concluído</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          ) : (
+            <div className="perfil__vazio">
+              <div className="perfil__vazio-icone"><IconeSvg nome="calendario" tamanho={48} /></div>
+              <h3>Nenhum agendamento</h3>
+              <p>Agende seu próximo corte na aba Explorar.</p>
+              <BotaoPrimario aoClicar={() => window.location.href = '/explorar'}>Explorar</BotaoPrimario>
+            </div>
+          )}
+        </div>
+
+        <div className="perfil__painel" role="tabpanel" id="painel-inspiracoes" aria-labelledby="aba-inspiracoes" hidden={abaAtiva !== 'inspiracoes'}>
+          {carregandoInspiracoes ? (
+            <div className="perfil__lista-carregando">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} variante="texto" data-testid={`perfil-inspiracao-skeleton-${i}`} />
+              ))}
+            </div>
+          ) : inspiracaoSalvas.length > 0 ? (
+            <div className="perfil__grid-inspiracoes" data-testid="perfil-inspiracoes-grid">
+              {inspiracaoSalvas.map((inspiracao) => (
+                <div key={inspiracao.id} className="perfil__inspiracao-item" data-testid={`perfil-inspiracao-${inspiracao.id}`}>
+                  {inspiracao.midias?.[0]?.src && <img src={inspiracao.midias[0].src} alt={inspiracao.legenda} />}
+                  <p>{inspiracao.legenda}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="perfil__vazio">
+              <div className="perfil__vazio-icone"><IconeSvg nome="coracao" tamanho={48} /></div>
+              <h3>Nenhuma inspiração salva</h3>
+              <p>Salve cortes que você gosta no Feed.</p>
+              <BotaoPrimario aoClicar={() => window.location.href = '/feed'}>Ver Feed</BotaoPrimario>
+            </div>
+          )}
+        </div>
+
+        <div className="perfil__painel" role="tabpanel" id="painel-configuracoes" aria-labelledby="aba-configuracoes" hidden={abaAtiva !== 'configuracoes'}>
+          <section className="perfil__secao" data-testid="perfil-senha">
+            <h2>Alterar senha</h2>
+            <CampoSenha
+              label="Senha atual"
+              valor={senhaAtual}
+              aoAlterar={setSenhaAtual}
+              obrigatorio
+              data-testid="perfil-senha-atual"
+            />
+            <CampoSenha
+              label="Nova senha"
+              valor={novaSenha}
+              aoAlterar={setNovaSenha}
+              obrigatorio
+              ajuda="Mínimo 6 caracteres"
+              data-testid="perfil-nova-senha"
+            />
+            <CampoSenha
+              label="Confirmar nova senha"
+              valor={confirmarSenha}
+              aoAlterar={setConfirmarSenha}
+              obrigatorio
+              data-testid="perfil-confirmar-senha"
+            />
+            <BotaoPrimario aoClicar={handleAlterarSenha} carregando={salvando}>Alterar senha</BotaoPrimario>
+          </section>
+
+          <section className="perfil__secao perfil__secao--perigo" data-testid="perfil-excluir">
+            <h2>Excluir conta</h2>
+            <p className="perfil__aviso">Esta ação é irreversível. Todos os seus dados serão permanentemente removidos.</p>
+            <BotaoPerigo aoClicar={() => setModalExcluirAberto(true)}>Excluir minha conta</BotaoPerigo>
+          </section>
+
+          <section className="perfil__secao" data-testid="perfil-sair">
+            <BotaoSecundario aoClicar={handleSair}>Sair da conta</BotaoSecundario>
+          </section>
+        </div>
+
+        {/* Modal Excluir Conta */}
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-excluir-titulo" hidden={!modalExcluirAberto}>
+          <div className="modal modal--confirmacao">
+            <h2 id="modal-excluir-titulo">Excluir conta</h2>
+            <p>Tem certeza? Esta ação não pode ser desfeita. Todos os seus agendamentos, inspirações e dados serão perdidos permanentemente.</p>
+            <div className="modal__botoes">
+              <BotaoSecundario aoClicar={() => { setModalExcluirAberto(false); }}>Cancelar</BotaoSecundario>
+              <BotaoPerigo aoClicar={handleExcluirConta} carregando={salvando}>Excluir permanentemente</BotaoPerigo>
+            </div>
+          </div>
+        </div>
       </Container>
     </ToastProvider>
   );

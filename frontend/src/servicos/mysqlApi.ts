@@ -502,10 +502,11 @@ function mapPublicacaoFeed(backendPub: any): Publicacao {
 
 // Accept object parameter to match mock API and hook expectations
 export async function listarFeed(filtros: { filtro?: string; usuarioEmail?: string } = {}): Promise<ResultadoServico<Publicacao[]>> {
-  const { filtro = 'todos', usuarioEmail } = filtros;
+  const { filtro = 'todos', usuarioEmail: _usuarioEmail } = filtros;
   const params = new URLSearchParams();
   if (filtro !== 'todos') params.append('filtro', filtro);
-  if (usuarioEmail) params.append('usuarioEmail', usuarioEmail);
+  // usuarioEmail is not used in current backend API
+  void _usuarioEmail;
 
   const result = await request<{ publicacoes: any[]; total: number; pagina: number; totalPaginas: number }>(`/feed?${params.toString()}`);
 
@@ -514,7 +515,7 @@ export async function listarFeed(filtros: { filtro?: string; usuarioEmail?: stri
     return { sucesso: true, dados: mappedPublicacoes };
   }
 
-  return result as ResultadoServico<Publicacao[]>;
+  return result as unknown as ResultadoServico<Publicacao[]>;
 }
 
 export async function obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>> {
@@ -561,7 +562,8 @@ export async function adicionarComentario(publicacaoId: string, autorNome: strin
   });
 }
 
-export async function excluirPublicacao(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>> {
+export async function excluirPublicacao(publicacaoId: string, _estabelecimentoId: string): Promise<ResultadoServico<void>> {
+  void _estabelecimentoId;
   return request(`/feed/${publicacaoId}`, { method: 'DELETE' });
 }
 
@@ -580,7 +582,8 @@ export async function denunciarPublicacao(publicacaoId: string, motivo: string):
 // NOTIFICAÇÕES
 // ============================================================================
 
-export async function listarNotificacoes(usuarioEmail: string, filtro: string): Promise<ResultadoServico<Notificacao[]>> {
+export async function listarNotificacoes(_usuarioEmail: string, filtro: string): Promise<ResultadoServico<Notificacao[]>> {
+  void _usuarioEmail;
   const params = new URLSearchParams();
   if (filtro !== 'todos') params.append('filtro', filtro);
   return request(`/notificacoes?${params.toString()}`);
@@ -590,7 +593,8 @@ export async function marcarNotificacaoLida(notificacaoId: string): Promise<Resu
   return request(`/notificacoes/${notificacaoId}/ler`, { method: 'POST' });
 }
 
-export async function marcarTodasNotificacoesLidas(usuarioEmail: string): Promise<ResultadoServico<void>> {
+export async function marcarTodasNotificacoesLidas(_usuarioEmail: string): Promise<ResultadoServico<void>> {
+  void _usuarioEmail;
   return request('/notificacoes/ler-todas', { method: 'POST' });
 }
 
@@ -598,7 +602,8 @@ export async function excluirNotificacao(notificacaoId: string): Promise<Resulta
   return request(`/notificacoes/${notificacaoId}`, { method: 'DELETE' });
 }
 
-export async function excluirTodasLidas(usuarioEmail: string): Promise<ResultadoServico<void>> {
+export async function excluirTodasLidas(_usuarioEmail: string): Promise<ResultadoServico<void>> {
+  void _usuarioEmail;
   return request('/notificacoes/excluir-lidas', { method: 'DELETE' });
 }
 
@@ -750,6 +755,7 @@ export async function definirAutoEdicao(estabelecimentoId: string, permitido: bo
 
 export const mysqlApi = {
   autenticacao: {
+    // Core methods
     login,
     cadastrarCliente,
     cadastrarProfissional,
@@ -762,8 +768,15 @@ export const mysqlApi = {
     renovarSessao,
     recuperarSenha,
     confirmarEmail,
+    // Aliases for IAuthService interface
+    entrar: login,
+    listarUsuariosAdmin,
+    obterUsuarioAdmin,
+    atualizarUsuarioAdmin,
+    excluirUsuarioAdmin,
   },
   estabelecimentos: {
+    // Core methods
     buscar: listarEstabelecimentos,
     obter: buscarEstabelecimentoPorId,
     obterPorSlug: buscarEstabelecimentoPorSlug,
@@ -787,8 +800,22 @@ export const mysqlApi = {
     removerDaFila,
     adicionarPresencialNaFila,
     sairDaFila,
+    // Aliases for IEstabelecimentosService interface
+    listarEstabelecimentos,
+    buscarEstabelecimentoPorSlug,
+    buscarEstabelecimentoPorId,
+    atualizarEstabelecimento,
+    buscarEstabelecimentos: listarEstabelecimentos,
+    listarServicosWrapper: listarServicos,
+    obterServicoWrapper: obterServico,
+    criarServico: adicionarServico,
+    adicionarMidiaGaleria: adicionarGaleria,
+    removerMidiaGaleria: removerGaleria,
+    chamarProximo: chamarProximoFila,
+    adicionarAvaliacao: responderAvaliacao,
   },
   agendamentos: {
+    // Core methods
     listar: listarAgendamentosEstabelecimento,
     listarCliente: listarAgendamentosCliente,
     obterHorariosDisponiveis,
@@ -802,6 +829,18 @@ export const mysqlApi = {
     atualizarStatus,
     definirHorarioReal,
     confirmarPagamentoPix,
+    // Aliases for IAgendamentosService interface
+    listarAgendamentosEstabelecimento,
+    listarAgendamentosCliente,
+    listarAgendamentos: listarAgendamentosEstabelecimento,
+    criarAgendamento,
+    cancelarAgendamento,
+    reagendarAgendamento,
+    obterAgendamento,
+    criarAgendamentoWrapper: criarAgendamento,
+    reagendarAgendamentoWrapper: reagendarAgendamento,
+    cancelarAgendamentoWrapper: cancelarAgendamento,
+    obterHorariosDisponiveisWrapper: obterHorariosDisponiveis,
   },
   feed: {
     listar: listarFeed,
@@ -814,6 +853,24 @@ export const mysqlApi = {
     excluir: excluirPublicacao,
     compartilhar: compartilharPublicacao,
     denunciar: denunciarPublicacao,
+    // Aliases for IFeedService (already matches well)
+    listarFeed,
+    obterPublicacao,
+    criarPublicacao,
+    alternarCurtida,
+    alternarInspiracao,
+    alternarSeguir,
+    adicionarComentario,
+    excluirPublicacao,
+    compartilharPublicacao,
+    denunciarPublicacao,
+    listarPublicacoes: listarFeed,
+    obterPublicacaoWrapper: obterPublicacao,
+    criarPublicacaoFeed: criarPublicacao,
+    excluirPublicacaoWrapper: excluirPublicacao,
+    curtirPublicacao: alternarCurtida,
+    salvarPublicacao: alternarInspiracao,
+    obterSalvas: listarFeed,
   },
   notificacoes: {
     listar: listarNotificacoes,
@@ -823,6 +880,12 @@ export const mysqlApi = {
     excluirTodasLidas,
     enviarMensagemClientes,
     enviarAvisoBarbeiros,
+    // Aliases for INotificacoesService interface
+    listarNotificacoesAlias: listarNotificacoes,
+    marcarNotificacaoLida,
+    marcarTodasNotificacoesLidas,
+    excluirNotificacao,
+    excluirTodasLidasWrapper: excluirTodasLidas,
   },
   barbeiro: {
     obterDashboard: obterDashboardBarbeiro,
@@ -848,5 +911,23 @@ export const mysqlApi = {
     registrarPagamento,
     ajustarVencimento,
     definirAutoEdicao,
+    // Aliases for IAdminService interface
+    listarUsuariosAdmin,
+    obterUsuarioAdmin,
+    atualizarUsuarioAdmin,
+    excluirUsuarioAdmin,
+    listarTodosEstabelecimentosAdmin,
+    obterEstabelecimentoAdmin,
+    listarEstabelecimentosAdmin: listarTodosEstabelecimentosAdmin,
+    listarPagamentosAdmin,
+    obterPlanosAdmin: listarPlanos,
+    criarPlanoAdmin: adicionarPlano,
+    atualizarPlanoAdmin: atualizarPlano,
+    excluirPlanoAdmin: excluirPlano,
+    obterAssinaturaAdmin: obterAssinatura,
+    atualizarContratoAdmin: atualizarContrato,
+    registrarPagamentoAdmin: registrarPagamento,
+    ajustarVencimentoAdmin: ajustarVencimento,
+    definirAutoEdicaoAdmin: definirAutoEdicao,
   },
 } as const;

@@ -208,7 +208,7 @@ export const FeedDetail = ({
           {/* Tipo badge */}
           <div className="feed-detail__tipo">
             <span className="feed-detail__chip">
-              <span dangerouslySetInnerHTML={{ __html: ICONES_TIPO_PUBLICACAO[publicacao.tipo] }} className="icone" style={{ width: 12, height: 12 }} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES[ICONES_TIPO_PUBLICACAO[publicacao.tipo] as keyof typeof ICONES] }} className="icone" style={{ width: 12, height: 12 }} />
               {publicacao.tipo.charAt(0).toUpperCase() + publicacao.tipo.slice(1)}
             </span>
           </div>

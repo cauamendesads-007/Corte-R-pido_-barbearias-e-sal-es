@@ -121,12 +121,12 @@ export const EstabelecimentoList = ({
           titulo: 'Nenhum resultado',
           mensagem: 'Nenhum estabelecimento encontrado com os filtros atuais.',
           acao: aoCarregarMais ? { rotulo: 'Limpar filtros', aoClicar: aoCarregarMais } : undefined,
-          icone: 'filtro' as keyof typeof ICONES,
+icone: 'filtro' as keyof typeof ICONES,
         }
       : {
           titulo: 'Nenhum estabelecimento',
           mensagem: 'Nenhum estabelecimento aprovado encontrado na sua região.',
-          icone: 'localizacao' as keyof typeof ICONES,
+icone: 'localizacao' as keyof typeof ICONES,
         };
 
     return (

@@ -10,6 +10,8 @@ export interface ConfiguracaoPerfil {
   whatsapp: string;
   cidade: string;
   avatar?: string | null;
+  email?: string;
+  telefone?: string;
 }
 
 export interface ConfiguracaoNotificacoes {
@@ -72,6 +74,9 @@ export interface ConfiguracaoConta {
   telefone: string;
   bio: string;
   username?: string;
+  whatsapp?: string;
+  cidade?: string;
+  avatar?: string | null;
 }
 
 export interface ConfiguracaoSeguranca {

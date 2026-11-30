@@ -6,11 +6,11 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { getConfiguracoesService } from '../services';
 import type {
-  ConfiguracoesConta,
-  ConfiguracoesAparencia,
-  ConfiguracoesNotificacoes,
-  ConfiguracoesPrivacidade,
-  ConfiguracoesSeguranca,
+  ConfiguracaoConta,
+  ConfiguracaoAparencia,
+  ConfiguracaoNotificacoes,
+  ConfiguracaoPrivacidade,
+  ConfiguracaoSeguranca,
   ConfiguracoesState,
   ConfiguracoesActions,
 } from '../types';
@@ -19,11 +19,11 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
   const service = getConfiguracoesService();
   const abortRef = useRef<AbortController | null>(null);
 
-  const [conta, setConta] = useState<ConfiguracoesConta | null>(null);
-  const [aparencia, setAparencia] = useState<ConfiguracoesAparencia | null>(null);
-  const [notificacoes, setNotificacoes] = useState<ConfiguracoesNotificacoes | null>(null);
-  const [privacidade, setPrivacidade] = useState<ConfiguracoesPrivacidade | null>(null);
-  const [seguranca, setSeguranca] = useState<ConfiguracoesSeguranca | null>(null);
+  const [conta, setConta] = useState<ConfiguracaoConta | null>(null);
+  const [aparencia, setAparencia] = useState<ConfiguracaoAparencia | null>(null);
+  const [notificacoes, setNotificacoes] = useState<ConfiguracaoNotificacoes | null>(null);
+  const [privacidade, setPrivacidade] = useState<ConfiguracaoPrivacidade | null>(null);
+  const [seguranca, setSeguranca] = useState<ConfiguracaoSeguranca | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState<Record<string, boolean>>({});
@@ -161,7 +161,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
   }, [service, abortarAnterior]);
 
   // Atualizações com rollback otimista
-  const atualizarConta = useCallback(async (dados: Partial<ConfiguracoesConta>) => {
+  const atualizarConta = useCallback(async (dados: Partial<ConfiguracaoConta>) => {
     const contaAnterior = conta;
     setSalvandoEstado('conta', true);
     try {
@@ -177,7 +177,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     }
   }, [service, conta, setSalvandoEstado]);
 
-  const atualizarAparencia = useCallback(async (dados: Partial<ConfiguracoesAparencia>) => {
+  const atualizarAparencia = useCallback(async (dados: Partial<ConfiguracaoAparencia>) => {
     const aparenciaAnterior = aparencia;
     setSalvandoEstado('aparencia', true);
     try {
@@ -193,7 +193,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     }
   }, [service, aparencia, setSalvandoEstado]);
 
-  const atualizarNotificacoes = useCallback(async (dados: Partial<ConfiguracoesNotificacoes>) => {
+  const atualizarNotificacoes = useCallback(async (dados: Partial<ConfiguracaoNotificacoes>) => {
     const notificacoesAnterior = notificacoes;
     setSalvandoEstado('notificacoes', true);
     try {
@@ -209,7 +209,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     }
   }, [service, notificacoes, setSalvandoEstado]);
 
-  const atualizarPrivacidade = useCallback(async (dados: Partial<ConfiguracoesPrivacidade>) => {
+  const atualizarPrivacidade = useCallback(async (dados: Partial<ConfiguracaoPrivacidade>) => {
     const privacidadeAnterior = privacidade;
     setSalvandoEstado('privacidade', true);
     try {
@@ -225,7 +225,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     }
   }, [service, privacidade, setSalvandoEstado]);
 
-  const atualizarSeguranca = useCallback(async (dados: Partial<ConfiguracoesSeguranca>) => {
+  const atualizarSeguranca = useCallback(async (dados: Partial<ConfiguracaoSeguranca>) => {
     const segurancaAnterior = seguranca;
     setSalvandoEstado('seguranca', true);
     try {
@@ -288,7 +288,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     try {
       const resposta = await service.revogarSessao(sessaoId);
       if (!resposta.sucesso) throw new Error(resposta.erro);
-      setSeguranca((s) => s ? { ...s, sessoesAtivas: s.sessoesAtivas.filter((ses) => ses.id !== sessaoId) } : null);
+      setSeguranca((s) => s ? { ...s, sessoesAtivas: s.sessoesAtivas.filter((ses: { id: string }) => ses.id !== sessaoId) } : null);
     } catch {
       throw new Error('Erro ao revogar sessão');
     } finally {
@@ -301,7 +301,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     try {
       const resposta = await service.revogarTodasSessoes();
       if (!resposta.sucesso) throw new Error(resposta.erro);
-      setSeguranca((s) => s ? { ...s, sessoesAtivas: s.sessoesAtivas.filter((ses) => ses.atual) } : null);
+      setSeguranca((s) => s ? { ...s, sessoesAtivas: s.sessoesAtivas.filter((ses: { atual: boolean }) => ses.atual) } : null);
     } catch {
       throw new Error('Erro ao revogar todas as sessões');
     } finally {
@@ -314,7 +314,7 @@ export function useConfiguracoes(): ConfiguracoesState & ConfiguracoesActions {
     try {
       const resposta = await service.removerDispositivoConfiavel(dispositivoId);
       if (!resposta.sucesso) throw new Error(resposta.erro);
-      setSeguranca((s) => s ? { ...s, dispositivosConfiaveis: s.dispositivosConfiaveis.filter((d) => d.id !== dispositivoId) } : null);
+      setSeguranca((s) => s ? { ...s, dispositivosConfiaveis: s.dispositivosConfiaveis.filter((d: { id: string }) => d.id !== dispositivoId) } : null);
     } catch {
       throw new Error('Erro ao remover dispositivo');
     } finally {
