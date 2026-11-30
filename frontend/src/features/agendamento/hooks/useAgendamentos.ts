@@ -19,6 +19,8 @@ import type {
   Result,
   AgendamentosContext,
   AgendamentoComputado,
+  StatusAgendamento,
+  StatusPagamento,
 } from '../types';
 import {
   ordenarAgendamentos,
@@ -446,13 +448,13 @@ export function useAgendamentosBarbeiro(
 
       const resposta = await service.atualizarStatus({
         agendamentoId,
-        status: status as any,
-        statusPagamento: statusPagamento as any,
+        status: status as StatusAgendamento,
+        statusPagamento: statusPagamento as StatusPagamento,
       });
 
       if (resposta.sucesso) {
         setAgendamentos((prev) =>
-          prev.map((a) => (a.id === agendamentoId ? { ...a, status: status as any, statusPagamento: statusPagamento as any } : a))
+          prev.map((a) => (a.id === agendamentoId ? { ...a, status: status as StatusAgendamento, statusPagamento: statusPagamento as StatusPagamento } : a))
         );
         return { sucesso: true, dados: undefined };
       }

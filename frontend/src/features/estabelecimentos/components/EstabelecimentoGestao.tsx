@@ -93,24 +93,7 @@ export const EstabelecimentoGestao = ({
   const [modalResposta, setModalResposta] = useState<{ aberto: boolean; avaliacao?: Avaliacao }>({ aberto: false });
   const [respostaTexto, setRespostaTexto] = useState('');
 
-  if (!estabelecimento || carregando) {
-    return (
-      <div className={`estabelecimento-gestao ${className}`} data-testid={testId}>
-        <div className="estabelecimento-gestao__skeleton" role="status" aria-label="Carregando painel de gestão">
-          <div className="estabelecimento-gestao__header-skeleton">
-            <Skeleton variante="retangular" largura="100%" altura={60} />
-          </div>
-          <div className="estabelecimento-gestao__abas-skeleton">
-            <Skeleton variante="retangular" largura="300px" altura={48} />
-          </div>
-          <div className="estabelecimento-gestao__conteudo-skeleton">
-            <Skeleton variante="retangular" largura="100%" altura={400} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  // useCallbacks must be defined before any early return
   const handleSalvarDados = useCallback(async (dados: Partial<Estabelecimento>) => {
     try {
       await aoAtualizarEstabelecimento?.(dados);
@@ -197,7 +180,25 @@ export const EstabelecimentoGestao = ({
     } catch {
       console.error('Erro ao enviar resposta');
     }
-  }, [aoResponderAvaliacao, respostaTexto, modalResposta.avaliacao]);
+  }, [respostaTexto, modalResposta, aoResponderAvaliacao]);
+
+  if (!estabelecimento || carregando) {
+    return (
+      <div className={`estabelecimento-gestao ${className}`} data-testid={testId}>
+        <div className="estabelecimento-gestao__skeleton" role="status" aria-label="Carregando painel de gestão">
+          <div className="estabelecimento-gestao__header-skeleton">
+            <Skeleton variante="retangular" largura="100%" altura={60} />
+          </div>
+          <div className="estabelecimento-gestao__abas-skeleton">
+            <Skeleton variante="retangular" largura="300px" altura={48} />
+          </div>
+          <div className="estabelecimento-gestao__conteudo-skeleton">
+            <Skeleton variante="retangular" largura="100%" altura={400} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <ToastProvider>
@@ -711,7 +712,7 @@ function AvaliacoesGestao({
         <EmptyState titulo="Nenhuma avaliação" mensagem="Seus clientes ainda não avaliaram." icone="estrela" className="estabelecimento-gestao__empty" />
       ) : (
         <div className="estabelecimento-gestao__avaliacoes-lista" role="list">
-          {avaliacoes.map((avaliacao: any) => (
+          {avaliacoes.map((avaliacao: Avaliacao) => (
             <div key={avaliacao.id} className="estabelecimento-gestao__avaliacao-item" role="listitem" data-testid={`avaliacao-gestao-${avaliacao.id}`}>
               <div className="estabelecimento-gestao__avaliacao-header">
                 <div className="estabelecimento-gestao__avaliacao-cliente">

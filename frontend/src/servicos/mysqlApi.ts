@@ -479,20 +479,18 @@ function mapPublicacaoFeed(backendPub: any): Publicacao {
     estabelecimentoId: backendPub.estabelecimentoId,
     autorId: backendPub.autorId,
     autorNome: backendPub.autorNome || 'Desconhecido',
-    autorAvatar: undefined,
-    autorSeguido: false,
-    tipo: 'outro', // backend doesn't have this classification
+    tipo: (backendPub.tipo === 'imagem' || backendPub.tipo === 'video') ? backendPub.tipo : 'texto', // backend may not have this classification
     legenda: backendPub.legenda || '',
     conteudo: backendPub.legenda || '', // alias
     tagServico: undefined,
     midias: backendPub.arquivoUrl ? [{ tipo: backendPub.tipo as 'imagem' | 'video', src: backendPub.arquivoUrl }] : [],
-    curtidas: backendPub.curtidas || 0,
-    salvos: 0, // backend doesn't track saves separately
+    curtidas: [], // string[] - ids de usuários
+    salvos: [], // string[] - ids de usuários
     visualizacoes: 0, // backend doesn't track views
     compartilhamentos: backendPub.compartilhamentos || 0,
-    comentarios: 0, // backend doesn't track comments
+    comentarios: [], // Comentario[]
     dataCriacao: new Date(backendPub.dataCriacao).getTime(),
-    criadoEm: new Date(backendPub.dataCriacao).getTime(), // alias
+    criadoEm: new Date(backendPub.dataCriacao).toISOString(), // alias
     usuarioCurtiu: false,
     estaCurtido: false,
     usuarioSalvou: false,
@@ -515,7 +513,7 @@ export async function listarFeed(filtros: { filtro?: string; usuarioEmail?: stri
     return { sucesso: true, dados: mappedPublicacoes };
   }
 
-  return result as unknown as ResultadoServico<Publicacao[]>;
+  return { sucesso: false, erro: result.erro || 'Erro ao carregar feed' } as ResultadoServico<Publicacao[]>;
 }
 
 export async function obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>> {
@@ -562,8 +560,8 @@ export async function adicionarComentario(publicacaoId: string, autorNome: strin
   });
 }
 
-export async function excluirPublicacao(publicacaoId: string, _estabelecimentoId: string): Promise<ResultadoServico<void>> {
-  void _estabelecimentoId;
+export async function excluirPublicacao(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>> {
+  void estabelecimentoId;
   return request(`/feed/${publicacaoId}`, { method: 'DELETE' });
 }
 
@@ -582,8 +580,8 @@ export async function denunciarPublicacao(publicacaoId: string, motivo: string):
 // NOTIFICAÇÕES
 // ============================================================================
 
-export async function listarNotificacoes(_usuarioEmail: string, filtro: string): Promise<ResultadoServico<Notificacao[]>> {
-  void _usuarioEmail;
+export async function listarNotificacoes(usuarioEmail: string, filtro: string): Promise<ResultadoServico<Notificacao[]>> {
+  void usuarioEmail;
   const params = new URLSearchParams();
   if (filtro !== 'todos') params.append('filtro', filtro);
   return request(`/notificacoes?${params.toString()}`);
@@ -593,8 +591,8 @@ export async function marcarNotificacaoLida(notificacaoId: string): Promise<Resu
   return request(`/notificacoes/${notificacaoId}/ler`, { method: 'POST' });
 }
 
-export async function marcarTodasNotificacoesLidas(_usuarioEmail: string): Promise<ResultadoServico<void>> {
-  void _usuarioEmail;
+export async function marcarTodasNotificacoesLidas(usuarioEmail: string): Promise<ResultadoServico<void>> {
+  void usuarioEmail;
   return request('/notificacoes/ler-todas', { method: 'POST' });
 }
 

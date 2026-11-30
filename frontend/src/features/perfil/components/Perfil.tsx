@@ -22,8 +22,6 @@ import {
   Skeleton,
   IconeSvg,
 } from '@/componentes';
-import { ICONES } from '@/constantes';
-import type { Servico } from '@/tipos';
 import './Perfil.css';
 
 type AbaPerfil = 'visao' | 'agendamentos' | 'inspiracoes' | 'configuracoes';

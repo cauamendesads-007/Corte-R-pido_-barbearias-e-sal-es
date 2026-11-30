@@ -85,25 +85,6 @@ export const EstabelecimentoDetail = ({
   const [comentarioAvaliacao, setComentarioAvaliacao] = useState('');
   const [nomeFila, setNomeFila] = useState('');
 
-  if (!estabelecimento) {
-    return (
-      <div className={`estabelecimento-detail ${className}`} data-testid={testId}>
-        <div className="estabelecimento-detail__skeleton" role="status" aria-label="Carregando estabelecimento">
-          <Cartao variante="padrao">
-            <CartaoCorpo>
-              <Skeleton variante="retangular" largura="100%" altura={200} />
-              <Skeleton variante="retangular" largura="100%" altura={100} />
-              <Skeleton variante="retangular" largura="100%" altura={100} />
-            </CartaoCorpo>
-          </Cartao>
-        </div>
-      </div>
-    );
-  }
-
-  const { estabelecimento: est, avaliacaoMedia, totalAvaliacoes, distanciaKm } = estabelecimento;
-  const estaAberto = est.fila.length >= 0; // Simplificação
-
   const handleAvaliar = useCallback(() => {
     if (!aoAvaliar) return;
     aoAvaliar(notaAvaliacao, comentarioAvaliacao);
@@ -122,6 +103,25 @@ export const EstabelecimentoDetail = ({
   const handleSeguir = useCallback(() => {
     aoSeguir?.();
   }, [aoSeguir]);
+
+  if (!estabelecimento) {
+    return (
+      <div className={`estabelecimento-detail ${className}`} data-testid={testId}>
+        <div className="estabelecimento-detail__skeleton" role="status" aria-label="Carregando estabelecimento">
+          <Cartao variante="padrao">
+            <CartaoCorpo>
+              <Skeleton variante="retangular" largura="100%" altura={200} />
+              <Skeleton variante="retangular" largura="100%" altura={100} />
+              <Skeleton variante="retangular" largura="100%" altura={100} />
+            </CartaoCorpo>
+          </Cartao>
+        </div>
+      </div>
+    );
+  }
+
+  const { estabelecimento: est, avaliacaoMedia, totalAvaliacoes, distanciaKm } = estabelecimento;
+  const estaAberto = est.fila.length >= 0; // Simplificação
 
   return (
     <ToastProvider>

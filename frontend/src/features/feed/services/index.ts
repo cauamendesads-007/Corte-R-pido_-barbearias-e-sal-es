@@ -293,6 +293,7 @@ export const createMockFeedService = (): IFeedService => {
         tipo: input.tipo,
         src: input.midias?.[0]?.src,
         legenda: input.conteudo,
+        conteudo: input.conteudo,
         tagServico: input.tagServico,
         curtidas: [],
         salvos: [],
@@ -300,6 +301,7 @@ export const createMockFeedService = (): IFeedService => {
         compartilhamentos: 0,
         comentarios: [],
         dataCriacao: agora,
+        criadoEm: new Date().toISOString(),
         usuarioCurtiu: false,
         usuarioSalvou: false,
       };

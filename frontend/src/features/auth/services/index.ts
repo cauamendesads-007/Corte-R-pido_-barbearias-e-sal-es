@@ -198,7 +198,7 @@ class AuthService implements IAuthService {
     }
 
     // Não permite alterar e-mail, senha ou papel por aqui
-    const { email, senha, papel, id, dataCadastro, ...dadosPermitidos } = dados;
+    const { email: _email, senha: _senha, papel: _papel, id: _id, dataCadastro: _dataCadastro, ...dadosPermitidos } = dados;
 
     this.usuarioAtual = {
       ...this.usuarioAtual,

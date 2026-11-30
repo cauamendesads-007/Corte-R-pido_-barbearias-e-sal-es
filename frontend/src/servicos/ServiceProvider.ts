@@ -22,6 +22,7 @@ import type {
   Comentario,
   NichoEstabelecimento,
   StatusAgendamento,
+  TipoLayout,
 } from '@/tipos';
 
 // Verifica qual backend usar: MySQL (padrão) ou Mock (apenas testes offline)
@@ -32,7 +33,7 @@ function getBackendMode(): 'mysql' | 'mock' {
 
 // Tipos para as interfaces dos serviços
 export interface IAuthService {
-  entrar(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>>;
+  entrar(email: string, senha: string, tipo?: string): Promise<ResultadoServico<SessaoUsuario>>;
   cadastrarCliente(dados: { nome: string; email: string; senha: string }): Promise<ResultadoServico<SessaoUsuario>>;
   cadastrarProfissional(dados: {
     nomeEstabelecimento: string; responsavel: string; email: string; senha: string;
@@ -47,7 +48,7 @@ export interface IAuthService {
   renovarSessao(): Promise<ResultadoServico<SessaoUsuario | null>>;
   recuperarSenha(email: string): Promise<ResultadoServico<void>>;
   confirmarEmail(token?: string): Promise<ResultadoServico<SessaoUsuario | null>>;
-  login(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>>;
+  login(email: string, senha: string, tipo?: string): Promise<ResultadoServico<SessaoUsuario>>;
   cadastrar(dados: {
     nome: string; email: string; senha: string; telefone?: string; tipo: 'cliente' | 'barbeiro';
     estabelecimentoId?: string; nomeEstabelecimento?: string; responsavel?: string;
@@ -125,16 +126,31 @@ export interface IAgendamentosService {
 }
 
 export interface IFeedService {
-  listar(filtros: { filtro?: string; usuarioEmail?: string }): Promise<ResultadoServico<Publicacao[]>>;
-  obter(id: string): Promise<ResultadoServico<Publicacao | null>>;
-  criar(dados: { estabelecimentoId: string; legenda?: string; arquivoUrl?: string; tipo: 'imagem' | 'video' }): Promise<ResultadoServico<Publicacao>>;
-  curtir(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>>;
-  salvar(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ salvo: boolean }>>;
-  seguir(estabelecimentoId: string, usuarioEmail: string): Promise<ResultadoServico<{ seguindo: boolean }>>;
-  comentar(publicacaoId: string, autorNome: string, texto: string): Promise<ResultadoServico<Comentario>>;
-  excluir(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>>;
-  compartilhar(publicacaoId: string): Promise<ResultadoServico<void>>;
-  denunciar(publicacaoId: string, motivo: string): Promise<ResultadoServico<void>>;
+  listarFeed(filtros: { filtro?: string; usuarioEmail?: string }): Promise<ResultadoServico<Publicacao[]>>;
+  listarPublicacoes(filtros: { estabelecimentoId?: string; usuarioEmail?: string; filtro?: string }): Promise<ResultadoServico<Publicacao[]>>;
+  obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>>;
+  criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'visualizacoes' | 'compartilhamentos' | 'comentarios' | 'dataCriacao'>): Promise<ResultadoServico<Publicacao>>;
+  criarPublicacaoFeed(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'comentarios' | 'dataCriacao' | 'visualizacoes' | 'compartilhamentos'>): Promise<ResultadoServico<Publicacao>>;
+  curtirPublicacao(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>>;
+  salvarPublicacao(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ salvo: boolean }>>;
+  alternarSeguir(estabelecimentoId: string, usuarioEmail: string): Promise<ResultadoServico<{ seguindo: boolean }>>;
+  adicionarComentario(publicacaoId: string, autorNome: string, texto: string): Promise<ResultadoServico<Comentario>>;
+  excluirPublicacao(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>>;
+  excluirPublicacaoWrapper(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>>;
+  obterSalvas(usuarioEmail: string): Promise<ResultadoServico<Publicacao[]>>;
+  compartilharPublicacao(publicacaoId: string): Promise<ResultadoServico<void>>;
+  denunciarPublicacao(publicacaoId: string, motivo: string): Promise<ResultadoServico<void>>;
+  // Aliases compatíveis com interface esperada por hooks
+  listar: IFeedService['listarFeed'];
+  obter: IFeedService['obterPublicacao'];
+  criar: IFeedService['criarPublicacao'];
+  curtir: IFeedService['curtirPublicacao'];
+  salvar: IFeedService['salvarPublicacao'];
+  seguir: IFeedService['alternarSeguir'];
+  comentar: IFeedService['adicionarComentario'];
+  excluir: IFeedService['excluirPublicacao'];
+  compartilhar: IFeedService['compartilharPublicacao'];
+  denunciar: IFeedService['denunciarPublicacao'];
 }
 
 export interface INotificacoesService {

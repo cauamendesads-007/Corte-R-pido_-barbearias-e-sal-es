@@ -62,7 +62,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
         filtro = 'todos'; // API filtra por seguindo internamente
       }
 
-      const resposta = await feedService.listarFeed({ usuarioEmail: usuario?.email, filtro });
+      const resposta = await feedService.listar({ usuarioEmail: usuario?.email, filtro });
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -99,7 +99,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
         filtro = 'salvos';
       }
 
-      const resposta = await feedService.listarFeed({ usuarioEmail: usuario?.email, filtro });
+      const resposta = await feedService.listar({ usuarioEmail: usuario?.email, filtro });
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -136,13 +136,15 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     if (!publicacao || !usuario) return;
 
     const jaCurtiu = publicacao.usuarioCurtiu;
-    const novaContagem = jaCurtiu ? publicacao.curtidas - 1 : publicacao.curtidas + 1;
+    const novasCurtidas: string[] = jaCurtiu
+      ? publicacao.curtidas.filter((c) => c !== usuario.email)
+      : [...publicacao.curtidas, usuario.email];
 
     // Otimista
-    aplicarOtimista(id, { usuarioCurtiu: !jaCurtiu, curtidas: novaContagem });
+    aplicarOtimista(id, { usuarioCurtiu: !jaCurtiu, curtidas: novasCurtidas });
 
     try {
-      const resposta = await feedService.curtirPublicacao(id, usuario.email);
+      const resposta = await feedService.curtir(id, usuario.email);
       if (!resposta.sucesso) {
         reverterOtimista(id);
       }
@@ -161,7 +163,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     aplicarOtimista(id, { usuarioSalvou: !jaSalvou });
 
     try {
-      const resposta = await feedService.salvarPublicacao(id, usuario.email);
+      const resposta = await feedService.salvar(id, usuario.email);
       if (!resposta.sucesso) {
         reverterOtimista(id);
       }
@@ -175,7 +177,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     if (!publicacao) return;
 
     try {
-      await feedService.compartilharPublicacao(id);
+      await feedService.compartilhar(id);
       // Incrementa contador local
       aplicarOtimista(id, { compartilhamentos: (publicacao.compartilhamentos || 0) + 1 });
     } catch {
@@ -204,11 +206,13 @@ const estResposta = await estabelecimentosService.obterEstabelecimento(dados.est
       }
 
       const primeiraMidia = dados.midias[0];
-      const resposta = await feedService.criarPublicacaoFeed({
+      const resposta = await feedService.criar({
         estabelecimentoId: dados.estabelecimentoId,
         legenda: dados.legenda,
-        arquivoUrl: primeiraMidia?.src,
+        src: primeiraMidia?.src,
         tipo: primeiraMidia?.tipo || 'imagem',
+        conteudo: dados.legenda,
+        criadoEm: new Date().toISOString(),
       });
 
       if (resposta.sucesso && resposta.dados) {
@@ -226,7 +230,7 @@ const estResposta = await estabelecimentosService.obterEstabelecimento(dados.est
     setErro(null);
 
     try {
-      const resposta = await feedService.excluirPublicacao(id, estabelecimentoId);
+      const resposta = await feedService.excluir(id, estabelecimentoId);
 
       if (resposta.sucesso) {
         setPublicacoes((prev) => prev.filter((p) => p.id !== id));
@@ -243,7 +247,7 @@ const estResposta = await estabelecimentosService.obterEstabelecimento(dados.est
     setErro(null);
 
     try {
-      const resposta = await feedService.denunciarPublicacao(id, motivo);
+      const resposta = await feedService.denunciar(id, motivo);
       return { sucesso: resposta.sucesso, erro: resposta.erro };
     } catch {
       return { sucesso: false, erro: 'Erro de conexão. Tente novamente.' };

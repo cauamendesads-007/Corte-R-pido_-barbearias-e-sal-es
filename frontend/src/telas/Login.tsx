@@ -174,27 +174,27 @@ const Login = () => {
                 <div className="login__rapido-botoes">
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('cliente', 'lucas.andrade@gmail.com', 'Corte@2026')}
+                    aoClicar={() => handleLoginRapido('cliente', 'cliente@demo.com', '123456')}
                     desabilitado={carregando}
                     data-testid="login-demo-cliente"
                   >
-                    <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 16, height: 16 }} /> Lucas (Cliente)
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 16, height: 16 }} /> Cliente Demo
                   </BotaoSecundario>
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('barbeiro', 'carlos.silva@barbeariadocarlos.com.br', 'Corte@2026')}
+                    aoClicar={() => handleLoginRapido('barbeiro', 'barbeiro@demo.com', '123456')}
                     desabilitado={carregando}
                     data-testid="login-demo-barbeiro"
                   >
-                    <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 16, height: 16 }} /> Carlos (Barbeiro)
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 16, height: 16 }} /> Barbeiro Demo
                   </BotaoSecundario>
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('admin', 'mariana.costa@corterapido.com.br', 'Corte@2026')}
+                    aoClicar={() => handleLoginRapido('admin', 'admin@demo.com', '123456')}
                     desabilitado={carregando}
                     data-testid="login-demo-admin"
                   >
-                    <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} /> Mariana (Admin)
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} /> Admin Demo
                   </BotaoSecundario>
                 </div>
               </div>

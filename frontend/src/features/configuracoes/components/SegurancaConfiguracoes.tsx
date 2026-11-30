@@ -16,7 +16,7 @@ import {
 } from '@/componentes';
 import type { ConfiguracaoSeguranca } from '../types';
 import { formatarDataRelativa } from '../rules';
-import './SegurancaConfiguracoes.css';
+import './AbaSeguranca.css';
 
 interface SegurancaConfiguracoesProps {
   seguranca: ConfiguracaoSeguranca | null;

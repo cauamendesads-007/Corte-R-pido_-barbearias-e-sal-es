@@ -180,7 +180,7 @@ describe('agendamento rules - boundary tests', () => {
   // ==================== sanitizarAgendamento ====================
   describe('sanitizarAgendamento', () => {
     it('deve remover campos undefined', () => {
-      const resultado = sanitizarAgendamento({ estabelecimentoId: '1', barbeiroId: undefined } as any);
+      const resultado = sanitizarAgendamento({ estabelecimentoId: '1', barbeiroId: undefined } as unknown as Record<string, unknown>);
       expect(resultado.estabelecimentoId).toBe('1');
       expect(resultado.barbeiroId).toBeUndefined();
     });

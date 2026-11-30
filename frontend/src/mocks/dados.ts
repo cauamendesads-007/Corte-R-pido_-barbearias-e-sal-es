@@ -671,6 +671,7 @@ export function gerarPublicacoesMock(): Publicacao[] {
       src: `https://picsum.photos/seed/post-${est.id}-${i}/600/750.jpg`,
       legenda: `Transformação incrível! ${servico?.nome || 'Serviço'} bem feito. #${tag} #${est.nome}`,
       tagServico: tag,
+      conteudo: `Transformação incrível! ${servico?.nome || 'Serviço'} bem feito. #${tag} #${est.nome}`,
       curtidas: Array.from({ length: Math.floor(Math.random() * 50) }, () => `user-${gerarId()}`),
       salvos: Array.from({ length: Math.floor(Math.random() * 20) }, () => `user-${gerarId()}`),
       visualizacoes: Math.floor(Math.random() * 500) + 50,
@@ -682,6 +683,7 @@ export function gerarPublicacoesMock(): Publicacao[] {
         dataCriacao: Date.now() - Math.random() * 7 * 86400000,
       })),
       dataCriacao: Date.now() - Math.random() * 30 * 86400000,
+      criadoEm: new Date(Date.now() - Math.random() * 30 * 86400000).toISOString(),
     };
   }).sort((a, b) => b.dataCriacao - a.dataCriacao);
 }

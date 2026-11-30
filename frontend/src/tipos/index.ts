@@ -409,7 +409,6 @@ export interface PropsBotao extends PropsComponenteBase {
   children: React.ReactNode;
   style?: React.CSSProperties;
   // Acessibilidade (tabs, menus, etc.)
-  role?: string;
   'aria-selected'?: boolean;
   'aria-controls'?: string;
   'aria-expanded'?: boolean;
@@ -417,7 +416,6 @@ export interface PropsBotao extends PropsComponenteBase {
   'aria-label'?: string;
   'aria-disabled'?: boolean;
   'aria-busy'?: boolean;
-  id?: string;
 }
 
 /** Props para componentes de input */

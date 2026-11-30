@@ -38,7 +38,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       desabilitado = false,
       obrigatorio = false,
       id: idProp,
-      autoComplete,
+      autoComplete: _autoComplete,
       placeholder = 'Selecione...',
       multiplo = false,
       buscavel = false,

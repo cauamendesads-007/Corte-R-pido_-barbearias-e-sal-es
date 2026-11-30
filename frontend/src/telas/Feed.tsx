@@ -77,6 +77,8 @@ const Feed = () => {
         tipo: primeiraMidia?.tipo || 'texto',
         src: primeiraMidia?.src,
         legenda: legenda.trim(),
+        conteudo: legenda.trim(),
+        criadoEm: new Date().toISOString(),
         tagServico,
       });
 

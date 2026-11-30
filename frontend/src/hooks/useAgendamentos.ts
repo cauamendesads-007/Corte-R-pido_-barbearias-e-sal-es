@@ -7,7 +7,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAgendamentosService, useEstabelecimentosService } from '@/contexto/ServiceHooks';
 import { useAuth } from './useAuth';
-import type { Agendamento, Servico, StatusPagamento, StatusAgendamento } from '@/tipos';
+import type { Agendamento, Servico, StatusAgendamento } from '@/tipos';
 
 export interface EstadoAgendamentos {
   agendamentos: Agendamento[];
