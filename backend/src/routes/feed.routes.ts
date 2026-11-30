@@ -7,6 +7,7 @@ import * as feedController from '@/controllers/feed.controller';
 const router = Router();
 
 // Rotas públicas
+router.get('/', feedController.listarFeedGeralController);
 router.get('/publico/:estabelecimentoId', feedController.listarFeedPublicoController);
 
 // Rotas autenticadas

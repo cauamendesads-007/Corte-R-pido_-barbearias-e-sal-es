@@ -76,7 +76,7 @@ async function request<T>(
 // ============================================================================
 
 export async function login(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>> {
-  const result = await request<{ usuario: Usuario; token: string }>('/auth/login', {
+  const result = await request<{ usuario: { sub: string; email: string; tipo: string; estabelecimentoId?: string }; token: string }>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, senha }),
   });
@@ -84,10 +84,10 @@ export async function login(email: string, senha: string): Promise<ResultadoServ
   if (result.sucesso && result.dados) {
     localStorage.setItem('cr_token', result.dados.token);
     const sessao: SessaoUsuario = {
-      papel: result.dados.usuario.papel,
+      papel: result.dados.usuario.tipo as 'cliente' | 'barbeiro' | 'admin',
       email: result.dados.usuario.email,
       estabelecimentoId: result.dados.usuario.estabelecimentoId,
-      nome: result.dados.usuario.nome,
+      nome: 'Usuário', // Backend doesn't return nome in login response
     };
     return { sucesso: true, dados: sessao };
   }
@@ -95,7 +95,7 @@ export async function login(email: string, senha: string): Promise<ResultadoServ
 }
 
 export async function cadastrarCliente(dados: { nome: string; email: string; senha: string }): Promise<ResultadoServico<SessaoUsuario>> {
-  const result = await request<{ usuario: Usuario; token: string }>('/auth/register/cliente', {
+  const result = await request<{ usuario: { sub: string; email: string; tipo: string; estabelecimentoId?: string }; token: string }>('/auth/register/cliente', {
     method: 'POST',
     body: JSON.stringify(dados),
   });
@@ -103,9 +103,10 @@ export async function cadastrarCliente(dados: { nome: string; email: string; sen
   if (result.sucesso && result.dados) {
     localStorage.setItem('cr_token', result.dados.token);
     const sessao: SessaoUsuario = {
-      papel: result.dados.usuario.papel,
+      papel: result.dados.usuario.tipo as 'cliente' | 'barbeiro' | 'admin',
       email: result.dados.usuario.email,
-      nome: result.dados.usuario.nome,
+      estabelecimentoId: result.dados.usuario.estabelecimentoId,
+      nome: dados.nome,
     };
     return { sucesso: true, dados: sessao };
   }
@@ -137,13 +138,13 @@ export async function obterSessao(): Promise<ResultadoServico<SessaoUsuario | nu
   const token = localStorage.getItem('cr_token');
   if (!token) return { sucesso: true, dados: null };
 
-  const result = await request<Usuario>('/auth/me');
+  const result = await request<{ sub: string; email: string; tipo: string; estabelecimentoId?: string }>('/auth/me');
   if (result.sucesso && result.dados) {
     const sessao: SessaoUsuario = {
-      papel: result.dados.papel,
+      papel: result.dados.tipo as 'cliente' | 'barbeiro' | 'admin',
       email: result.dados.email,
       estabelecimentoId: result.dados.estabelecimentoId,
-      nome: result.dados.nome,
+      nome: 'Usuário', // Backend doesn't return nome in /auth/me
     };
     return { sucesso: true, dados: sessao };
   }
@@ -209,15 +210,30 @@ export async function listarEstabelecimentos(filtros: FiltrosBusca): Promise<Res
   if (filtros.apenasBemAvaliados) params.append('apenasBemAvaliados', 'true');
   if (filtros.apenasVagasHoje) params.append('apenasVagasHoje', 'true');
 
-  return request(`/estabelecimentos?${params.toString()}`);
+  const result = await request<any[]>(`/estabelecimentos?${params.toString()}`);
+
+  if (result.sucesso && result.dados) {
+    const mappedEstabelecimentos = result.dados.map(mapEstabelecimento);
+    return { sucesso: true, dados: mappedEstabelecimentos };
+  }
+
+  return result as ResultadoServico<Estabelecimento[]>;
 }
 
 export async function buscarEstabelecimentoPorSlug(slug: string): Promise<ResultadoServico<Estabelecimento | null>> {
-  return request(`/estabelecimentos/slug/${slug}`);
+  const result = await request<any>(`/estabelecimentos/slug/${slug}`);
+  if (result.sucesso && result.dados) {
+    return { sucesso: true, dados: mapEstabelecimento(result.dados) };
+  }
+  return result as ResultadoServico<Estabelecimento | null>;
 }
 
 export async function buscarEstabelecimentoPorId(id: string): Promise<ResultadoServico<Estabelecimento | null>> {
-  return request(`/estabelecimentos/${id}`);
+  const result = await request<any>(`/estabelecimentos/${id}`);
+  if (result.sucesso && result.dados) {
+    return { sucesso: true, dados: mapEstabelecimento(result.dados) };
+  }
+  return result as ResultadoServico<Estabelecimento | null>;
 }
 
 export async function atualizarEstabelecimento(id: string, dados: Partial<Estabelecimento>): Promise<ResultadoServico<Estabelecimento>> {
@@ -419,11 +435,88 @@ export async function confirmarPagamentoPix(agendamentoId: string): Promise<Resu
 // FEED / PUBLICAÇÕES
 // ============================================================================
 
-export async function listarFeed(filtro: string, usuarioEmail?: string): Promise<ResultadoServico<Publicacao[]>> {
+// Mapper from backend Estabelecimento response to frontend Estabelecimento type
+function mapEstabelecimento(backendEst: any): Estabelecimento {
+  return {
+    id: backendEst.id,
+    slug: backendEst.slug,
+    nome: backendEst.nome,
+    responsavel: backendEst.responsavel,
+    cidade: backendEst.cidade,
+    nicho: backendEst.nicho,
+    avaliacao: backendEst.avaliacao || 0,
+    status: backendEst.status,
+    latitude: backendEst.latitude,
+    longitude: backendEst.longitude,
+    whatsapp: backendEst.whatsapp,
+    endereco: backendEst.endereco,
+    sobre: backendEst.sobre || '',
+    tema: {
+      cor: backendEst.temaCor || '#000000',
+      layout: backendEst.temaLayout || 'classico',
+      titulo: backendEst.temaTitulo || '',
+      subtitulo: backendEst.temaSubtitulo || '',
+    },
+    servicos: backendEst.servicos || [],
+    galeria: backendEst.galeria || [],
+    fila: backendEst.fila || [],
+    tempoMedioAtendimento: backendEst.tempoMedioAtendimento || 0,
+    horarioFuncionamento: backendEst.horarioFuncionamento || '',
+    permiteAutoEdicao: backendEst.permiteAutoEdicao || false,
+    configuracaoPix: {
+      modo: backendEst.configuracaoPixModo || 'opcional',
+      chave: backendEst.configuracaoPixChave || '',
+      percentualSinal: backendEst.configuracaoPixPercentualSinal || 0,
+    },
+    avaliacoes: backendEst.avaliacoes || [],
+    seguidores: backendEst.seguidores || 0,
+    taxaFidelidade: backendEst.taxaFidelidade || 0,
+  };
+}
+
+// Mapper from backend PublicacaoFeedResponse to frontend Publicacao type
+function mapPublicacaoFeed(backendPub: any): Publicacao {
+  return {
+    id: backendPub.id,
+    estabelecimentoId: backendPub.estabelecimentoId,
+    autorId: backendPub.autorId,
+    autorNome: backendPub.autorNome || 'Desconhecido',
+    autorAvatar: undefined,
+    autorSeguido: false,
+    tipo: 'outro', // backend doesn't have this classification
+    legenda: backendPub.legenda || '',
+    conteudo: backendPub.legenda || '', // alias
+    tagServico: undefined,
+    midias: backendPub.arquivoUrl ? [{ tipo: backendPub.tipo as 'imagem' | 'video', src: backendPub.arquivoUrl }] : [],
+    curtidas: backendPub.curtidas || 0,
+    salvos: 0, // backend doesn't track saves separately
+    visualizacoes: 0, // backend doesn't track views
+    compartilhamentos: backendPub.compartilhamentos || 0,
+    comentarios: 0, // backend doesn't track comments
+    dataCriacao: new Date(backendPub.dataCriacao).getTime(),
+    criadoEm: new Date(backendPub.dataCriacao).getTime(), // alias
+    usuarioCurtiu: false,
+    estaCurtido: false,
+    usuarioSalvou: false,
+    estaSalvo: false,
+  };
+}
+
+// Accept object parameter to match mock API and hook expectations
+export async function listarFeed(filtros: { filtro?: string; usuarioEmail?: string } = {}): Promise<ResultadoServico<Publicacao[]>> {
+  const { filtro = 'todos', usuarioEmail } = filtros;
   const params = new URLSearchParams();
   if (filtro !== 'todos') params.append('filtro', filtro);
   if (usuarioEmail) params.append('usuarioEmail', usuarioEmail);
-  return request(`/feed?${params.toString()}`);
+
+  const result = await request<{ publicacoes: any[]; total: number; pagina: number; totalPaginas: number }>(`/feed?${params.toString()}`);
+
+  if (result.sucesso && result.dados) {
+    const mappedPublicacoes = result.dados.publicacoes.map(mapPublicacaoFeed);
+    return { sucesso: true, dados: mappedPublicacoes };
+  }
+
+  return result as ResultadoServico<Publicacao[]>;
 }
 
 export async function obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>> {
@@ -573,11 +666,20 @@ export async function excluirUsuarioAdmin(id: string): Promise<ResultadoServico<
 }
 
 export async function listarTodosEstabelecimentosAdmin(): Promise<ResultadoServico<Estabelecimento[]>> {
-  return request('/admin/estabelecimentos');
+  const result = await request<any[]>('/admin/estabelecimentos');
+  if (result.sucesso && result.dados) {
+    const mappedEstabelecimentos = result.dados.map(mapEstabelecimento);
+    return { sucesso: true, dados: mappedEstabelecimentos };
+  }
+  return result as ResultadoServico<Estabelecimento[]>;
 }
 
 export async function obterEstabelecimentoAdmin(id: string): Promise<ResultadoServico<Estabelecimento | null>> {
-  return request(`/admin/estabelecimentos/${id}`);
+  const result = await request<any>(`/admin/estabelecimentos/${id}`);
+  if (result.sucesso && result.dados) {
+    return { sucesso: true, dados: mapEstabelecimento(result.dados) };
+  }
+  return result as ResultadoServico<Estabelecimento | null>;
 }
 
 export async function aprovarEstabelecimento(id: string): Promise<ResultadoServico<void>> {

@@ -71,11 +71,14 @@ const RotaProtegida = ({ children, tiposPermitidos = ['cliente', 'barbeiro', 'ad
   children: React.ReactNode;
   tiposPermitidos?: string[];
 }) => {
+  console.log('[RotaProtegida] rendering');
   const { usuario, carregando } = useAuth();
+  console.log('[RotaProtegida] useAuth returned:', { usuario: !!usuario, carregando });
 
   if (carregando) return <Carregando />;
 
   if (!usuario) {
+    console.log('[RotaProtegida] no usuario, redirecting to login');
     return <Navigate to="/login" replace state={{ from: window.location.pathname }} />;
   }
 
@@ -146,6 +149,7 @@ const ErrorBoundaryGlobal = ({ children }: { children: React.ReactNode }) => (
 );
 
 const App = () => {
+  console.log('[App] rendering');
   return (
     <ServiceProvider>
       <ToastProvider>

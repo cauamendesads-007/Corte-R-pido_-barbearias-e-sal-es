@@ -16,6 +16,15 @@ export interface PublicacaoRow {
   data_criacao: Date;
 }
 
+export interface PublicacaoFeedRow extends PublicacaoRow {
+  autor_nome: string;
+  estabelecimento_nome: string;
+  estabelecimento_slug: string;
+  estabelecimento_cidade: string;
+  estabelecimento_nicho: string;
+  estabelecimento_tema_cor: string | null;
+}
+
 export async function criarPublicacao(data: PublicacaoInput, autorId: string): Promise<PublicacaoRow> {
   const [result] = await pool.execute(
     `INSERT INTO publicacoes_feed (estabelecimento_id, autor_id, legenda, arquivo_url, tipo)
@@ -86,4 +95,39 @@ export async function deletarPublicacao(id: string, autorId: string): Promise<bo
     [id, autorId] as QueryParams
   );
   return (result as mysql.ResultSetHeader).affectedRows > 0;
+}
+
+export async function listarFeedGeral(
+  pagina = 1,
+  limite = 20
+): Promise<{ publicacoes: PublicacaoFeedRow[]; total: number }> {
+  const offset = (pagina - 1) * limite;
+
+  const [countRows] = await pool.execute(
+    `SELECT COUNT(*) as total
+     FROM publicacoes_feed pf
+     JOIN estabelecimentos e ON pf.estabelecimento_id = e.id
+     WHERE e.status = 'aprovado'`
+  );
+  const total = (countRows as { total: number }[])[0].total;
+
+  const [rows] = await pool.execute(
+    `SELECT
+       pf.*,
+       u.nome as autor_nome,
+       e.nome as estabelecimento_nome,
+       e.slug as estabelecimento_slug,
+       e.cidade as estabelecimento_cidade,
+       e.nicho as estabelecimento_nicho,
+       e.tema_cor as estabelecimento_tema_cor
+     FROM publicacoes_feed pf
+     JOIN usuarios u ON pf.autor_id = u.id
+     JOIN estabelecimentos e ON pf.estabelecimento_id = e.id
+     WHERE e.status = 'aprovado'
+     ORDER BY pf.data_criacao DESC
+     LIMIT ? OFFSET ?`,
+    [limite, offset] as QueryParams
+  );
+
+  return { publicacoes: rows as PublicacaoFeedRow[], total };
 }

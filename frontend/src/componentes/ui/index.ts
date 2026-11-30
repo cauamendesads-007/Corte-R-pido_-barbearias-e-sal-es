@@ -25,6 +25,7 @@ export { ErrorBoundary, comErrorBoundary, useErrorHandler } from './ErrorBoundar
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Icone, IconeGrupo, usarIconeBruto, type NomeIcone, type IconeProps } from './Icone';
+export { Mapa } from './Mapa';
 
 export type {
   PropsBotao,

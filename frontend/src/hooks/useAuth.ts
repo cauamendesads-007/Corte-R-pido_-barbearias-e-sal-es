@@ -33,46 +33,61 @@ export interface AcoesAuth {
 }
 
 const CHAVE_USUARIO = 'corte-rapido-usuario';
-const CHAVE_TOKEN = 'corte-rapido-token';
+const CHAVE_TOKEN = 'cr_token';
 
 export const useAuth = (): EstadoAuth & AcoesAuth => {
+  console.log('🔥🔥🔥 [useAuth] HOOK CALLED - THIS SHOULD APPEAR 🔥🔥🔥');
+  // @ts-ignore - debug global
+  window.__USE_AUTH_CALLED__ = true;
   const authService = useAuthService();
+  console.log('🔥🔥🔥 [useAuth] authService obtained:', typeof authService, '🔥🔥🔥');
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const inicializado = useRef(false);
 
-  // Carrega usuário do localStorage na inicialização
+  // Carrega usuário do localStorage na inicialização (apenas uma vez no mount)
   useEffect(() => {
+    console.log('[useAuth] useEffect triggered (mount)');
     const carregarUsuario = async () => {
+      console.log('[useAuth] carregarUsuario started');
       try {
         const usuarioSalvo = localStorage.getItem(CHAVE_USUARIO);
         const tokenSalvo = localStorage.getItem(CHAVE_TOKEN);
+        console.log('[useAuth] localStorage usuarioSalvo:', !!usuarioSalvo, 'tokenSalvo:', !!tokenSalvo);
 
         if (usuarioSalvo && tokenSalvo) {
           const usuarioParseado = JSON.parse(usuarioSalvo);
           // Verifica se token ainda é válido (simulado)
+          console.log('[useAuth] calling validarToken...');
           const resposta = await authService.validarToken(tokenSalvo);
+          console.log('[useAuth] validarToken response:', resposta);
           if (resposta.sucesso && resposta.dados) {
             // validarToken retorna SessaoUsuario, mescla com usuario salvo
             const sessao = resposta.dados as SessaoUsuario;
+            console.log('[useAuth] setting usuario:', { ...usuarioParseado, ...sessao });
             setUsuario({ ...usuarioParseado, ...sessao });
           } else {
+            console.log('[useAuth] token invalid, clearing localStorage');
             localStorage.removeItem(CHAVE_USUARIO);
             localStorage.removeItem(CHAVE_TOKEN);
           }
+        } else {
+          console.log('[useAuth] no saved credentials');
         }
-      } catch {
+      } catch (e) {
+        console.error('[useAuth] error:', e);
         localStorage.removeItem(CHAVE_USUARIO);
         localStorage.removeItem(CHAVE_TOKEN);
       } finally {
         setCarregando(false);
         inicializado.current = true;
+        console.log('[useAuth] carregando set to false, usuario:', !!usuario);
       }
     };
 
     carregarUsuario();
-  }, [authService]);
+  }, []); // Empty deps - run only once on mount. authService from Proxy is stable.
 
   const login = useCallback(async (email: string, senha: string, _tipo: TipoUsuario) => {
     void _tipo;
@@ -89,19 +104,19 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
           const perfilResposta = await authService.obterSessao();
           if (perfilResposta.sucesso && perfilResposta.dados) {
             localStorage.setItem(CHAVE_USUARIO, JSON.stringify(perfilResposta.dados));
-            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
             setUsuario(perfilResposta.dados);
           } else {
             // Fallback
             const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
             localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
             setUsuario(usuarioCompleto);
           }
         } catch {
           const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
           localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-          localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+          localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
           setUsuario(usuarioCompleto);
         }
         return { sucesso: true };
@@ -146,19 +161,19 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
           const perfilResposta = await authService.obterSessao();
           if (perfilResposta.sucesso && perfilResposta.dados) {
             localStorage.setItem(CHAVE_USUARIO, JSON.stringify(perfilResposta.dados));
-            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
             setUsuario(perfilResposta.dados);
           } else {
             // Fallback
             const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
             localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
             setUsuario(usuarioCompleto);
           }
         } catch {
           const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
           localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-          localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+          localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
           setUsuario(usuarioCompleto);
         }
         return { sucesso: true };

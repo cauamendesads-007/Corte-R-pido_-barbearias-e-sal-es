@@ -25,6 +25,9 @@ import './Login.css';
 type TipoAuth = 'cliente' | 'barbeiro' | 'admin';
 
 const Login = () => {
+  // @ts-ignore - debug global
+  window.__LOGIN_RENDERED__ = true;
+  console.log('🔥🔥🔥 [Login] COMPONENT RENDERING 🔥🔥🔥');
   const navigate = useNavigate();
   const { login } = useAuth();
   const { sucesso } = useGlobalToast();

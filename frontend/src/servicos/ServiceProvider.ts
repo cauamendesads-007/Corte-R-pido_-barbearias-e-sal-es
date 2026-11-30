@@ -127,7 +127,7 @@ export interface IAgendamentosService {
 }
 
 export interface IFeedService {
-  listarFeed(filtro: string, usuarioEmail?: string): Promise<ResultadoServico<Publicacao[]>>;
+  listarFeed(filtros: { filtro?: string; usuarioEmail?: string }): Promise<ResultadoServico<Publicacao[]>>;
   obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>>;
   criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'visualizacoes' | 'compartilhamentos' | 'comentarios' | 'dataCriacao' | 'criadoEm' | 'autorId' | 'autorNome' | 'conteudo' | 'usuarioCurtiu' | 'estaCurtido' | 'usuarioSalvou' | 'estaSalvo'>): Promise<ResultadoServico<Publicacao>>;
   alternarCurtida(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>>;
@@ -341,9 +341,17 @@ const serviceProxy = {
   get autenticacao() {
     return new Proxy({}, {
       get(_, prop) {
+        // Skip non-function properties (then, catch, Symbol.toPrimitive, etc.)
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getAuthService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em autenticacao`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -352,9 +360,16 @@ const serviceProxy = {
   get estabelecimentos() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getEstabelecimentosService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em estabelecimentos`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -363,9 +378,16 @@ const serviceProxy = {
   get agendamentos() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getAgendamentosService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em agendamentos`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -374,9 +396,16 @@ const serviceProxy = {
   get feed() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getFeedService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em feed`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -385,9 +414,16 @@ const serviceProxy = {
   get notificacoes() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getNotificacoesService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em notificacoes`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -396,6 +432,9 @@ const serviceProxy = {
   get perfil() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getAuthService();
           const map: Record<string, string> = {
@@ -405,7 +444,11 @@ const serviceProxy = {
             excluirConta: 'excluirConta',
           };
           const method = map[prop as string] || prop;
-          return (service as any)[method](...args);
+          const fn = (service as any)[method];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${method} não encontrado em perfil`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -414,9 +457,16 @@ const serviceProxy = {
   get barbeiro() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getBarbeiroService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em barbeiro`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -425,9 +475,16 @@ const serviceProxy = {
   get admin() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getAdminService();
-          return (service as any)[prop](...args);
+          const fn = (service as any)[prop];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${String(prop)} não encontrado em admin`);
+          }
+          return fn(...args);
         };
       },
     });
@@ -436,6 +493,9 @@ const serviceProxy = {
   get mensagens() {
     return new Proxy({}, {
       get(_, prop) {
+        if (typeof prop === 'symbol' || prop === 'then' || prop === 'catch' || prop === 'finally') {
+          return undefined;
+        }
         return async (...args: any[]) => {
           const service = await getNotificacoesService();
           const map: Record<string, string> = {
@@ -445,7 +505,11 @@ const serviceProxy = {
             enviarMensagemClientes: 'enviarMensagemClientes',
           };
           const method = map[prop as string] || prop;
-          return (service as any)[method](...args);
+          const fn = (service as any)[method];
+          if (typeof fn !== 'function') {
+            throw new Error(`Método ${method} não encontrado em mensagens`);
+          }
+          return fn(...args);
         };
       },
     });

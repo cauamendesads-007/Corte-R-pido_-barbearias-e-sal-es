@@ -39,6 +39,7 @@ app.use('/api/estabelecimentos', estabelecimentoRoutes);
 app.use('/api/estabelecimentos/:estabelecimentoId/servicos', servicoRoutes);
 app.use('/api/estabelecimentos/:estabelecimentoId/profissionais', profissionalRoutes);
 app.use('/api/estabelecimentos/:estabelecimentoId/agendamentos', agendamentoRoutes);
+app.use('/api/feed', feedRoutes);
 app.use('/api/estabelecimentos/:estabelecimentoId/feed', feedRoutes);
 app.use('/api/notificacoes', notificacaoRoutes);
 app.use('/api/assinaturas', assinaturaRoutes);

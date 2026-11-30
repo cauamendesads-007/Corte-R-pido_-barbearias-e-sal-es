@@ -5,7 +5,9 @@ import {
   listarFeedPublico,
   curtirPublicacao,
   compartilharPublicacao,
-  deletarPublicacao
+  deletarPublicacao,
+  listarFeedGeral,
+  type PublicacaoFeedRow
 } from '@/repositories/feed.repository';
 import { buscarPorId as buscarEstabelecimento } from '@/repositories/estabelecimento.repository';
 import { AppError } from '@/middlewares/errorHandler';
@@ -20,6 +22,16 @@ export interface PublicacaoResponse {
   curtidas: number;
   compartilhamentos: number;
   dataCriacao: Date;
+}
+
+// Extended response for general feed with additional fields
+export interface PublicacaoFeedResponse extends PublicacaoResponse {
+  autorNome: string;
+  estabelecimentoNome: string;
+  estabelecimentoSlug: string;
+  estabelecimentoCidade: string;
+  estabelecimentoNicho: string;
+  estabelecimentoTemaCor: string | null;
 }
 
 interface PublicacaoRow {
@@ -45,6 +57,26 @@ function mapPublicacao(row: PublicacaoRow): PublicacaoResponse {
     curtidas: row.curtidas,
     compartilhamentos: row.compartilhamentos,
     dataCriacao: row.data_criacao
+  };
+}
+
+function mapPublicacaoFeed(row: PublicacaoFeedRow): PublicacaoFeedResponse {
+  return {
+    id: row.id,
+    estabelecimentoId: row.estabelecimento_id,
+    autorId: row.autor_id,
+    legenda: row.legenda,
+    arquivoUrl: row.arquivo_url,
+    tipo: row.tipo,
+    curtidas: row.curtidas,
+    compartilhamentos: row.compartilhamentos,
+    dataCriacao: row.data_criacao,
+    autorNome: row.autor_nome,
+    estabelecimentoNome: row.estabelecimento_nome,
+    estabelecimentoSlug: row.estabelecimento_slug,
+    estabelecimentoCidade: row.estabelecimento_cidade,
+    estabelecimentoNicho: row.estabelecimento_nicho,
+    estabelecimentoTemaCor: row.estabelecimento_tema_cor
   };
 }
 
@@ -131,4 +163,17 @@ export async function deletarPublicacaoService(id: string, autorId: string): Pro
   if (!deleted) {
     throw new AppError(404, 'Publicação não encontrada', 'PUBLICACAO_NOT_FOUND');
   }
+}
+
+export async function listarFeedGeralService(
+  pagina = 1,
+  limite = 20
+): Promise<{ publicacoes: PublicacaoFeedResponse[]; total: number; pagina: number; totalPaginas: number }> {
+  const { publicacoes, total } = await listarFeedGeral(pagina, limite);
+  return {
+    publicacoes: publicacoes.map(mapPublicacaoFeed),
+    total,
+    pagina,
+    totalPaginas: Math.ceil(total / limite)
+  };
 }

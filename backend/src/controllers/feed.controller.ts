@@ -5,6 +5,7 @@ import {
   criarPublicacaoService,
   listarFeedEstabelecimento,
   listarFeedPublicoService,
+  listarFeedGeralService,
   curtirPublicacaoService,
   compartilharPublicacaoService,
   deletarPublicacaoService
@@ -60,6 +61,14 @@ export const listarFeedPublicoController = asyncHandler(async (req: Authenticate
   const limite = parseInt(req.query.limite as string) || 20;
 
   const result = await listarFeedPublicoService(estabelecimentoId, pagina, limite);
+  res.json(result);
+});
+
+export const listarFeedGeralController = asyncHandler(async (_req: AuthenticatedRequest, res: Response) => {
+  const pagina = parseInt(_req.query.pagina as string) || 1;
+  const limite = parseInt(_req.query.limite as string) || 20;
+
+  const result = await listarFeedGeralService(pagina, limite);
   res.json(result);
 });
 
