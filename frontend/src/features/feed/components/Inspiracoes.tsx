@@ -7,13 +7,12 @@ import { useState, useCallback, useMemo } from 'react';
 import {
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
   Skeleton,
   EmptyState,
   Modal,
 } from '@/componentes';
-import type { Inspiracao, InspiracaoInput, InspiracaoCategoria } from '../types';
-import type { NomeIcone } from '@/componentes/ui/Icone';
+import { ICONES } from '@/constantes';
+import type { Inspiracao, InspiracaoInput, InspiracaoCategoria } from '@/tipos';
 import './Inspiracoes.css';
 
 interface InspiracoesProps {
@@ -37,7 +36,7 @@ interface InspiracoesProps {
   'data-testid'?: string;
 }
 
-const CATEGORIAS: { valor: InspiracaoCategoria | 'todas'; rotulo: string; icone: NomeIcone }[] = [
+const CATEGORIAS: { valor: InspiracaoCategoria | 'todas'; rotulo: string; icone: string }[] = [
   { valor: 'todas', rotulo: 'Todas', icone: 'grade' },
   { valor: 'classico', rotulo: 'Clássico', icone: 'tesoura' },
   { valor: 'moderno', rotulo: 'Moderno', icone: 'estrela' },
@@ -49,7 +48,7 @@ const CATEGORIAS: { valor: InspiracaoCategoria | 'todas'; rotulo: string; icone:
 ];
 
 // Mapa de ícones de categoria para o badge no card
-const ICONES_CATEGORIA: Record<InspiracaoCategoria, NomeIcone> = {
+const ICONES_CATEGORIA: Record<InspiracaoCategoria, string> = {
   classico: 'tesoura',
   moderno: 'estrela',
   degrade: 'foto',
@@ -107,7 +106,7 @@ export const Inspiracoes = ({
       src: URL.createObjectURL(file),
       tipo: 'imagem' as const,
     }));
-    setNovaInspiracao((prev) => ({ ...prev, midias: novasMidias }));
+    setNovaInspiracao((prev: InspiracaoInput) => ({ ...prev, midias: novasMidias }));
   }, []);
 
   if (carregando && !inspiracaoes.length) {
@@ -161,7 +160,7 @@ export const Inspiracoes = ({
                 onClick={() => aoFiltrarCategoria?.(cat.valor)}
                 data-testid={`inspiracoes-categoria-${cat.valor}`}
               >
-                <Icone nome={cat.icone} tamanho={16} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES[cat.icone] }} className="icone" style={{ width: 16, height: 16 }} />
                 {cat.rotulo}
               </button>
             ))}
@@ -187,7 +186,7 @@ export const Inspiracoes = ({
           <h2 className="inspiracoes__titulo">Inspirações</h2>
           {mostrarCriar && aoCriar && (
             <BotaoSecundario
-              iconeEsquerda={<Icone nome="mais" tamanho={16} />}
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />}
               aoClicar={() => setModalAberto(true)}
               data-testid="inspiracoes-novo"
             >
@@ -205,7 +204,7 @@ export const Inspiracoes = ({
               onClick={() => aoFiltrarCategoria?.(cat.valor)}
               data-testid={`inspiracoes-categoria-${cat.valor}`}
             >
-              <Icone nome={cat.icone} tamanho={16} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES[cat.icone] }} className="icone" style={{ width: 16, height: 16 }} />
               {cat.rotulo}
             </button>
           ))}
@@ -232,7 +231,7 @@ export const Inspiracoes = ({
               )}
               <figcaption className="inspiracoes__legenda">
                 <span className="inspiracoes__categoria-chip">
-                  <Icone nome={ICONES_CATEGORIA[inspiracao.categoria]} tamanho={10} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES_CATEGORIA[inspiracao.categoria] }} className="icone" style={{ width: 10, height: 10 }} />
                   {inspiracao.categoria.charAt(0).toUpperCase() + inspiracao.categoria.slice(1)}
                 </span>
               </figcaption>
@@ -244,7 +243,7 @@ export const Inspiracoes = ({
               )}
               <div className="inspiracoes__item-meta">
                 <span className="inspiracoes__item-curtidas">
-                  <Icone nome="coracao" tamanho={14} /> {inspiracao.curtidas}
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.coracao }} className="icone" style={{ width: 14, height: 14 }} /> {inspiracao.curtidas}
                 </span>
               </div>
             </div>
@@ -267,7 +266,7 @@ export const Inspiracoes = ({
               <input
                 type="text"
                 value={novaInspiracao.titulo}
-                onChange={(e) => setNovaInspiracao((p) => ({ ...p, titulo: e.target.value }))}
+                onChange={(e) => setNovaInspiracao((p: InspiracaoInput) => ({ ...p, titulo: e.target.value }))}
                 placeholder="Ex: Corte degradê moderno"
                 maxLength={100}
                 required
@@ -279,7 +278,7 @@ export const Inspiracoes = ({
               <label className="inspiracoes__modal-label">Categoria</label>
               <select
                 value={novaInspiracao.categoria}
-                onChange={(e) => setNovaInspiracao((p) => ({ ...p, categoria: e.target.value as InspiracaoCategoria }))}
+                onChange={(e) => setNovaInspiracao((p: InspiracaoInput) => ({ ...p, categoria: e.target.value as InspiracaoCategoria }))}
                 className="inspiracoes__modal-select"
                 data-testid="inspiracao-categoria"
               >
@@ -293,7 +292,7 @@ export const Inspiracoes = ({
             <label className="inspiracoes__modal-label">Descrição (opcional)</label>
             <textarea
               value={novaInspiracao.descricao}
-              onChange={(e) => setNovaInspiracao((p) => ({ ...p, descricao: e.target.value }))}
+              onChange={(e) => setNovaInspiracao((p: InspiracaoInput) => ({ ...p, descricao: e.target.value }))}
               placeholder="Dicas, técnicas, produtos usados..."
               maxLength={500}
               rows={3}
@@ -313,7 +312,7 @@ export const Inspiracoes = ({
             />
             {novaInspiracao.midias.length > 0 && (
               <div className="inspiracoes__modal-preview">
-                {novaInspiracao.midias.map((midia, index) => (
+                {novaInspiracao.midias.map((midia: { src: string }, index: number) => (
                   <div key={index} className="inspiracoes__modal-preview-item">
                     <img src={midia.src} alt={`Preview ${index + 1}`} />
                   </div>
@@ -331,7 +330,7 @@ export const Inspiracoes = ({
             </BotaoSecundario>
             <BotaoPrimario
               tipo="submit"
-              iconeEsquerda={<Icone nome="salvar" tamanho={14} />}
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.salvar }} className="icone" style={{ width: 14, height: 14 }} />}
               carregando={salvando}
               desabilitado={!novaInspiracao.titulo.trim() || !novaInspiracao.midias.length}
               data-testid="modal-inspiracao-salvar"

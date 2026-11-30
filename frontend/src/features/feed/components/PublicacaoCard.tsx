@@ -8,17 +8,22 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Avatar,
   BotaoIcone,
-  Icone,
   Chip,
 } from '@/componentes';
-import type { Publicacao, PublicacaoTipo } from '../types';
-import { calcularTempoRelativo, obterPrimeiraImagem } from '../rules';
-import type { NomeIcone } from '@/componentes/ui/Icone';
+import { ICONES } from '@/constantes';
+import type { Publicacao } from '@/tipos';
+import { calcularTempoRelativo } from '../rules';
 import './PublicacaoCard.css';
 
 interface PublicacaoCardProps {
   /** Dados da publicação */
   publicacao: Publicacao;
+  /** Nome do estabelecimento (para exibição) */
+  estabelecimentoNome?: string;
+  /** Cidade do estabelecimento */
+  estabelecimentoCidade?: string;
+  /** Cor do tema do estabelecimento */
+  estabelecimentoCor?: string;
   /** Callback ao curtir/descurtir */
   aoCurtir?: (id: string) => void;
   /** Callback ao salvar/desalvar */
@@ -29,8 +34,8 @@ interface PublicacaoCardProps {
   aoCompartilhar?: (id: string) => void;
   /** Callback ao denunciar */
   aoDenunciar?: (id: string) => void;
-  /** Callback ao clicar no autor */
-  aoClicarAutor?: (autorId: string) => void;
+  /** Callback ao clicar no autor (estabelecimento) */
+  aoClicarAutor?: (estabelecimentoId: string) => void;
   /** Mostra ações de moderação (para admin/dono) */
   mostrarModeracao?: boolean;
   /** Callback para editar */
@@ -47,26 +52,23 @@ interface PublicacaoCardProps {
   'data-testid'?: string;
 }
 
-const ICONES_TIPO: Record<PublicacaoTipo, NomeIcone> = {
-  corte: 'tesoura',
-  barba: 'tesoura',
-  combo: 'grade',
-  inspiracao: 'estrela',
-  dica: 'info',
-  outro: 'foto',
+const ICONES_TIPO: Record<Publicacao['tipo'], string> = {
+  imagem: 'foto',
+  video: 'video',
+  texto: 'titulo',
 };
 
-const ROTULOS_TIPO: Record<PublicacaoTipo, string> = {
-  corte: 'Corte',
-  barba: 'Barba',
-  combo: 'Combo',
-  inspiracao: 'Inspiração',
-  dica: 'Dica',
-  outro: 'Postagem',
+const ROTULOS_TIPO: Record<Publicacao['tipo'], string> = {
+  imagem: 'Imagem',
+  video: 'Vídeo',
+  texto: 'Texto',
 };
 
 export const PublicacaoCard = ({
   publicacao,
+  estabelecimentoNome = '',
+  estabelecimentoCidade = '',
+  estabelecimentoCor = '#6366f1',
   aoCurtir,
   aoSalvar,
   aoComentar,
@@ -111,7 +113,7 @@ export const PublicacaoCard = ({
     const link = await aoCompartilhar?.(publicacao.id);
     if (link && navigator.share) {
       try {
-        await navigator.share({ title: publicacao.conteudo.slice(0, 50), url: link });
+        await navigator.share({ title: publicacao.legenda.slice(0, 50), url: link });
       } catch {
         navigator.clipboard.writeText(link);
       }
@@ -140,22 +142,26 @@ export const PublicacaoCard = ({
     setMostrarMenu(false);
   }, [aoExcluir, publicacao.id]);
 
-  const imagemPrincipal = obterPrimeiraImagem(publicacao);
-  const tempoRelativo = calcularTempoRelativo(publicacao.criadoEm);
+  const tempoRelativo = calcularTempoRelativo(publicacao.dataCriacao);
+  const estaCurtido = publicacao.usuarioCurtiu ?? false;
+  const estaSalvo = publicacao.usuarioSalvou ?? false;
+
+  // Mídia principal
+  const temMidia = publicacao.tipo !== 'texto' && publicacao.src;
 
   if (variante === 'compacto') {
     return (
       <article className={`publicacao-card publicacao-card--compacto ${className}`} data-testid={testId}>
         <div className="publicacao-card__midia-compacto">
-          {imagemPrincipal && <img src={imagemPrincipal} alt="" loading="lazy" />}
+          {temMidia && publicacao.src && <img src={publicacao.src} alt="" loading="lazy" />}
         </div>
         <div className="publicacao-card__conteudo-compacto">
-          <p className="publicacao-card__texto-compacto">{publicacao.conteudo}</p>
+          <p className="publicacao-card__texto-compacto">{publicacao.legenda}</p>
           <div className="publicacao-card__meta-compacto">
             <span className="publicacao-card__tempo">{tempoRelativo}</span>
             <span className="publicacao-card__stats">
-              <Icone nome={publicacao.estaCurtido ? 'coracao' : 'coracaoVazio'} tamanho={14} /> {publicacao.curtidas}
-              <Icone nome="mensagem" tamanho={14} /> {publicacao.comentarios}
+              <span dangerouslySetInnerHTML={{ __html: estaCurtido ? ICONES.coracao : ICONES.coracaoVazio }} className="icone" style={{ width: 14, height: 14 }} /> {publicacao.curtidas.length}
+              <span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 14, height: 14 }} /> {publicacao.comentarios.length}
             </span>
           </div>
         </div>
@@ -169,18 +175,19 @@ export const PublicacaoCard = ({
       <header className="publicacao-card__header">
         <button
           className="publicacao-card__autor"
-          onClick={() => aoClicarAutor?.(publicacao.autorId)}
+          onClick={() => aoClicarAutor?.(publicacao.estabelecimentoId)}
           data-testid="publicacao-autor"
         >
           <Avatar
-            src={publicacao.autorAvatar}
-            alt={publicacao.autorNome}
+            src=""
+            alt={estabelecimentoNome}
             tamanho="medio"
-            nome={publicacao.autorNome}
+            nome={estabelecimentoNome}
             data-testid="publicacao-avatar"
+            style={{ background: estabelecimentoCor } as React.CSSProperties}
           />
           <div className="publicacao-card__autor-info">
-            <strong className="publicacao-card__autor-nome">{publicacao.autorNome}</strong>
+            <strong className="publicacao-card__autor-nome">{estabelecimentoNome}</strong>
             <span className="publicacao-card__tempo">{tempoRelativo}</span>
           </div>
         </button>
@@ -188,7 +195,7 @@ export const PublicacaoCard = ({
         {mostrarModeracao && (
           <div className="publicacao-card__menu" ref={menuRef}>
             <BotaoIcone
-              icone={<Icone nome="mais" tamanho={20} />}
+              icone={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 20, height: 20 }} />}
               aoClicar={() => setMostrarMenu(!mostrarMenu)}
               aria-label="Mais opções"
               data-testid="publicacao-menu"
@@ -202,7 +209,7 @@ export const PublicacaoCard = ({
                   disabled={carregandoAcoes}
                   data-testid="publicacao-editar"
                 >
-                  <Icone nome="editar" tamanho={14} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.editar }} className="icone" style={{ width: 14, height: 14 }} />
                   Editar
                 </button>
                 <button
@@ -212,7 +219,7 @@ export const PublicacaoCard = ({
                   disabled={carregandoAcoes}
                   data-testid="publicacao-excluir"
                 >
-                  <Icone nome="lixeira" tamanho={14} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.lixeira }} className="icone" style={{ width: 14, height: 14 }} />
                   Excluir
                 </button>
                 <hr className="publicacao-card__dropdown-divisor" />
@@ -223,7 +230,7 @@ export const PublicacaoCard = ({
                   disabled={carregandoAcoes}
                   data-testid="publicacao-denunciar"
                 >
-                  <Icone nome="alerta" tamanho={14} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 14, height: 14 }} />
                   Denunciar
                 </button>
               </div>
@@ -234,40 +241,40 @@ export const PublicacaoCard = ({
 
       {/* Tipo badge */}
       <div className="publicacao-card__tipo">
-        <Chip icone={<Icone nome={ICONES_TIPO[publicacao.tipo]} tamanho={10} />}>
+        <Chip icone={<span dangerouslySetInnerHTML={{ __html: ICONES_TIPO[publicacao.tipo] }} className="icone" style={{ width: 10, height: 10 }} />}>
           {ROTULOS_TIPO[publicacao.tipo]}
         </Chip>
       </div>
 
       {/* Conteúdo */}
       <div className="publicacao-card__conteudo">
-        <p className="publicacao-card__texto">{publicacao.conteudo}</p>
+        <p className="publicacao-card__texto">{publicacao.legenda}</p>
 
-        {/* Mídias */}
-        {publicacao.midias && publicacao.midias.length > 0 && (
-          <div className="publicacao-card__midias" role="list" aria-label="Mídias da publicação">
-            {publicacao.midias.map((midia, index) => (
-              <figure key={midia.id || index} className="publicacao-card__midia-item" role="listitem">
-                {midia.tipo === 'video' ? (
-                  <video
-                    src={midia.src}
-                    poster={midia.thumbnail}
-                    controls
-                    preload="metadata"
-                    className="publicacao-card__video"
-                    data-testid={`publicacao-video-${index}`}
-                  />
-                ) : (
-                  <img
-                    src={midia.src}
-                    alt={midia.alt || `${publicacao.autorNome} - mídia ${index + 1}`}
-                    loading="lazy"
-                    className="publicacao-card__imagem"
-                    data-testid={`publicacao-imagem-${index}`}
-                  />
-                )}
-              </figure>
-            ))}
+        {/* Mídia */}
+        {temMidia && publicacao.src && (
+          <div className="publicacao-card__midias" role="list" aria-label="Mídia da publicação">
+            <figure className="publicacao-card__midia-item" role="listitem">
+              {publicacao.tipo === 'video' ? (
+                <video
+                  src={publicacao.src}
+                  controls
+                  preload="metadata"
+                  className="publicacao-card__video"
+                  data-testid="publicacao-video"
+                />
+              ) : (
+                <img
+                  src={publicacao.src}
+                  alt={`${estabelecimentoNome} - ${publicacao.tagServico || 'publicação'}`}
+                  loading="lazy"
+                  className="publicacao-card__imagem"
+                  data-testid="publicacao-imagem"
+                />
+              )}
+              {publicacao.tagServico && (
+                <figcaption className="publicacao-card__tag-servico">{publicacao.tagServico}</figcaption>
+              )}
+            </figure>
           </div>
         )}
       </div>
@@ -277,31 +284,31 @@ export const PublicacaoCard = ({
         <div className="publicacao-card__acoes-esquerda">
           <div className="publicacao-card__acao-item">
             <BotaoIcone
-              icone={<Icone nome={publicacao.estaCurtido ? 'coracao' : 'coracaoVazio'} tamanho={20} />}
+              icone={<span dangerouslySetInnerHTML={{ __html: estaCurtido ? ICONES.coracao : ICONES.coracaoVazio }} className="icone" style={{ width: 20, height: 20 }} />}
               aoClicar={handleCurtir}
-              variante={publicacao.estaCurtido ? 'primario' : 'fantasma'}
-              aria-label={publicacao.estaCurtido ? 'Descurtir' : 'Curtir'}
-              aria-pressed={publicacao.estaCurtido}
+              variante={estaCurtido ? 'primario' : 'fantasma'}
+              aria-label={estaCurtido ? 'Descurtir' : 'Curtir'}
+              aria-pressed={estaCurtido}
               desabilitado={carregandoAcoes}
               data-testid="publicacao-curtir"
             />
-            <span className="publicacao-card__contador">{publicacao.curtidas}</span>
+            <span className="publicacao-card__contador">{publicacao.curtidas.length}</span>
           </div>
 
           <div className="publicacao-card__acao-item">
             <BotaoIcone
-              icone={<Icone nome="mensagem" tamanho={20} />}
+              icone={<span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 20, height: 20 }} />}
               aoClicar={handleComentar}
               aria-label="Comentar"
               desabilitado={carregandoAcoes}
               data-testid="publicacao-comentar"
             />
-            <span className="publicacao-card__contador">{publicacao.comentarios}</span>
+            <span className="publicacao-card__contador">{publicacao.comentarios.length}</span>
           </div>
 
           <div className="publicacao-card__acao-item">
             <BotaoIcone
-              icone={<Icone nome="compartilhar" tamanho={20} />}
+              icone={<span dangerouslySetInnerHTML={{ __html: ICONES.compartilhar }} className="icone" style={{ width: 20, height: 20 }} />}
               aoClicar={handleCompartilhar}
               aria-label="Compartilhar"
               desabilitado={carregandoAcoes}
@@ -314,11 +321,11 @@ export const PublicacaoCard = ({
         <div className="publicacao-card__acoes-direita">
           <div className="publicacao-card__acao-item">
             <BotaoIcone
-              icone={<Icone nome={publicacao.estaSalvo ? 'salvar' : 'salvarVazio'} tamanho={20} />}
+              icone={<span dangerouslySetInnerHTML={{ __html: estaSalvo ? ICONES.salvar : ICONES.salvarVazio }} className="icone" style={{ width: 20, height: 20 }} />}
               aoClicar={handleSalvar}
-              variante={publicacao.estaSalvo ? 'primario' : 'fantasma'}
-              aria-label={publicacao.estaSalvo ? 'Remover dos salvos' : 'Salvar'}
-              aria-pressed={publicacao.estaSalvo}
+              variante={estaSalvo ? 'primario' : 'fantasma'}
+              aria-label={estaSalvo ? 'Remover dos salvos' : 'Salvar'}
+              aria-pressed={estaSalvo}
               desabilitado={carregandoAcoes}
               data-testid="publicacao-salvar"
             />

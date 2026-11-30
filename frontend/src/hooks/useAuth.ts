@@ -89,13 +89,12 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
     carregarUsuario();
   }, []); // Empty deps - run only once on mount. authService from Proxy is stable.
 
-  const login = useCallback(async (email: string, senha: string, _tipo: TipoUsuario) => {
-    void _tipo;
+  const login = useCallback(async (email: string, senha: string, tipo: TipoUsuario) => {
     setErro(null);
     setCarregando(true);
 
     try {
-      const resposta = await authService.login(email, senha);
+      const resposta = await authService.login(email, senha, tipo);
 
       if (resposta.sucesso && resposta.dados) {
         const sessao = resposta.dados as SessaoUsuario;

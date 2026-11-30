@@ -18,14 +18,14 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import './Login.css';
 
 type TipoAuth = 'cliente' | 'barbeiro' | 'admin';
 
 const Login = () => {
-  // @ts-ignore - debug global
+  // @ts-expect-error - debug global
   window.__LOGIN_RENDERED__ = true;
   console.log('🔥🔥🔥 [Login] COMPONENT RENDERING 🔥🔥🔥');
   const navigate = useNavigate();
@@ -112,9 +112,9 @@ const Login = () => {
                 <legend>Entrar como</legend>
                 <ChipGrupo
                   opcoes={[
-                    { valor: 'cliente', rotulo: '👤 Cliente', icone: <Icone nome="usuario" tamanho={18} /> },
-                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <Icone nome="tesoura" tamanho={18} /> },
-                    { valor: 'admin', rotulo: '⚙️ Admin', icone: <Icone nome="configuracoes" tamanho={18} /> },
+                    { valor: 'cliente', rotulo: 'Cliente', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 18, height: 18 }} /> },
+                    { valor: 'barbeiro', rotulo: 'Barbeiro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 18, height: 18 }} /> },
+                    { valor: 'admin', rotulo: 'Admin', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 18, height: 18 }} /> },
                   ]}
                   selecionados={[tipo]}
                   aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
@@ -152,7 +152,7 @@ const Login = () => {
 
                 {erro && (
                   <div className="login__erro" role="alert" data-testid="login-erro">
-                    <Icone nome="alerta" tamanho={18} /> {erro}
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 18, height: 18 }} /> {erro}
                   </div>
                 )}
 

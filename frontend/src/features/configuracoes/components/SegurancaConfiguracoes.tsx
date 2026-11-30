@@ -14,14 +14,14 @@ import {
   ErrorState,
   CheckboxToggle,
 } from '@/componentes';
-import type { ConfiguracoesSeguranca } from '../types';
+import type { ConfiguracaoSeguranca } from '../types';
 import { formatarDataRelativa } from '../rules';
 import './AbaSeguranca.css';
 
-interface AbaSegurancaProps {
-  seguranca: ConfiguracoesSeguranca | null;
+interface SegurancaConfiguracoesProps {
+  seguranca: ConfiguracaoSeguranca | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesSeguranca>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoSeguranca>) => Promise<void>;
   aoRevogarSessao: (sessaoId: string) => Promise<void>;
   aoRevogarTodasSessoes: () => Promise<void>;
   aoRemoverDispositivo: (dispositivoId: string) => Promise<void>;
@@ -30,7 +30,7 @@ interface AbaSegurancaProps {
   aoDesativar2FA: (senha: string) => Promise<void>;
 }
 
-export const AbaSeguranca = ({
+export const SegurancaConfiguracoes = ({
   seguranca,
   carregando,
   aoAtualizar,
@@ -40,7 +40,7 @@ export const AbaSeguranca = ({
   aoAlterarSenha,
   aoAtivar2FA,
   aoDesativar2FA,
-}: AbaSegurancaProps) => {
+}: SegurancaConfiguracoesProps) => {
   const [modalAlterarSenha, setModalAlterarSenha] = useState(false);
   const [modal2FA, setModal2FA] = useState<{ tipo: 'ativar' | 'desativar'; metodo?: 'app' | 'sms' | 'email' } | null>(null);
   const [senhaForm, setSenhaForm] = useState({ atual: '', nova: '', confirmar: '' });
@@ -48,7 +48,7 @@ export const AbaSeguranca = ({
   const [erroSenha, setErroSenha] = useState('');
   const [erro2FA, setErro2FA] = useState('');
 
-  const handleChange = useCallback(<K extends keyof ConfiguracoesSeguranca>(campo: K, valor: ConfiguracoesSeguranca[K]) => {
+  const handleChange = useCallback(<K extends keyof ConfiguracaoSeguranca>(campo: K, valor: ConfiguracaoSeguranca[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
 
@@ -318,7 +318,7 @@ export const AbaSeguranca = ({
             <CheckboxToggle
               rotulo="Alertas de login"
               descricao="Receber notificação quando houver novo login na conta"
-              verificado={seguranca.alertasLogin}
+              _verificado={seguranca.alertasLogin}
               aoAlterar={(v) => handleChange('alertasLogin', v)}
               desabilitado={carregando}
               data-testid="switch-alertas-login"
@@ -326,7 +326,7 @@ export const AbaSeguranca = ({
             <CheckboxToggle
               rotulo="Alertas de novos dispositivos"
               descricao="Notificar quando um novo dispositivo acessar a conta"
-              verificado={seguranca.alertasNovosDispositivos}
+              _verificado={seguranca.alertasNovosDispositivos}
               aoAlterar={(v) => handleChange('alertasNovosDispositivos', v)}
               desabilitado={carregando}
               data-testid="switch-alertas-novos-dispositivos"
@@ -531,4 +531,4 @@ export const AbaSeguranca = ({
   );
 };
 
-export default AbaSeguranca;
+export default SegurancaConfiguracoes;

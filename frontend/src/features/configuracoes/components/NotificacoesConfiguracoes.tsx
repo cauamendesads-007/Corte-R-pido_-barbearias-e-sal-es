@@ -11,21 +11,21 @@ import {
   Divisor,
   CampoTexto,
 } from '@/componentes';
-import type { ConfiguracoesNotificacoes } from '../types';
-import './AbaNotificacoes.css';
+import type { ConfiguracaoNotificacoes } from '../types';
+import './NotificacoesConfiguracoes.css';
 
-interface AbaNotificacoesProps {
-  notificacoes: ConfiguracoesNotificacoes | null;
+interface NotificacoesConfiguracoesProps {
+  notificacoes: ConfiguracaoNotificacoes | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesNotificacoes>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoNotificacoes>) => Promise<void>;
 }
 
-export const AbaNotificacoes = ({
+export const NotificacoesConfiguracoes = ({
   notificacoes,
   carregando,
   aoAtualizar,
-}: AbaNotificacoesProps) => {
-  const handleChange = useCallback(<K extends keyof ConfiguracoesNotificacoes>(campo: K, valor: ConfiguracoesNotificacoes[K]) => {
+}: NotificacoesConfiguracoesProps) => {
+  const handleChange = useCallback(<K extends keyof ConfiguracaoNotificacoes>(campo: K, valor: ConfiguracaoNotificacoes[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
 
@@ -36,8 +36,15 @@ export const AbaNotificacoes = ({
     if (carregando) return true;
     const masterKeys = ['pushAtivo', 'emailAtivo', 'smsAtivo'];
     if (masterKeys.includes(chave)) return false;
-    const masterKey = chave.replace('Ativo', '').toLowerCase() as keyof ConfiguracoesNotificacoes;
-    return !notificacoes[masterKey];
+    // Find the master key for this dependent switch
+    const pushPrefix = 'push';
+    const emailPrefix = 'email';
+    const smsPrefix = 'sms';
+
+    if (chave.startsWith(pushPrefix) && chave !== pushPrefix + 'Ativo') return !notificacoes.pushAtivo;
+    if (chave.startsWith(emailPrefix) && chave !== emailPrefix + 'Ativo') return !notificacoes.emailAtivo;
+    if (chave.startsWith(smsPrefix) && chave !== smsPrefix + 'Ativo') return !notificacoes.smsAtivo;
+    return false;
   };
 
   const secoes = [
@@ -98,8 +105,8 @@ export const AbaNotificacoes = ({
                 key={item.chave}
                 rotulo={item.rotulo}
                 descricao={item.descricao}
-                verificado={notificacoes[item.chave] as boolean}
-                aoAlterar={(v) => handleChange(item.chave, v as ConfiguracoesNotificacoes[typeof item.chave])}
+                _verificado={notificacoes[item.chave] as boolean}
+                aoAlterar={(v) => handleChange(item.chave, v as ConfiguracaoNotificacoes[typeof item.chave])}
                 desabilitado={isSwitchDisabled(item.chave)}
                 data-testid={`switch-${item.chave}`}
               />
@@ -161,4 +168,4 @@ export const AbaNotificacoes = ({
   );
 };
 
-export default AbaNotificacoes;
+export default NotificacoesConfiguracoes;

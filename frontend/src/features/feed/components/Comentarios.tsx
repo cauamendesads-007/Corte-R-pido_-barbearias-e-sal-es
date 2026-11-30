@@ -158,17 +158,17 @@ export const Comentarios = ({
                 data-testid={`comentario-${comentario.id}`}
               >
                 <Avatar
-                  src={comentario.autorAvatar}
-                  alt={comentario.autorNome}
+                  src={comentario.avatar}
+                  alt={comentario.nomeAutor}
                   tamanho="grande"
-                  nome={comentario.autorNome}
+                  nome={comentario.nomeAutor}
                   className="comentarios__item-avatar"
                 />
                 <div className="comentarios__item-conteudo">
                   <header className="comentarios__item-header">
-                    <strong className="comentarios__item-autor">{comentario.autorNome}</strong>
-                    <time className="comentarios__item-tempo" dateTime={new Date(comentario.criadoEm).toISOString()}>
-                      {calcularTempoRelativo(comentario.criadoEm)}
+                    <strong className="comentarios__item-autor">{comentario.nomeAutor}</strong>
+                    <time className="comentarios__item-tempo" dateTime={new Date(comentario.dataCriacao).toISOString()}>
+                      {calcularTempoRelativo(comentario.dataCriacao)}
                     </time>
                   </header>
                   <p className="comentarios__item-texto">{comentario.texto}</p>

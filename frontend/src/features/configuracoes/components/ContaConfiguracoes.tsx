@@ -15,15 +15,15 @@ import {
   Modal,
   Icone,
 } from '@/componentes';
-import type { ConfiguracoesConta, ConfiguracoesSeguranca } from '../types';
+import type { ConfiguracaoConta, ConfiguracaoSeguranca } from '../types';
 import { validarSenha, validarExclusaoConta, validarConfiguracoesConta } from '../rules';
-import './AbaConta.css';
+import './ContaConfiguracoes.css';
 
-interface AbaContaProps {
-  conta: ConfiguracoesConta | null;
-  seguranca: ConfiguracoesSeguranca | null;
+interface ContaConfiguracoesProps {
+  conta: ConfiguracaoConta | null;
+  seguranca: ConfiguracaoSeguranca | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesConta>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoConta>) => Promise<void>;
   aoAlterarSenha: (senhaAtual: string, novaSenha: string) => Promise<void>;
   aoAtivar2FA: (metodo: 'app' | 'sms' | 'email', codigo: string) => Promise<{ secret?: string; qrCode?: string } | void>;
   aoDesativar2FA: (senha: string) => Promise<void>;
@@ -31,7 +31,7 @@ interface AbaContaProps {
   aoExportarDados: () => Promise<Blob>;
 }
 
-export const AbaConta = ({
+export const ContaConfiguracoes = ({
   conta,
   seguranca,
   carregando,
@@ -41,8 +41,8 @@ export const AbaConta = ({
   aoDesativar2FA,
   aoExcluirConta,
   aoExportarDados,
-}: AbaContaProps) => {
-  const [dados, setDados] = useState<Partial<ConfiguracoesConta>>({});
+}: ContaConfiguracoesProps) => {
+  const [dados, setDados] = useState<Partial<ConfiguracaoConta>>({});
   const [erros, setErros] = useState<Record<string, string | null>>({});
   const [erroGeral, setErroGeral] = useState<string | null>(null);
 
@@ -65,8 +65,8 @@ export const AbaConta = ({
   const [senhaExcluir, setSenhaExcluir] = useState('');
   const [erroExcluir, setErroExcluir] = useState<string | null>(null);
 
-  const handleChange = useCallback((campo: keyof ConfiguracoesConta, valor: string) => {
-    setDados((prev) => ({ ...prev, [campo]: valor }));
+  const handleChange = useCallback((campo: keyof ConfiguracaoConta, valor: string) => {
+    setDados((prev: Partial<ConfiguracaoConta>) => ({ ...prev, [campo]: valor }));
     const erro = validarCampoIndividual(campo, valor);
     setErros((prev) => ({ ...prev, [campo]: erro }));
   }, []);
@@ -96,25 +96,25 @@ export const AbaConta = ({
   }, [dados, aoAtualizar]);
 
   // Senha
-  const handleSenhaChange = useCallback((campo: string, valor: string) => {
-    setSenhaDados((prev) => ({ ...prev, [campo]: valor }));
-    if (senhaTouched[campo]) {
-      const erro = validarSenhaCampo(campo, valor);
-      setSenhaErros((prev) => ({ ...prev, [campo]: erro }));
-    }
-  }, [senhaTouched]);
-
   const validarSenhaCampo = (campo: string, valor: string): string | null => {
     if (campo === 'novaSenha') {
       if (valor.length < 8) return 'Mínimo 8 caracteres';
       if (!/[A-Z]/.test(valor)) return 'Precisa de maiúscula';
       if (!/[a-z]/.test(valor)) return 'Precisa de minúscula';
       if (!/[0-9]/.test(valor)) return 'Precisa de número';
-      if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(valor)) return 'Precisa de caractere especial';
+      if (!/[!@#$%^&*()_+\-=][{};':"\\|,.<>/?]/.test(valor)) return 'Precisa de caractere especial';
     }
     if (campo === 'confirmarNovaSenha' && valor !== senhaDados.novaSenha) return 'Senhas não conferem';
     return null;
   };
+
+  const handleSenhaChange = useCallback((campo: string, valor: string) => {
+    setSenhaDados((prev) => ({ ...prev, [campo]: valor }));
+    if (senhaTouched[campo]) {
+      const erro = validarSenhaCampo(campo, valor);
+      setSenhaErros((prev) => ({ ...prev, [campo]: erro }));
+    }
+  }, [senhaTouched, validarSenhaCampo]);
 
   const handleSalvarSenha = useCallback(async () => {
     const erro = validarSenha(senhaDados.senhaAtual, senhaDados.novaSenha, senhaDados.confirmarNovaSenha);
@@ -336,4 +336,4 @@ export const AbaConta = ({
   );
 };
 
-export default AbaConta;
+export default ContaConfiguracoes;

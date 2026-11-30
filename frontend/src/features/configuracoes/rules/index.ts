@@ -66,7 +66,7 @@ export function validarConfiguracoesAparencia(dados: Partial<ConfiguracoesAparen
     return 'Tamanho de fonte inválido';
   }
 
-  if (dados.idioma !== undefined && !IDIOMAS_VALIDOS.includes(dados.idioma)) {
+  if (dados.idioma !== undefined && !IDIOMAS_VALIDOS.includes(dados.idioma as 'pt-BR' | 'en' | 'es')) {
     return 'Idioma inválido';
   }
 
@@ -152,7 +152,7 @@ export function validarSenha(senhaAtual: string, novaSenha: string, confirmarNov
   if (!/[A-Z]/.test(novaSenha)) return 'Nova senha deve conter pelo menos uma letra maiúscula';
   if (!/[a-z]/.test(novaSenha)) return 'Nova senha deve conter pelo menos uma letra minúscula';
   if (!/[0-9]/.test(novaSenha)) return 'Nova senha deve conter pelo menos um número';
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(novaSenha)) {
+  if (!/[!@#$%^&*()_+\-=][{};':"\\|,.<>/?]/.test(novaSenha)) {
     return 'Nova senha deve conter pelo menos um caractere especial';
   }
   if (novaSenha !== confirmarNovaSenha) return 'As senhas não conferem';

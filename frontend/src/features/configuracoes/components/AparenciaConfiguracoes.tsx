@@ -12,8 +12,8 @@ import {
   Divisor,
   CampoTexto,
 } from '@/componentes';
-import type { ConfiguracoesAparencia } from '../types';
-import './AbaAparencia.css';
+import type { ConfiguracaoAparencia } from '../types';
+import './AparenciaConfiguracoes.css';
 
 const TEMAS = [
   { valor: 'sistema', rotulo: 'Sistema', icone: 'monitor' },
@@ -44,18 +44,18 @@ const DIAS_SEMANA = [
   { valor: '6', rotulo: 'Sábado' },
 ];
 
-interface AbaAparenciaProps {
-  aparencia: ConfiguracoesAparencia | null;
+interface AparenciaConfiguracoesProps {
+  aparencia: ConfiguracaoAparencia | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesAparencia>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoAparencia>) => Promise<void>;
 }
 
-export const AbaAparencia = ({
+export const AparenciaConfiguracoes = ({
   aparencia,
   carregando,
   aoAtualizar,
-}: AbaAparenciaProps) => {
-  const handleChange = useCallback(<K extends keyof ConfiguracoesAparencia>(campo: K, valor: ConfiguracoesAparencia[K]) => {
+}: AparenciaConfiguracoesProps) => {
+  const handleChange = useCallback(<K extends keyof ConfiguracaoAparencia>(campo: K, valor: ConfiguracaoAparencia[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
 
@@ -118,7 +118,7 @@ export const AbaAparencia = ({
             <Select
               label="Tamanho da fonte"
               valor={aparencia.fonteTamanho}
-              aoAlterar={(valor) => handleChange('fonteTamanho', valor as ConfiguracoesAparencia['fonteTamanho'])}
+              aoAlterar={(valor) => handleChange('fonteTamanho', valor as ConfiguracaoAparencia['fonteTamanho'])}
               opcoes={TAMANHOS_FONTE}
               placeholder="Selecione"
               desabilitado={carregando}
@@ -128,7 +128,7 @@ export const AbaAparencia = ({
             <CheckboxToggle
               rotulo="Animações"
               descricao="Ativar transições e animações na interface"
-              verificado={aparencia.animacoes}
+              _verificado={aparencia.animacoes}
               aoAlterar={(v) => handleChange('animacoes', v)}
               desabilitado={carregando}
               data-testid="switch-animacoes"
@@ -137,7 +137,7 @@ export const AbaAparencia = ({
             <CheckboxToggle
               rotulo="Alto contraste"
               descricao="Aumenta o contraste para melhor legibilidade"
-              verificado={aparencia.altoContraste}
+              _verificado={aparencia.altoContraste}
               aoAlterar={(v) => handleChange('altoContraste', v)}
               desabilitado={carregando}
               data-testid="switch-alto-contraste"
@@ -146,7 +146,7 @@ export const AbaAparencia = ({
             <CheckboxToggle
               rotulo="Reduzir movimento"
               descricao="Desativa animações não essenciais (respeita preferência do sistema)"
-              verificado={aparencia.reduzirMovimento}
+              _verificado={aparencia.reduzirMovimento}
               aoAlterar={(v) => handleChange('reduzirMovimento', v)}
               desabilitado={carregando}
               data-testid="switch-reduzir-movimento"
@@ -168,7 +168,7 @@ export const AbaAparencia = ({
             <Select
               label="Idioma"
               valor={aparencia.idioma}
-              aoAlterar={(valor) => handleChange('idioma', valor as ConfiguracoesAparencia['idioma'])}
+              aoAlterar={(valor) => handleChange('idioma', valor as ConfiguracaoAparencia['idioma'])}
               opcoes={IDIOMAS}
               desabilitado={carregando}
               data-testid="select-idioma"
@@ -186,7 +186,7 @@ export const AbaAparencia = ({
             <Select
               label="Formato de hora"
               valor={aparencia.formatoHora}
-              aoAlterar={(valor) => handleChange('formatoHora', valor as ConfiguracoesAparencia['formatoHora'])}
+              aoAlterar={(valor) => handleChange('formatoHora', valor as ConfiguracaoAparencia['formatoHora'])}
               opcoes={FORMATOS_HORA}
               desabilitado={carregando}
               data-testid="select-formato-hora"
@@ -207,4 +207,4 @@ export const AbaAparencia = ({
   );
 };
 
-export default AbaAparencia;
+export default AparenciaConfiguracoes;
