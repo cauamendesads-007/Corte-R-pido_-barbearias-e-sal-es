@@ -87,9 +87,9 @@ export async function login(email: string, senha: string): Promise<ResultadoServ
       estabelecimentoId: result.dados.usuario.estabelecimentoId,
       nome: 'Usuário', // Backend doesn't return nome in login response
     };
-    return { sucesso: true, dados: sessao };
+    return { sucesso: true, dados: sessao } as ResultadoServico<SessaoUsuario>;
   }
-  return result as ResultadoServico<SessaoUsuario>;
+  return result as unknown as ResultadoServico<SessaoUsuario>;
 }
 
 export async function cadastrarCliente(dados: { nome: string; email: string; senha: string }): Promise<ResultadoServico<SessaoUsuario>> {
@@ -106,9 +106,9 @@ export async function cadastrarCliente(dados: { nome: string; email: string; sen
       estabelecimentoId: result.dados.usuario.estabelecimentoId,
       nome: dados.nome,
     };
-    return { sucesso: true, dados: sessao };
+    return { sucesso: true, dados: sessao } as ResultadoServico<SessaoUsuario>;
   }
-  return result as ResultadoServico<SessaoUsuario>;
+  return result as unknown as ResultadoServico<SessaoUsuario>;
 }
 
 export async function cadastrarProfissional(dados: {
@@ -144,7 +144,7 @@ export async function obterSessao(): Promise<ResultadoServico<SessaoUsuario | nu
       estabelecimentoId: result.dados.estabelecimentoId,
       nome: 'Usuário', // Backend doesn't return nome in /auth/me
     };
-    return { sucesso: true, dados: sessao };
+    return { sucesso: true, dados: sessao } as ResultadoServico<SessaoUsuario>;
   }
 
   // Token inválido, remove
