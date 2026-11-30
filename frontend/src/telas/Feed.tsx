@@ -72,7 +72,7 @@ const Feed = () => {
       }
 
       const primeiraMidia = midias[0];
-      const resposta = await api.feed.criar({
+      const resposta = await api.feed.criarPublicacao({
         estabelecimentoId: usuario?.estabelecimentoId || '',
         tipo: primeiraMidia?.tipo || 'texto',
         src: primeiraMidia?.src,

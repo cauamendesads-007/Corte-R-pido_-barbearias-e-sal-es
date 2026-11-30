@@ -11,7 +11,6 @@ import {
   BotaoPrimario,
   BotaoSecundario,
   Chip,
-  Icone,
   CampoTexto,
   Textarea,
   ToastProvider,
@@ -21,6 +20,7 @@ import {
 import { Galeria } from './Galeria';
 import { Avaliacoes } from './Avaliacoes';
 import { ServicosList } from './ServicosList';
+import { ICONES } from '@/constantes';
 import type { EstabelecimentoComputado, Servico, ItemGaleria, Avaliacao } from '../types';
 import './EstabelecimentoDetail.css';
 
@@ -55,6 +55,13 @@ interface EstabelecimentoDetailProps {
 
 const ABA_IDS = ['servicos', 'galeria', 'avaliacoes', 'sobre'] as const;
 type AbaId = typeof ABA_IDS[number];
+
+const ABA_ICONES: Record<AbaId, string> = {
+  servicos: 'tesoura',
+  galeria: 'foto',
+  avaliacoes: 'estrela',
+  sobre: 'info',
+} as const;
 
 export const EstabelecimentoDetail = ({
   estabelecimento,
@@ -133,7 +140,7 @@ export const EstabelecimentoDetail = ({
           <div className="estabelecimento-detail__header-overlay">
             <div className="estabelecimento-detail__header-conteudo">
               <div className="estabelecimento-detail__avatar" style={{ backgroundColor: est.tema.cor }}>
-                <Icone nome="tesoura" tamanho={32} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 32, height: 32 }} />
               </div>
               <div className="estabelecimento-detail__info">
                 <div className="estabelecimento-detail__header-linha">
@@ -144,15 +151,15 @@ export const EstabelecimentoDetail = ({
                 </div>
                 <div className="estabelecimento-detail__meta">
                   <span className="estabelecimento-detail__cidade">
-                    <Icone nome="localizacao" tamanho={16} /> {est.cidade}
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.localizacao }} className="icone" style={{ width: 16, height: 16 }} /> {est.cidade}
                   </span>
                   {distanciaKm && (
                     <span className="estabelecimento-detail__distancia">
-                      <Icone nome="mapa" tamanho={16} /> {distanciaKm} km
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.mapa }} className="icone" style={{ width: 16, height: 16 }} /> {distanciaKm} km
                     </span>
                   )}
                   <span className="estabelecimento-detail__avaliacao">
-                    <Icone nome="estrela" tamanho={16} />
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 16, height: 16 }} />
                     {avaliacaoMedia.toFixed(1)} ({totalAvaliacoes})
                   </span>
                   <span className={`estabelecimento-detail__status ${estaAberto ? 'aberto' : 'fechado'}`}>
@@ -165,7 +172,7 @@ export const EstabelecimentoDetail = ({
                 <Botao
                   aoClicar={handleSeguir}
                   carregando={carregandoAcoes}
-                  iconeEsquerda={<Icone nome={seguindo ? 'coracao' : 'coracaoVazio'} tamanho={18} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES[seguindo ? 'coracao' : 'coracaoVazio'] }} className="icone" style={{ width: 18, height: 18 }} />}
                   variante={seguindo ? 'primario' : 'fantasma'}
                   className="estabelecimento-detail__btn-seguir"
                   data-testid="estabelecimento-detail-seguir"
@@ -175,7 +182,7 @@ export const EstabelecimentoDetail = ({
                 {est.servicos.length > 0 && (
                   <BotaoPrimario
                     aoClicar={() => setModalFila({ aberto: true })}
-                    iconeEsquerda={<Icone nome="relogio" tamanho={18} />}
+                    iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 18, height: 18 }} />}
                     className="estabelecimento-detail__btn-fila"
                     data-testid="estabelecimento-detail-fila"
                   >
@@ -204,7 +211,7 @@ export const EstabelecimentoDetail = ({
                 className="estabelecimento-detail__aba-btn"
                 data-testid={`aba-${id}`}
               >
-                <Icone nome={id === 'servicos' ? 'tesoura' : id === 'galeria' ? 'foto' : id === 'avaliacoes' ? 'estrela' : 'info'} tamanho={16} className="estabelecimento-detail__aba-icone" aria-hidden="true" />
+                <span dangerouslySetInnerHTML={{ __html: ICONES[ABA_ICONES[id] as keyof typeof ICONES] }} className="estabelecimento-detail__aba-icone icone" style={{ width: 16, height: 16 }} aria-hidden="true" />
                 <span className="estabelecimento-detail__aba-rotulo">{id.charAt(0).toUpperCase() + id.slice(1)}</span>
               </Botao>
             ))}
@@ -254,21 +261,21 @@ export const EstabelecimentoDetail = ({
                     <p className="estabelecimento-detail__sobre-texto">{est.sobre || 'Nenhuma descrição disponível.'}</p>
                     <div className="estabelecimento-detail__info-adicionais">
                       <div className="estabelecimento-detail__info-item">
-                        <Icone nome="relogio" tamanho={18} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 18, height: 18 }} />
                         <div>
                           <span className="estabelecimento-detail__info-label">Horário</span>
                           <span className="estabelecimento-detail__info-valor">{est.horarioFuncionamento}</span>
                         </div>
                       </div>
                       <div className="estabelecimento-detail__info-item">
-                        <Icone nome="mapa" tamanho={18} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.mapa }} className="icone" style={{ width: 18, height: 18 }} />
                         <div>
                           <span className="estabelecimento-detail__info-label">Endereço</span>
                           <span className="estabelecimento-detail__info-valor">{est.endereco}, {est.cidade}</span>
                         </div>
                       </div>
                       <div className="estabelecimento-detail__info-item">
-                        <Icone nome="telefone" tamanho={18} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.telefone }} className="icone" style={{ width: 18, height: 18 }} />
                         <div>
                           <span className="estabelecimento-detail__info-label">WhatsApp</span>
                           <a href={`https://wa.me/${est.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="estabelecimento-detail__info-valor-link">
@@ -304,7 +311,7 @@ export const EstabelecimentoDetail = ({
                   className={`estabelecimento-detail__estrela ${notaAvaliacao >= n ? 'preenchida' : ''}`}
                   data-testid={`estrela-${n}`}
                 >
-                  <Icone nome={notaAvaliacao >= n ? 'estrela' : 'estrelaVazia'} tamanho={28} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES[notaAvaliacao >= n ? 'estrela' : 'estrelaVazia'] }} className="icone" style={{ width: 28, height: 28 }} />
                 </button>
               ))}
             </div>

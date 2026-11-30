@@ -14,14 +14,12 @@ import type {
   ConfiguracaoFinOps,
   PeriodoOrcamento,
   CategoriaCusto,
-  TipoCusto,
   StatusOrcamento,
 } from '../types';
 
 import {
   getFinOpsService,
   createFinOpsService,
-  resetFinOpsService,
 } from '../services';
 
 import {
@@ -29,8 +27,8 @@ import {
   obterCorStatus,
   formatarMoeda,
   CATEGORIAS_CUSTO,
-  TIPOS_CUSTO,
   PERIODOS_ORCAMENTO,
+  TIPOS_CUSTO,
 } from '../types';
 
 // ============================================
@@ -122,59 +120,62 @@ export function useFinOps(config?: Partial<ConfiguracaoFinOps>): UseFinOpsReturn
 
   // Centros de Custo
   const centrosCusto = useMemo(() => ({
-    listar: () => service.listar(),
-    obterPorId: (id: string) => service.obterPorId(id),
-    criar: (dados: Omit<CentroCusto, 'id' | 'criadoEm' | 'ativo'>) => service.criar(dados),
-    atualizar: (id: string, dados: Partial<CentroCusto>) => service.atualizar(id, dados),
-    remover: (id: string) => service.remover(id),
-    listarAtivos: () => service.listarAtivos(),
+    listar: () => service.listarCentrosCusto(),
+    obterPorId: (id: string) => service.obterCentroCustoPorId(id),
+    criar: (dados: Omit<CentroCusto, 'id' | 'criadoEm' | 'ativo'>) => service.criarCentroCusto(dados),
+    atualizar: (id: string, dados: Partial<CentroCusto>) => service.atualizarCentroCusto(id, dados),
+    remover: (id: string) => service.removerCentroCusto(id),
+    listarAtivos: () => service.listarCentrosCustoAtivos(),
   }), [service]);
 
   // Orçamentos
   const orcamentos = useMemo(() => ({
-    listar: () => service.listar(),
-    obterPorId: (id: string) => service.obterPorId(id),
-    listarPorCentro: (centroCustoId: string) => service.listarPorCentro(centroCustoId),
-    listarAtivos: () => service.listarAtivos(),
-    criar: (dados: Omit<Orcamento, 'id' | 'valorGasto' | 'valorProjetado' | 'criadoEm' | 'atualizadoEm'>) => service.criar(dados),
-    atualizar: (id: string, dados: Partial<Orcamento>) => service.atualizar(id, dados),
-    remover: (id: string) => service.remover(id),
-    recalcularGastos: () => service.recalcularGastos(service.listar()),
+    listar: () => service.listarOrcamentos(),
+    obterPorId: (id: string) => service.obterOrcamentoPorId(id),
+    listarPorCentro: (centroCustoId: string) => service.listarOrcamentosPorCentro(centroCustoId),
+    listarAtivos: () => service.listarOrcamentosAtivos(),
+    criar: (dados: Omit<Orcamento, 'id' | 'valorGasto' | 'valorProjetado' | 'criadoEm' | 'atualizadoEm'>) => service.criarOrcamento(dados),
+    atualizar: (id: string, dados: Partial<Orcamento>) => service.atualizarOrcamento(id, dados),
+    remover: (id: string) => service.removerOrcamento(id),
+    recalcularGastos: () => service.recalcularGastosOrcamentos(service.listarLancamentos()),
     obterStatus: (orcamento: Orcamento) => obterStatusOrcamento(orcamento.valorGasto, orcamento.valorLimite, orcamento.alertaPercentual),
     obterCorStatus: (status: StatusOrcamento) => obterCorStatus(status),
   }), [service]);
 
   // Lançamentos
   const lancamentos = useMemo(() => ({
-    listar: () => service.listar(),
-    obterPorId: (id: string) => service.obterPorId(id),
-    listarPorCentro: (centroCustoId: string) => service.listarPorCentro(centroCustoId),
-    listarPorOrcamento: (orcamentoId: string) => service.listarPorOrcamento(orcamentoId),
-    listarPorPeriodo: (inicio: string, fim: string) => service.listarPorPeriodo(inicio, fim),
-    listarPorCategoria: (categoria: CategoriaCusto) => service.listarPorCategoria(categoria),
-    criar: (dados: Omit<LancamentoCusto, 'id' | 'criadoEm' | 'atualizadoEm' | 'status'>) => service.criar(dados),
-    atualizar: (id: string, dados: Partial<LancamentoCusto>) => service.atualizar(id, dados),
-    remover: (id: string) => service.remover(id),
-    pagar: (id: string, dataPagamento?: string) => service.pagar(id, dataPagamento),
-    cancelar: (id: string) => service.cancelar(id),
+    listar: () => service.listarLancamentos(),
+    obterPorId: (id: string) => service.obterLancamentoPorId(id),
+    listarPorCentro: (centroCustoId: string) => service.listarLancamentosPorCentro(centroCustoId),
+    listarPorOrcamento: (orcamentoId: string) => service.listarLancamentosPorOrcamento(orcamentoId),
+    listarPorPeriodo: (inicio: string, fim: string) => service.listarLancamentosPorPeriodo(inicio, fim),
+    listarPorCategoria: (categoria: CategoriaCusto) => service.listarLancamentosPorCategoria(categoria),
+    criar: (dados: Omit<LancamentoCusto, 'id' | 'criadoEm' | 'atualizadoEm' | 'status'>) => service.criarLancamento(dados),
+    atualizar: (id: string, dados: Partial<LancamentoCusto>) => service.atualizarLancamento(id, dados),
+    remover: (id: string) => service.removerLancamento(id),
+    pagar: (id: string, dataPagamento?: string) => service.pagarLancamento(id, dataPagamento),
+    cancelar: (id: string) => service.cancelarLancamento(id),
   }), [service]);
 
   // Alertas
   const alertas = useMemo(() => ({
-    listar: () => service.listar(),
+    listar: () => service.listarAlertas(),
     listarNaoLidos: () => service.listarNaoLidos(),
     listarPorSeveridade: (severidade: AlertaFinanceiro['severidade']) => service.listarPorSeveridade(severidade),
     marcarComoLido: (id: string) => service.marcarComoLido(id),
     marcarComoReconhecido: (id: string) => service.marcarComoReconhecido(id),
     limparLidos: () => service.limparLidos(),
-    gerarAlertas: () => service.gerarAlertas(service.listarAtivos(), service.listar()),
+    gerarAlertas: () => service.gerarAlertas(
+      service.listarOrcamentosAtivos(),
+      service.listarLancamentos()
+    ),
     get contadorNaoLidos() { return service.listarNaoLidos().length; },
   }), [service]);
 
   // Relatórios
   const relatorios = useMemo(() => ({
     gerarMetricas: (periodoInicio: string, periodoFim: string) => service.gerarMetricas(periodoInicio, periodoFim),
-    gerarPrevisao: (centroCustoId: string, periodo?: PeriodoOrcamento) => service.gerarPrevisao(centroCustoId, periodo),
+    gerarPrevisao: (centroCustoId: string, periodo: PeriodoOrcamento = 'mensal') => service.gerarPrevisao(centroCustoId, periodo),
     exportarLancamentosCSV: () => service.exportarLancamentosCSV(),
     exportarOrcamentosCSV: () => service.exportarOrcamentosCSV(),
   }), [service]);

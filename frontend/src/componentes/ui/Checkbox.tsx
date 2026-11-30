@@ -4,7 +4,7 @@
  */
 
 import React, { forwardRef } from 'react';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import './Checkbox.css';
 
 interface CheckboxProps {
@@ -87,7 +87,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           {indeterminado ? (
             <span className="checkbox__indeterminado" />
           ) : isChecked ? (
-            <Icone nome="verificar" tamanho={16} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.verificar }} className="icone" style={{ width: 16, height: 16 }} />
           ) : null}
         </span>
         {(label || descricao) && (

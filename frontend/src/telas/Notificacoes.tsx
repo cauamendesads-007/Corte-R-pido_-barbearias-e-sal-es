@@ -14,28 +14,28 @@ import {
   Skeleton,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import { formatarTempoRelativo } from '@/utilitarios/formatar';
 import './Notificacoes.css';
 
 type TipoFiltro = 'todas' | 'agendamentos' | 'mensagens' | 'pagamentos' | 'administracao';
 
 const TIPOS_FILTRO: { valor: TipoFiltro; rotulo: string; icone: React.ReactNode }[] = [
-  { valor: 'todas', rotulo: 'Todas', icone: <Icone nome="sino" tamanho={16} /> },
-  { valor: 'agendamentos', rotulo: 'Agendamentos', icone: <Icone nome="calendario" tamanho={16} /> },
-  { valor: 'mensagens', rotulo: 'Mensagens', icone: <Icone nome="mensagem" tamanho={16} /> },
-  { valor: 'pagamentos', rotulo: 'Pagamentos', icone: <Icone nome="pix" tamanho={16} /> },
-  { valor: 'administracao', rotulo: 'Administração', icone: <Icone nome="configuracoes" tamanho={16} /> },
+  { valor: 'todas', rotulo: 'Todas', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.sino }} className="icone" style={{ width: 16, height: 16 }} /> },
+  { valor: 'agendamentos', rotulo: 'Agendamentos', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 16, height: 16 }} /> },
+  { valor: 'mensagens', rotulo: 'Mensagens', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 16, height: 16 }} /> },
+  { valor: 'pagamentos', rotulo: 'Pagamentos', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.pix }} className="icone" style={{ width: 16, height: 16 }} /> },
+  { valor: 'administracao', rotulo: 'Administração', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} /> },
 ];
 
 const ICONES_TIPO: Record<string, React.ReactNode> = {
-  agendamento: <Icone nome="calendario" tamanho={16} />,
-  reagendamento: <Icone nome="calendario" tamanho={16} />,
-  cancelamento: <Icone nome="xCirculo" tamanho={16} />,
-  mensagem: <Icone nome="mensagem" tamanho={16} />,
-  administracao: <Icone nome="configuracoes" tamanho={16} />,
-  pagamento: <Icone nome="pix" tamanho={16} />,
+  agendamento: <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 16, height: 16 }} />,
+  reagendamento: <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 16, height: 16 }} />,
+  cancelamento: <span dangerouslySetInnerHTML={{ __html: ICONES.xCirculo }} className="icone" style={{ width: 16, height: 16 }} />,
+  mensagem: <span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 16, height: 16 }} />,
+  administracao: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} />,
+  pagamento: <span dangerouslySetInnerHTML={{ __html: ICONES.pix }} className="icone" style={{ width: 16, height: 16 }} />,
 };
 
 const Notificacoes = () => {
@@ -146,7 +146,7 @@ const Notificacoes = () => {
           <div className="notificacoes__header-actions">
             {naoLidas > 0 && (
               <BotaoPrimario tamanho="pequeno" aoClicar={handleMarcarTodas} data-testid="btn-marcar-todas">
-                <Icone nome="check" tamanho={16} /> Marcar todas como lidas
+                <span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 16, height: 16 }} /> Marcar todas como lidas
               </BotaoPrimario>
             )}
           </div>
@@ -175,14 +175,14 @@ const Notificacoes = () => {
 
         {erro && (
           <div className="notificacoes__erro" role="alert">
-            <Icone nome="alerta" tamanho={18} /> {erro}
+            <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 18, height: 18 }} /> {erro}
             <Botao tamanho="pequeno" aoClicar={recarregar}>Tentar novamente</Botao>
           </div>
         )}
 
         {notificacoesFiltradas.length === 0 ? (
           <div className="notificacoes__vazio" role="status">
-            <span className="notificacoes__vazio-icone" aria-hidden="true"><Icone nome="sino" tamanho={48} /></span>
+            <span className="notificacoes__vazio-icone" aria-hidden="true"><span dangerouslySetInnerHTML={{ __html: ICONES.sino }} className="icone" style={{ width: 48, height: 48 }} /></span>
             <h2>Nenhuma notificação</h2>
             <p>
               {filtro !== 'todas'
@@ -201,7 +201,7 @@ const Notificacoes = () => {
                   data-testid={`notificacao-${notif.id}`}
                 >
                   <div className="notificacoes__item-icone">
-                    <span aria-hidden="true">{ICONES_TIPO[notif.tipo] || <Icone nome="sino" tamanho={16} />}</span>
+                    <span aria-hidden="true">{ICONES_TIPO[notif.tipo] || <span dangerouslySetInnerHTML={{ __html: ICONES.sino }} className="icone" style={{ width: 16, height: 16 }} />}</span>
                     {!notif.lida && <span className="notificacoes__item-dot" aria-hidden="true" />}
                   </div>
                   <div className="notificacoes__item-conteudo">
@@ -214,7 +214,7 @@ const Notificacoes = () => {
                     <p className="notificacoes__item-texto">{notif.texto}</p>
                     {notif.estabelecimentoId && (
                       <span className="notificacoes__item-estabelecimento">
-                        <Icone nome="localizacao" tamanho={14} /> Estabelecimento
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.localizacao }} className="icone" style={{ width: 14, height: 14 }} /> Estabelecimento
                       </span>
                     )}
                   </div>
@@ -223,7 +223,7 @@ const Notificacoes = () => {
                     onClick={(e) => handleExcluir(notif.id, e)}
                     aria-label="Excluir notificação"
                   >
-                    <Icone nome="x" tamanho={16} />
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" style={{ width: 16, height: 16 }} />
                   </button>
                 </li>
               ))}

@@ -18,8 +18,8 @@ import {
   Modal,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import { formatarMoeda, formatarDataCurta } from '@/utilitarios/formatar';
 import './Estabelecimento.css';
 
@@ -86,7 +86,7 @@ const Estabelecimento = () => {
       <ToastProvider>
         <Container variante="com-cabecalho" data-testid="estabelecimento-container">
           <div className="estabelecimento__erro" role="alert">
-            <span className="estabelecimento__erro-icone" aria-hidden="true"><Icone nome="alerta" tamanho={24} /></span>
+            <span className="estabelecimento__erro-icone" aria-hidden="true"><span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 24, height: 24 }} /></span>
             <h2>Estabelecimento não encontrado</h2>
             <p>Este estabelecimento não existe ou foi removido.</p>
             <BotaoPrimario aoClicar={() => navigate('/explorar')} data-testid="btn-voltar-explorar">
@@ -116,7 +116,7 @@ const Estabelecimento = () => {
               <p className="estabelecimento__categoria">
                 <Chip
                   variante="nicho"
-                  icone={<Icone nome="tesoura" tamanho={16} />}
+                  icone={<span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 16, height: 16 }} />}
                 >
                   {estabelecimento.nicho}
                 </Chip>
@@ -127,11 +127,11 @@ const Estabelecimento = () => {
                   <span className="estabelecimento__avaliacao-count">({estabelecimento.avaliacoes?.length || 0})</span>
                 </span>
                 <span className="estabelecimento__localizacao">
-                  <Icone nome="localizacao" tamanho={16} /> {estabelecimento.cidade}
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.localizacao }} className="icone" style={{ width: 16, height: 16 }} /> {estabelecimento.cidade}
                 </span>
                 <span className="estabelecimento__whatsapp">
                   <a href={`https://wa.me/${estabelecimento.whatsapp?.replace(/\D/g, '')}`} target="_blank" rel="noopener">
-                    <Icone nome="whatsapp" tamanho={16} /> Agendar
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.whatsapp }} className="icone" style={{ width: 16, height: 16 }} /> Agendar
                   </a>
                 </span>
               </div>
@@ -146,7 +146,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('servicos')}
             className={abaAtiva === 'servicos' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            <Icone nome="tesoura" tamanho={18} /> Serviços
+            <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 18, height: 18 }} /> Serviços
           </button>
           <button
             role="tab"
@@ -154,7 +154,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('galeria')}
             className={abaAtiva === 'galeria' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            <Icone nome="foto" tamanho={18} /> Galeria
+            <span dangerouslySetInnerHTML={{ __html: ICONES.foto }} className="icone" style={{ width: 18, height: 18 }} /> Galeria
           </button>
           <button
             role="tab"
@@ -162,7 +162,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('avaliacoes')}
             className={abaAtiva === 'avaliacoes' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            <Icone nome="estrela" tamanho={18} /> Avaliações
+            <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 18, height: 18 }} /> Avaliações
           </button>
           <button
             role="tab"
@@ -170,7 +170,7 @@ const Estabelecimento = () => {
             onClick={() => setAbaAtiva('info')}
             className={abaAtiva === 'info' ? 'estabelecimento__aba ativa' : 'estabelecimento__aba'}
           >
-            <Icone nome="info" tamanho={18} /> Informações
+            <span dangerouslySetInnerHTML={{ __html: ICONES.info }} className="icone" style={{ width: 18, height: 18 }} /> Informações
           </button>
         </nav>
 
@@ -190,14 +190,14 @@ const Estabelecimento = () => {
                         <span>{servico.duracaoMinutos} min</span>
                       </div>
                       <button className="estabelecimento__servico-btn" onClick={(e) => { e.stopPropagation(); handleAgendar(servico); }}>
-                        <Icone nome="setaDireita" tamanho={16} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 16, height: 16 }} />
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="estabelecimento__vazio">
-                  <Icone nome="tesoura" tamanho={32} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 32, height: 32 }} />
                   <p>Nenhum serviço cadastrado</p>
                 </div>
               )}
@@ -220,7 +220,7 @@ const Estabelecimento = () => {
                 </div>
               ) : (
                 <div className="estabelecimento__vazio">
-                  <Icone nome="foto" tamanho={32} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.foto }} className="icone" style={{ width: 32, height: 32 }} />
                   <p>Nenhuma foto na galeria</p>
                 </div>
               )}
@@ -255,7 +255,7 @@ const Estabelecimento = () => {
                 </div>
               ) : (
                 <div className="estabelecimento__vazio">
-                  <Icone nome="estrela" tamanho={32} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 32, height: 32 }} />
                   <p>Nenhuma avaliação ainda</p>
                 </div>
               )}
@@ -266,20 +266,20 @@ const Estabelecimento = () => {
             <section className="estabelecimento__secao" aria-label="Informações">
               <div className="estabelecimento__info-grid">
                 <article className="estabelecimento__info-card">
-                  <h3><Icone nome="info" tamanho={18} /> Sobre</h3>
+                  <h3><span dangerouslySetInnerHTML={{ __html: ICONES.info }} className="icone" style={{ width: 18, height: 18 }} /> Sobre</h3>
                   <p>{estabelecimento.sobre || 'Sem descrição disponível.'}</p>
                 </article>
                 <article className="estabelecimento__info-card">
-                  <h3><Icone nome="localizacao" tamanho={18} /> Endereço</h3>
+                  <h3><span dangerouslySetInnerHTML={{ __html: ICONES.localizacao }} className="icone" style={{ width: 18, height: 18 }} /> Endereço</h3>
                   <address>{estabelecimento.endereco}</address>
                   <p>{estabelecimento.cidade}</p>
                 </article>
                 <article className="estabelecimento__info-card">
-                  <h3><Icone nome="relogio" tamanho={18} /> Horário de Funcionamento</h3>
+                  <h3><span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 18, height: 18 }} /> Horário de Funcionamento</h3>
                   <p>{estabelecimento.horarioFuncionamento || 'Não informado'}</p>
                 </article>
                 <article className="estabelecimento__info-card">
-                  <h3><Icone nome="whatsapp" tamanho={18} /> Contato</h3>
+                  <h3><span dangerouslySetInnerHTML={{ __html: ICONES.whatsapp }} className="icone" style={{ width: 18, height: 18 }} /> Contato</h3>
                   <a href={`https://wa.me/${estabelecimento.whatsapp?.replace(/\D/g, '')}`} target="_blank" rel="noopener">
                     {estabelecimento.whatsapp}
                   </a>

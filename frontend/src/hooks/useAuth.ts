@@ -60,7 +60,7 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
           const usuarioParseado = JSON.parse(usuarioSalvo);
           // Verifica se token ainda é válido (simulado)
           console.log('[useAuth] calling validarToken...');
-          const resposta = await authService.validarToken(tokenSalvo);
+          const resposta = await authService.validarToken();
           console.log('[useAuth] validarToken response:', resposta);
           if (resposta.sucesso && resposta.dados) {
             // validarToken retorna SessaoUsuario, mescla com usuario salvo
@@ -102,20 +102,21 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
         try {
           const perfilResposta = await authService.obterSessao();
           if (perfilResposta.sucesso && perfilResposta.dados) {
-            localStorage.setItem(CHAVE_USUARIO, JSON.stringify(perfilResposta.dados));
-            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
-            setUsuario(perfilResposta.dados);
+            const usuarioCompleto = perfilResposta.dados as Usuario;
+            localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
+            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+            setUsuario(usuarioCompleto);
           } else {
-            // Fallback
+            // Fallback - create Usuario from SessaoUsuario
             const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
             localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
+            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
             setUsuario(usuarioCompleto);
           }
         } catch {
           const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
           localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-          localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
+          localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
           setUsuario(usuarioCompleto);
         }
         return { sucesso: true };
@@ -150,7 +151,6 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
         nome: dados.nome,
         email: dados.email,
         senha: dados.senha,
-        telefone: dados.telefone,
       });
 
       if (resposta.sucesso && resposta.dados) {
@@ -159,20 +159,21 @@ export const useAuth = (): EstadoAuth & AcoesAuth => {
         try {
           const perfilResposta = await authService.obterSessao();
           if (perfilResposta.sucesso && perfilResposta.dados) {
-            localStorage.setItem(CHAVE_USUARIO, JSON.stringify(perfilResposta.dados));
-            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
-            setUsuario(perfilResposta.dados);
+            const usuarioCompleto = perfilResposta.dados as Usuario;
+            localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
+            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
+            setUsuario(usuarioCompleto);
           } else {
-            // Fallback
+            // Fallback - create Usuario from SessaoUsuario
             const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
             localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-            localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
+            localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
             setUsuario(usuarioCompleto);
           }
         } catch {
-          const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracoesSalvas: [] } as Usuario;
+          const usuarioCompleto = { ...sessao, id: '', senha: '', confirmado: true, lembretesWhatsapp: true, seguindo: [], inspiracaoSalvas: [] } as Usuario;
           localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuarioCompleto));
-          localStorage.setItem(CHAVE_TOKEN, resposta.dados.token || 'mock-token-' + Date.now());
+          localStorage.setItem(CHAVE_TOKEN, 'mock-token-' + Date.now());
           setUsuario(usuarioCompleto);
         }
         return { sucesso: true };

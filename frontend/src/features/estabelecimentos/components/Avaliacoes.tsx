@@ -6,11 +6,11 @@
 import { useMemo } from 'react';
 import {
   BotaoSecundario,
-  Icone,
   Skeleton,
   EmptyState,
   Chip,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Avaliacao } from '../types';
 import './Avaliacoes.css';
 
@@ -96,7 +96,7 @@ export const Avaliacoes = ({
           <span className="avaliacoes__media-valor">{media.toFixed(1)}</span>
           <div className="avaliacoes__media-estrelas">
             {ESTRELAS.map((n) => (
-              <Icone key={n} nome={n <= Math.round(media) ? 'estrela' : 'estrelaVazia'} tamanho={18} />
+              <span key={n} dangerouslySetInnerHTML={{ __html: ICONES[n <= Math.round(media) ? 'estrela' : 'estrelaVazia'] }} className="icone" style={{ width: 18, height: 18 }} />
             ))}
           </div>
           <span className="avaliacoes__media-total">{total} avalia{total !== 1 ? 'ções' : 'ção'}</span>
@@ -104,7 +104,7 @@ export const Avaliacoes = ({
         <div className="avaliacoes__barras" role="img" aria-label={`Distribuição de notas: ${ESTRELAS.map(n => `${n} estrelas: ${porcentagem(n).toFixed(0)}%`).join(', ')}`}>
           {ESTRELAS.map((n) => (
             <div key={n} className="avaliacoes__barra">
-              <span className="avaliacoes__barra-nota">{n} <Icone nome="estrela" tamanho={12} /></span>
+              <span className="avaliacoes__barra-nota">{n} <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 12, height: 12 }} /></span>
               <div className="avaliacoes__barra-container">
                 <div
                   className="avaliacoes__barra-preenchimento"
@@ -123,7 +123,7 @@ export const Avaliacoes = ({
         {aoAvaliar && (
           <BotaoSecundario
             aoClicar={aoAvaliar}
-            iconeEsquerda={<Icone nome="estrela" tamanho={16} />}
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 16, height: 16 }} />}
             className="avaliacoes__btn-avaliar"
             data-testid="avaliacoes-btn-avaliar"
           >
@@ -159,7 +159,7 @@ export const Avaliacoes = ({
                   <div className="avaliacoes__item-meta">
                     <span className="avaliacoes__item-estrelas">
                       {ESTRELAS.map((n) => (
-                        <Icone key={n} nome={n <= avaliacao.estrelas ? 'estrela' : 'estrelaVazia'} tamanho={14} />
+                        <span key={n} dangerouslySetInnerHTML={{ __html: ICONES[n <= avaliacao.estrelas ? 'estrela' : 'estrelaVazia'] }} className="icone" style={{ width: 14, height: 14 }} />
                       ))}
                     </span>
                     <time className="avaliacoes__item-data" dateTime={avaliacao.data}>
@@ -172,7 +172,7 @@ export const Avaliacoes = ({
               {avaliacao.resposta && (
                 <div className="avaliacoes__item-resposta">
                   <div className="avaliacoes__item-resposta-header">
-                    <Icone nome="mensagem" tamanho={14} />
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 14, height: 14 }} />
                     <span className="avaliacoes__item-resposta-label">Resposta do estabelecimento</span>
                   </div>
                   <p className="avaliacoes__item-resposta-texto">{avaliacao.resposta}</p>

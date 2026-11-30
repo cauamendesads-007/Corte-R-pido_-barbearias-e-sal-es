@@ -13,8 +13,8 @@ import {
   BotaoPerigo,
   ChipStatus,
   Avatar,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { AgendamentoComputado } from '../types';
 import './AgendamentoCard.css';
 
@@ -95,7 +95,7 @@ export const AgendamentoCard = ({
         {/* Data/Hora */}
         <div className="agendamento-card__data-hora">
           <div className="agendamento-card__data">
-            <Icone nome="calendario" tamanho={16} aria-hidden="true" />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 16, height: 16 }} aria-hidden="true" />
             <span>
               {new Date(`${ag.dia}T00:00:00`).toLocaleDateString('pt-BR', {
                 weekday: 'short',
@@ -107,7 +107,7 @@ export const AgendamentoCard = ({
             </span>
           </div>
           <div className="agendamento-card__horario">
-            <Icone nome="relogio" tamanho={16} aria-hidden="true" />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 16, height: 16 }} aria-hidden="true" />
             <span>{ag.horario}</span>
             <span className="agendamento-card__duracao">({duracaoTotal} min)</span>
           </div>
@@ -128,7 +128,7 @@ export const AgendamentoCard = ({
               {podeReagendar && onReagendar && (
                 <BotaoSecundario
                   tamanho="pequeno"
-                  iconeEsquerda={<Icone nome="calendario" tamanho={14} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 14, height: 14 }} />}
                   aoClicar={() => onReagendar?.(ag.id)}
                   data-testid={`agendamento-reagendar-${ag.id}`}
                 >
@@ -139,7 +139,7 @@ export const AgendamentoCard = ({
               {podeCancelar && onCancelar && (
                 <BotaoPerigo
                   tamanho="pequeno"
-                  iconeEsquerda={<Icone nome="x" tamanho={14} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" style={{ width: 14, height: 14 }} />}
                   aoClicar={() => onCancelar?.(ag.id)}
                   data-testid={`agendamento-cancelar-${ag.id}`}
                 >
@@ -153,7 +153,7 @@ export const AgendamentoCard = ({
                   aoClicar={() => onAvaliar?.(ag.id)}
                   data-testid={`agendamento-avaliar-${ag.id}`}
                 >
-                  <Icone nome="estrela" tamanho={14} aria-hidden="true" />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 14, height: 14 }} aria-hidden="true" />
                   Avaliar
                 </BotaoSecundario>
               )}
@@ -165,7 +165,7 @@ export const AgendamentoCard = ({
               {podeConfirmar && onConfirmar && (
                 <BotaoPrimario
                   tamanho="pequeno"
-                  iconeEsquerda={<Icone nome="verificarCirculo" tamanho={14} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.verificarCirculo }} className="icone" style={{ width: 14, height: 14 }} />}
                   aoClicar={() => onConfirmar?.(ag.id)}
                   data-testid={`agendamento-confirmar-${ag.id}`}
                 >

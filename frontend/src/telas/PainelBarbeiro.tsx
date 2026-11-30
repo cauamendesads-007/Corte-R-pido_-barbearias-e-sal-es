@@ -24,8 +24,8 @@ import {
   ToastProvider,
   useGlobalToast,
   Skeleton,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import './PainelBarbeiro.css';
 
 type AbaPainel = 'visao' | 'agenda' | 'servicos' | 'fila' | 'galeria' | 'configuracoes';
@@ -101,12 +101,12 @@ const PainelBarbeiro = () => {
   };
 
   const abas = [
-    { id: 'visao', rotulo: 'Visão geral', icone: <Icone nome="painel" tamanho={18} /> },
-    { id: 'agenda', rotulo: 'Agenda', icone: <Icone nome="calendario" tamanho={18} />, contador: agendamentosHoje.length },
-    { id: 'servicos', rotulo: 'Serviços', icone: <Icone nome="tesoura" tamanho={18} />, contador: servicos.length },
-    { id: 'fila', rotulo: 'Fila', icone: <Icone nome="fila" tamanho={18} />, contador: filaAtual },
-    { id: 'galeria', rotulo: 'Galeria', icone: <Icone nome="foto" tamanho={18} /> },
-    { id: 'configuracoes', rotulo: 'Configurações', icone: <Icone nome="configuracoes" tamanho={18} /> },
+    { id: 'visao', rotulo: 'Visão geral', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.painel }} className="icone" style={{ width: 18, height: 18 }} /> },
+    { id: 'agenda', rotulo: 'Agenda', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 18, height: 18 }} />, contador: agendamentosHoje.length },
+    { id: 'servicos', rotulo: 'Serviços', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 18, height: 18 }} />, contador: servicos.length },
+    { id: 'fila', rotulo: 'Fila', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.fila }} className="icone" style={{ width: 18, height: 18 }} />, contador: filaAtual },
+    { id: 'galeria', rotulo: 'Galeria', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.foto }} className="icone" style={{ width: 18, height: 18 }} /> },
+    { id: 'configuracoes', rotulo: 'Configurações', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 18, height: 18 }} /> },
   ];
 
   if (!usuario || usuario.papel !== 'barbeiro') {
@@ -131,7 +131,7 @@ const PainelBarbeiro = () => {
           </div>
           <div className="painel__acoes">
             <BotaoIcone
-              icone={<Icone nome="sino" tamanho={20} />}
+              icone={<span dangerouslySetInnerHTML={{ __html: ICONES.sino }} className="icone" style={{ width: 20, height: 20 }} />}
               variante="fantasma"
               aoClicar={() => window.location.href = '/notificacoes'}
               ariaLabel="Notificações"
@@ -151,7 +151,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-primaria-transparente)', color: 'var(--cor-primaria)' }}>
-                  <Icone nome="calendario" tamanho={20} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 20, height: 20 }} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{agendamentosHoje.length}</p>
@@ -162,7 +162,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-sucesso-transparente)', color: 'var(--cor-sucesso)' }}>
-                  <Icone nome="verificarCirculo" tamanho={20} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.verificarCirculo }} className="icone" style={{ width: 20, height: 20 }} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{agendamentosConfirmados.length}</p>
@@ -173,7 +173,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-aviso-transparente)', color: 'var(--cor-aviso)' }}>
-                  <Icone nome="relogio" tamanho={20} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 20, height: 20 }} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{agendamentosPendentes.length}</p>
@@ -184,7 +184,7 @@ const PainelBarbeiro = () => {
             <Cartao className="painel__metrica">
               <CartaoCorpo>
                 <div className="painel__metrica-icone" style={{ background: 'var(--cor-primaria-transparente)', color: 'var(--cor-primaria)' }}>
-                  <Icone nome="usuarios" tamanho={20} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.usuarios }} className="icone" style={{ width: 20, height: 20 }} />
                 </div>
                 <div>
                   <p className="painel__metrica-valor">{filaAtual}</p>
@@ -294,14 +294,14 @@ const PainelBarbeiro = () => {
                     <span className={`painel__status-${agendamento.statusPagamento}`}>
                       {agendamento.statusPagamento === 'pago' ? '✓ Pago' : agendamento.statusPagamento === 'aguardando_pix' ? '⏳ Aguardando Pix' : '💰 No local'}
                     </span>
-                    <BotaoIcone icone={<Icone nome="x" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
+                    <BotaoIcone icone={<span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" style={{ width: 16, height: 16 }} />} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
                   </div>
                 </div>
               ))}
             </div>
           ) : (
             <div className="painel__vazio">
-              <div className="painel__vazio-icone"><Icone nome="calendario" tamanho={48} /></div>
+              <div className="painel__vazio-icone"><span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 48, height: 48 }} /></div>
               <h3>Nenhum agendamento</h3>
               <p>{filtros.status ? 'Nenhum agendamento com este status.' : 'Agendamentos aparecerão aqui.'}</p>
             </div>
@@ -327,8 +327,8 @@ const PainelBarbeiro = () => {
                   <span>{servico.duracaoMinutos} min</span>
                 </div>
                 <div className="painel__servico-acoes">
-                  <BotaoIcone icone={<Icone nome="editar" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => handleAbrirModalServico(servico)} ariaLabel="Editar" />
-                  <BotaoIcone icone={<Icone nome="lixeira" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => { if (window.confirm('Excluir este serviço?')) handleExcluirServico(servico.id); }} ariaLabel="Excluir" />
+                  <BotaoIcone icone={<span dangerouslySetInnerHTML={{ __html: ICONES.editar }} className="icone" style={{ width: 16, height: 16 }} />} variante="fantasma" tamanho="pequeno" aoClicar={() => handleAbrirModalServico(servico)} ariaLabel="Editar" />
+                  <BotaoIcone icone={<span dangerouslySetInnerHTML={{ __html: ICONES.lixeira }} className="icone" style={{ width: 16, height: 16 }} />} variante="fantasma" tamanho="pequeno" aoClicar={() => { if (window.confirm('Excluir este serviço?')) handleExcluirServico(servico.id); }} ariaLabel="Excluir" />
                 </div>
               </div>
             ))}
@@ -336,7 +336,7 @@ const PainelBarbeiro = () => {
 
           {servicos.length === 0 && (
             <div className="painel__vazio">
-              <div className="painel__vazio-icone"><Icone nome="tesoura" tamanho={48} /></div>
+              <div className="painel__vazio-icone"><span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 48, height: 48 }} /></div>
               <h3>Nenhum serviço cadastrado</h3>
               <p>Adicione seus serviços para que clientes possam agendar.</p>
               <BotaoPrimario aoClicar={() => handleAbrirModalServico()}>Criar primeiro serviço</BotaoPrimario>
@@ -382,7 +382,7 @@ const PainelBarbeiro = () => {
                     <span className={`painel__status-${agendamento.statusPagamento}`}>
                       {agendamento.statusPagamento === 'pago' ? '✓ Em atendimento' : '⏳ Aguardando'}
                     </span>
-                    <BotaoIcone icone={<Icone nome="x" tamanho={16} />} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
+                    <BotaoIcone icone={<span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" style={{ width: 16, height: 16 }} />} variante="fantasma" tamanho="pequeno" aoClicar={() => cancelar(agendamento.id)} ariaLabel="Cancelar" />
                   </div>
                 </div>
               ))}
@@ -396,7 +396,7 @@ const PainelBarbeiro = () => {
             <BotaoPrimario>Adicionar foto/vídeo</BotaoPrimario>
           </div>
           <div className="painel__vazio">
-            <div className="painel__vazio-icone"><Icone nome="foto" tamanho={48} /></div>
+            <div className="painel__vazio-icone"><span dangerouslySetInnerHTML={{ __html: ICONES.foto }} className="icone" style={{ width: 48, height: 48 }} /></div>
             <h3>Galeria vazia</h3>
             <p>Adicione fotos dos seus cortes para atrair mais clientes.</p>
           </div>

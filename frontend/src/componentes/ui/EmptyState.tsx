@@ -3,13 +3,13 @@
  * WCAG 2.2 AA, preserva visual escuro, micro-interações.
  */
 
-import { Icone } from './Icone';
 import { BotaoPrimario, BotaoSecundario } from './Botao';
+import { ICONES } from '@/constantes';
 import './EmptyState.css';
 
 export interface EmptyStateProps {
   /** Ícone (chave de ICONES) */
-  icone: string;
+  icone: keyof typeof ICONES;
   /** Título principal */
   titulo: string;
   /** Mensagem descritiva */
@@ -44,7 +44,7 @@ export const EmptyState = ({
     <div className={`empty-state ${className}`} data-testid={testId} role="status" aria-live="polite">
       <div className="empty-state__container">
         <div className="empty-state__icone" aria-hidden="true">
-          <Icone nome={icone as any} tamanho={64} cor="var(--cor-texto-secundario)" />
+          <span dangerouslySetInnerHTML={{ __html: ICONES[icone] }} className="icone" style={{ width: 64, height: 64 }} />
         </div>
         <h2 className="empty-state__titulo">{titulo}</h2>
         <p className="empty-state__mensagem">{mensagem}</p>

@@ -19,10 +19,8 @@ import type {
   AssinaturaEstabelecimento,
   ResultadoServico,
   NichoEstabelecimento,
-  StatusEstabelecimento,
   StatusAgendamento,
   Comentario,
-  TipoLayout,
 } from '@/tipos';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';

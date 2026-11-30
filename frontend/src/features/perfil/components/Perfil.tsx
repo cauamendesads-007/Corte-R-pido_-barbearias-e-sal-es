@@ -15,8 +15,8 @@ import {
   BotaoSecundario,
   Avatar,
   ToastProvider,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import { AbasPerfil } from './AbasPerfil';
 import { VisaoPerfil } from './VisaoPerfil';
 import { AgendamentosPerfil } from './AgendamentosPerfil';
@@ -304,7 +304,7 @@ export const Perfil = () => {
             />
             {editando && (
               <label className="perfil__avatar-editar">
-                <Icone nome="camera" tamanho={20} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.camera }} className="icone" style={{ width: 20, height: 20 }} />
                 <input
                   type="file"
                   accept="image/*"

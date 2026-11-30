@@ -20,7 +20,7 @@ const TAMANHO_MAXIMO_PUBLICACAO = 2000;
 const TAMANHO_MINIMO_PUBLICACAO = 1;
 const TAMANHO_MAXIMO_COMENTARIO = 1000;
 const TAMANHO_MAXIMO_INSPIRACAO = 500;
-const TIPOS_VALIDOS: PublicacaoTipo[] = ['corte', 'barba', 'combo', 'inspiracao', 'dica', 'outro'];
+const TIPOS_VALIDOS: PublicacaoTipo[] = ['imagem', 'video', 'texto'];
 const CATEGORIAS_INSPIRACAO: InspiracaoCategoria[] = ['classico', 'moderno', 'degrade', 'barba', 'colorido', 'infantil', 'outro'];
 const PESO_RECENCIA = 0.4;
 const PESO_POPULARIDADE = 0.35;
@@ -108,10 +108,10 @@ export function computarScoreRecomendacao(
   publicacao: Publicacao,
   agora: Date = new Date()
 ): number {
-  const idadeHoras = (agora.getTime() - new Date(publicacao.criadoEm).getTime()) / (1000 * 60 * 60);
+  const idadeHoras = (agora.getTime() - publicacao.dataCriacao) / (1000 * 60 * 60);
   const recencia = Math.max(0, 1 - idadeHoras / (24 * 7)); // Decai em 1 semana
-  const popularidade = Math.min(1, (publicacao.curtidas + publicacao.comentarios * 2) / 100);
-  const relevancia = publicacao.estaSalvo ? 1 : publicacao.autorSeguido ? 0.7 : 0.3;
+  const popularidade = Math.min(1, (publicacao.curtidas.length + publicacao.comentarios.length * 2) / 100);
+  const relevancia = publicacao.usuarioSalvou ? 1 : 0.3; // Simplificado - não temos autorSeguido
 
   return (
     recencia * PESO_RECENCIA +
@@ -130,9 +130,9 @@ export function ordenarPublicacoes(
   const copia = [...publicacoes];
   switch (ordenacao) {
     case 'recentes':
-      return copia.sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime());
+      return copia.sort((a, b) => b.dataCriacao - a.dataCriacao);
     case 'populares':
-      return copia.sort((a, b) => (b.curtidas + b.comentarios * 2) - (a.curtidas + a.comentarios * 2));
+      return copia.sort((a, b) => (b.curtidas.length + b.comentarios.length * 2) - (a.curtidas.length + a.comentarios.length * 2));
     case 'relevantes':
       return copia.sort((a, b) => computarScoreRecomendacao(b) - computarScoreRecomendacao(a));
     default:
@@ -149,16 +149,13 @@ export function filtrarPublicacoes(
 ): Publicacao[] {
   return publicacoes.filter((p) => {
     if (filtros.tipo && p.tipo !== filtros.tipo) return false;
-    if (filtros.autorId && p.autorId !== filtros.autorId) return false;
-    if (filtros.salvos && !p.estaSalvo) return false;
-    if (filtros.seguidos && !p.autorSeguido) return false;
-    if (filtros.dataInicio && new Date(p.criadoEm) < new Date(filtros.dataInicio)) return false;
-    if (filtros.dataFim && new Date(p.criadoEm) > new Date(filtros.dataFim)) return false;
+    if (filtros.salvos && !p.usuarioSalvou) return false;
+    if (filtros.seguidos) return false; // Não temos autorSeguido no tipo
     if (filtros.busca) {
       const termo = filtros.busca.toLowerCase();
-      const conteudo = p.conteudo.toLowerCase();
-      const autor = p.autorNome?.toLowerCase() || '';
-      if (!conteudo.includes(termo) && !autor.includes(termo)) return false;
+      const legenda = p.legenda.toLowerCase();
+      // Não temos autorNome no tipo, então só buscamos na legenda
+      if (!legenda.includes(termo)) return false;
     }
     return true;
   });
@@ -178,7 +175,7 @@ export function gerarRecomendacoes(
   const comScore = candidatas.map((p) => ({
     publicacao: p,
     score: computarScoreRecomendacao(p),
-    motivo: autoresSeguidos.has(p.autorId) ? 'autor_seguido' : 'popular' as const,
+    motivo: autoresSeguidos.has(p.estabelecimentoId) ? 'autor_seguido' : 'popular' as const,
   }));
 
   return comScore
@@ -186,10 +183,9 @@ export function gerarRecomendacoes(
     .slice(0, limite)
     .map(({ publicacao, score, motivo }) => ({
       id: `rec-${publicacao.id}`,
-      tipo: 'publicacao' as const,
-      itemId: publicacao.id,
-      score,
+      estabelecimentoId: publicacao.estabelecimentoId,
       motivo,
+      pontuacao: score,
     }));
 }
 
@@ -198,7 +194,7 @@ export function gerarRecomendacoes(
  */
 export function agruparPorData(publicacoes: Publicacao[]): Record<string, Publicacao[]> {
   return publicacoes.reduce((acc, p) => {
-    const data = new Date(p.criadoEm).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const data = new Date(p.dataCriacao).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
     if (!acc[data]) acc[data] = [];
     acc[data].push(p);
     return acc;
@@ -255,14 +251,14 @@ export function sanitizarConteudo(conteudo: string): string {
  * Verifica se publicação é de vídeo.
  */
 export function ehVideo(publicacao: Publicacao): boolean {
-  return publicacao.midias?.some((m) => m.tipo === 'video') ?? false;
+  return publicacao.tipo === 'video';
 }
 
 /**
  * Obtém primeira imagem da publicação para preview.
  */
 export function obterPrimeiraImagem(publicacao: Publicacao): string | null {
-  return publicacao.midias?.find((m) => m.tipo === 'imagem')?.src ?? null;
+  return publicacao.tipo === 'imagem' ? publicacao.src ?? null : null;
 }
 
 /**

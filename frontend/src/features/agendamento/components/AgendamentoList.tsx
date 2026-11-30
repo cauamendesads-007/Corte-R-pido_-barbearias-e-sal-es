@@ -8,12 +8,12 @@ import {
   Cartao,
   CartaoCorpo,
   BotaoSecundario,
-  Icone,
   Skeleton,
   EmptyState,
   ErrorState,
 } from '@/componentes';
 import { AgendamentoCard } from './AgendamentoCard';
+import { ICONES } from '@/constantes';
 import type { AgendamentoComputado, AgendamentoFiltros } from '../types';
 import { agruparPorStatus, obterStatusTexto } from '../rules';
 import './AgendamentoList.css';
@@ -137,7 +137,7 @@ export const AgendamentoList = ({
           titulo: 'Nenhum resultado',
           mensagem: 'Nenhum agendamento encontrado com os filtros atuais.',
           acao: aoCarregarMais ? { rotulo: 'Limpar filtros', aoClicar: aoCarregarMais } : undefined,
-          icone: 'filtro',
+          icone: 'filtro' as keyof typeof ICONES,
         }
       : {
           titulo: 'Nenhum agendamento',
@@ -145,7 +145,7 @@ export const AgendamentoList = ({
             ? 'Você ainda não tem horários marcados. Que tal agendar seu primeiro corte?'
             : 'Nenhum agendamento neste período.',
           acao: variante === 'cliente' && aoCarregarMais ? { rotulo: 'Agendar agora', aoClicar: aoCarregarMais } : undefined,
-          icone: 'calendario',
+          icone: 'calendario' as keyof typeof ICONES,
         };
 
     return (
@@ -205,7 +205,7 @@ export const AgendamentoList = ({
         <div className="agendamento-list__carregar-mais">
           <BotaoSecundario
             aoClicar={aoCarregarMais}
-            iconeEsquerda={<Icone nome="setaBaixo" tamanho={16} />}
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaBaixo }} className="icone" style={{ width: 16, height: 16 }} />}
             data-testid="agendamento-list-carregar-mais"
           >
             Carregar mais

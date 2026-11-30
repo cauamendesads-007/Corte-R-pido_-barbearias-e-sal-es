@@ -14,13 +14,13 @@ import {
   CampoTexto,
   Textarea,
   Chip,
-  Icone,
   ToastProvider,
   Modal,
   Skeleton,
   EmptyState,
   Select,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Estabelecimento, Servico, ItemGaleria, Avaliacao, ServicoInput, GaleriaItemInput, TemaInput, ConfiguracaoPixInput, MensagensAutomaticasInput, TipoLayout } from '../types';
 import type { TipoMidia } from '@/tipos';
 import './EstabelecimentoGestao.css';
@@ -61,7 +61,7 @@ const ABAS = [
   { id: 'pix', rotulo: 'Pix', icone: 'pix' },
   { id: 'mensagens', rotulo: 'Mensagens', icone: 'mensagem' },
   { id: 'servicos', rotulo: 'Serviços', icone: 'tesoura' },
-  { id: 'galeria', rotulo: 'Galeria', icone: 'imagem' },
+  { id: 'galeria', rotulo: 'Galeria', icone: 'foto' },
   { id: 'avaliacoes', rotulo: 'Avaliações', icone: 'estrela' },
 ] as const;
 
@@ -217,7 +217,7 @@ export const EstabelecimentoGestao = ({
                 />
               ) : (
                 <div className="estabelecimento-gestao__avatar-placeholder">
-                  <Icone nome="tesoura" tamanho={32} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 32, height: 32 }} />
                 </div>
               )}
             </div>
@@ -249,7 +249,7 @@ export const EstabelecimentoGestao = ({
               className="estabelecimento-gestao__aba-btn"
               data-testid={`aba-${aba.id}`}
             >
-              <Icone nome={aba.icone as any} tamanho={16} className="estabelecimento-gestao__aba-icone" aria-hidden="true" />
+              <span dangerouslySetInnerHTML={{ __html: ICONES[aba.icone] }} className="estabelecimento-gestao__aba-icone icone" style={{ width: 16, height: 16 }} aria-hidden="true" />
               <span className="estabelecimento-gestao__aba-rotulo">{aba.rotulo}</span>
             </Botao>
           ))}
@@ -620,7 +620,7 @@ function ServicosGestao({
     <div className="estabelecimento-gestao__servicos">
       <div className="estabelecimento-gestao__secao-header">
         <h2 className="estabelecimento-gestao__secao-titulo">Serviços</h2>
-        <BotaoPrimario aoClicar={aoAbrirModal} iconeEsquerda={<Icone nome="mais" tamanho={16} />} data-testid="servicos-novo">
+        <BotaoPrimario aoClicar={aoAbrirModal} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />} data-testid="servicos-novo">
           Novo serviço
         </BotaoPrimario>
       </div>
@@ -641,10 +641,10 @@ function ServicosGestao({
                 </div>
               </div>
               <div className="estabelecimento-gestao__servico-acoes">
-                <BotaoSecundario tamanho="pequeno" aoClicar={() => aoEditar(servico)} iconeEsquerda={<Icone nome="editar" tamanho={14} />} data-testid={`servico-editar-${servico.id}`}>
+                <BotaoSecundario tamanho="pequeno" aoClicar={() => aoEditar(servico)} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.editar }} className="icone" style={{ width: 14, height: 14 }} />} data-testid={`servico-editar-${servico.id}`}>
                   Editar
                 </BotaoSecundario>
-                <BotaoPerigo tamanho="pequeno" aoClicar={() => aoExcluir(servico.id)} iconeEsquerda={<Icone nome="lixeira" tamanho={14} />} data-testid={`servico-excluir-${servico.id}`}>
+                <BotaoPerigo tamanho="pequeno" aoClicar={() => aoExcluir(servico.id)} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.lixo }} className="icone" style={{ width: 14, height: 14 }} />} data-testid={`servico-excluir-${servico.id}`}>
                   Excluir
                 </BotaoPerigo>
               </div>
@@ -671,7 +671,7 @@ function GaleriaGestao({
     <div className="estabelecimento-gestao__galeria">
       <div className="estabelecimento-gestao__secao-header">
         <h2 className="estabelecimento-gestao__secao-titulo">Galeria / Portfólio</h2>
-        <BotaoPrimario aoClicar={aoAbrirModal} iconeEsquerda={<Icone nome="mais" tamanho={16} />} data-testid="galeria-novo">
+        <BotaoPrimario aoClicar={aoAbrirModal} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />} data-testid="galeria-novo">
           Adicionar item
         </BotaoPrimario>
       </div>
@@ -684,10 +684,10 @@ function GaleriaGestao({
             <div key={item.id} className="estabelecimento-gestao__galeria-item" role="listitem" data-testid={`galeria-item-${item.id}`}>
               <img src={item.src} alt={`Galeria ${index + 1}`} loading="lazy" />
               <div className="estabelecimento-gestao__galeria-overlay">
-                <Botao tamanho="pequeno" variante="fantasma" aoClicar={() => aoEditar(item)} iconeEsquerda={<Icone nome="editar" tamanho={14} />} data-testid={`galeria-editar-${item.id}`}>
+                <Botao tamanho="pequeno" variante="fantasma" aoClicar={() => aoEditar(item)} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.editar }} className="icone" style={{ width: 14, height: 14 }} />} data-testid={`galeria-editar-${item.id}`}>
                   Editar
                 </Botao>
-                <Botao tamanho="pequeno" variante="fantasma" aoClicar={() => item.id && aoExcluir(item.id)} iconeEsquerda={<Icone nome="lixeira" tamanho={14} />} data-testid={`galeria-excluir-${item.id || ''}`}>
+                <Botao tamanho="pequeno" variante="fantasma" aoClicar={() => item.id && aoExcluir(item.id)} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.lixo }} className="icone" style={{ width: 14, height: 14 }} />} data-testid={`galeria-excluir-${item.id || ''}`}>
                   Excluir
                 </Botao>
               </div>
@@ -719,7 +719,7 @@ function AvaliacoesGestao({
                   <span className="estabelecimento-gestao__avaliacao-data">{avaliacao.data}</span>
                 </div>
                 <div className="estabelecimento-gestao__avaliacao-estrelas">
-                  {[5,4,3,2,1].map(n => <Icone key={n} nome={n <= avaliacao.estrelas ? 'estrela' : 'estrelaVazia'} tamanho={16} />)}
+                  {[5,4,3,2,1].map(n => <span key={n} dangerouslySetInnerHTML={{ __html: ICONES[n <= avaliacao.estrelas ? 'estrela' : 'estrelaVazia'] }} className="icone" style={{ width: 16, height: 16 }} />)}
                 </div>
               </div>
               <p className="estabelecimento-gestao__avaliacao-comentario">{avaliacao.comentario || 'Sem comentário.'}</p>
@@ -728,7 +728,7 @@ function AvaliacoesGestao({
                   <strong>Sua resposta:</strong> {avaliacao.resposta}
                 </div>
               ) : (
-                <BotaoSecundario tamanho="pequeno" aoClicar={() => aoAbrirModal(avaliacao)} iconeEsquerda={<Icone nome="mensagem" tamanho={14} />} data-testid={`avaliacao-responder-${avaliacao.id}`}>
+                <BotaoSecundario tamanho="pequeno" aoClicar={() => aoAbrirModal(avaliacao)} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mensagem }} className="icone" style={{ width: 14, height: 14 }} />} data-testid={`avaliacao-responder-${avaliacao.id}`}>
                   Responder
                 </BotaoSecundario>
               )}

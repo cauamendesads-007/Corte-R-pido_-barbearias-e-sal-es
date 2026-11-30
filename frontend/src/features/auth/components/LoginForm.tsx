@@ -17,8 +17,8 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { TipoAuth } from '../types';
 import './LoginForm.css';
 
@@ -106,7 +106,7 @@ export const LoginForm = ({
           <header className="login__header">
             <Link to="/" className="login__logo" aria-label="Corte Rápido - Início">
               <span className="login__logo-icone" aria-hidden="true">
-                <Icone nome="tesoura" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 28, height: 28 }} />
               </span>
               <span className="login__logo-texto">Corte Rápido</span>
             </Link>
@@ -124,9 +124,9 @@ export const LoginForm = ({
                   <legend>Entrar como</legend>
                   <ChipGrupo
                     opcoes={[
-                      { valor: 'cliente', rotulo: 'Cliente', icone: <Icone nome="usuario" tamanho={16} /> },
-                      { valor: 'barbeiro', rotulo: 'Barbeiro', icone: <Icone nome="tesoura" tamanho={16} /> },
-                      { valor: 'admin', rotulo: 'Admin', icone: <Icone nome="configuracoes" tamanho={16} /> },
+                      { valor: 'cliente', rotulo: 'Cliente', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 16, height: 16 }} /> },
+                      { valor: 'barbeiro', rotulo: 'Barbeiro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 16, height: 16 }} /> },
+                      { valor: 'admin', rotulo: 'Admin', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} /> },
                     ]}
                     selecionados={[tipo]}
                     aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
@@ -166,7 +166,7 @@ export const LoginForm = ({
 
                   {erro && (
                     <div className="login__erro" role="alert" data-testid="login-erro">
-                      <Icone nome="alerta" tamanho={16} /> {erro}
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 16, height: 16 }} /> {erro}
                     </div>
                   )}
 

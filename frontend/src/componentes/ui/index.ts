@@ -19,6 +19,7 @@ export { useGlobalToast } from './Toast.hooks';
 export { Skeleton, SkeletonTexto, SkeletonAvatar, SkeletonBotao, SkeletonInput, SkeletonGrid } from './Skeleton';
 export { Textarea } from './Textarea';
 export { Select } from './Select';
+export { Dropdown, type DropdownItem, type DropdownProps } from './Dropdown';
 export { Checkbox, CheckboxGrupo, CheckboxToggle } from './Checkbox';
 export { Radio, RadioGrupo, RadioCard, RadioCardGrupo } from './Radio';
 export { ErrorBoundary, comErrorBoundary, useErrorHandler } from './ErrorBoundary';

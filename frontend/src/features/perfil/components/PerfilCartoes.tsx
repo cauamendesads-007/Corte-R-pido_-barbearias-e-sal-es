@@ -16,10 +16,10 @@ import {
   Alerta,
   Skeleton,
   EmptyState,
-  Icone,
   Badge,
   Tooltip,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { CartaoSalvo } from '../types';
 import { validarCartao, formatarCartaoExibicao } from '../rules';
 import './PerfilCartoes.css';
@@ -162,7 +162,7 @@ export const PerfilCartoes = ({
       <Cartao className={`perfil-cartoes ${className}`} data-testid={testId}>
         <CartaoCabecalho
           titulo="Cartões salvos"
-          acao={<BotaoPrimario desabilitado icone="mais" >Adicionar</BotaoPrimario>}
+          acao={<BotaoPrimario desabilitado iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />}>Adicionar</BotaoPrimario>}
         />
         <CartaoCorpo>
           <div className="perfil-cartoes__skeleton" role="status" aria-label="Carregando cartões">
@@ -180,7 +180,7 @@ export const PerfilCartoes = ({
       <CartaoCabecalho
         titulo="Cartões salvos"
         subtitulo={cartoes.length > 0 ? `${cartoes.length} cartão${cartoes.length !== 1 ? 's' : ''} salvo${cartoes.length !== 1 ? 's' : ''}` : 'Nenhum cartão cadastrado'}
-        acao={<BotaoPrimario onClick={handleNovo} icone="mais" data-testid="btn-novo-cartao">Novo cartão</BotaoPrimario>}
+        acao={<BotaoPrimario onClick={handleNovo} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />} data-testid="btn-novo-cartao">Novo cartão</BotaoPrimario>}
       />
       <CartaoCorpo>
         {cartoes.length === 0 ? (
@@ -188,7 +188,7 @@ export const PerfilCartoes = ({
             titulo="Nenhum cartão salvo"
             mensagem="Adicione um cartão para pagamentos rápidos e seguros."
             icone="cartao"
-            acao={<BotaoPrimario onClick={handleNovo} icone="mais">Adicionar cartão</BotaoPrimario>}
+            acao={{ rotulo: 'Adicionar cartão', aoClicar: handleNovo, variante: 'primaria' }}
             className="perfil-cartoes__empty"
             data-testid="cartoes-vazio"
           />
@@ -204,19 +204,19 @@ export const PerfilCartoes = ({
                 <div className="perfil-cartoes__item-principal">
                   {cartao.padrao && (
                     <Badge variante="primario" tamanho="pequeno" className="perfil-cartoes__badge-padrao">
-                      <Icone nome="check" tamanho={10} />
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 10, height: 10 }} />
                       Padrão
                     </Badge>
                   )}
                   <div className="perfil-cartoes__item-visual">
                     <div className="perfil-cartoes__item-bandeira" data-bandeira={cartao.bandeira}>
-                      <Icone nome={getBandeiraIcone(cartao.bandeira)} tamanho={24} />
+                      <span dangerouslySetInnerHTML={{ __html: ICONES[getBandeiraIcone(cartao.bandeira) as keyof typeof ICONES] }} className="icone" style={{ width: 24, height: 24 }} />
                     </div>
                     <div className="perfil-cartoes__item-info">
                       <p className="perfil-cartoes__item-numero">{formatarCartaoExibicao(cartao.bandeira, cartao.ultimosDigitos)}</p>
                       <p className="perfil-cartoes__item-titular">{cartao.nomeTitular}</p>
                       <p className="perfil-cartoes__item-validade">
-                        <Icone nome="calendario" tamanho={12} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 12, height: 12 }} />
                         Validade: {String(cartao.validadeMes).padStart(2, '0')}/{String(cartao.validadeAno).padStart(2, '0')}
                       </p>
                     </div>
@@ -228,7 +228,7 @@ export const PerfilCartoes = ({
                       <BotaoSecundario
                         tamanho="pequeno"
                         onClick={() => handleDefinirPadrao(cartao.id)}
-                        icone="estrela"
+                        iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 14, height: 14 }} />}
                         data-testid={`padrao-${cartao.id}`}
                       />
                     </Tooltip>
@@ -237,7 +237,7 @@ export const PerfilCartoes = ({
                     <BotaoPerigo
                       tamanho="pequeno"
                       onClick={() => handleRemover(cartao.id)}
-                      icone="lixeira"
+                      iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.lixeira }} className="icone" style={{ width: 14, height: 14 }} />}
                       carregando={removendoId === cartao.id}
                       data-testid={`remover-${cartao.id}`}
                     />

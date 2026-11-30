@@ -62,10 +62,11 @@ export const PublicacaoFormModal = ({
   // Inicializa com dados da publicação se editando
   useEffect(() => {
     if (publicacao) {
+      const midiaTipo = publicacao.tipo === 'texto' ? 'imagem' : publicacao.tipo;
       setForm({
         conteudo: publicacao.legenda,
         tipo: publicacao.tipo,
-        midias: publicacao.src ? [{ src: publicacao.src, tipo: publicacao.tipo, alt: publicacao.tagServico }] : [],
+        midias: publicacao.src ? [{ src: publicacao.src, tipo: midiaTipo, alt: publicacao.tagServico }] : [],
       });
       setErros({});
       setTocou({});
@@ -76,7 +77,7 @@ export const PublicacaoFormModal = ({
     }
   }, [publicacao]);
 
-  const handleChange = useCallback((campo: keyof PublicacaoInput, valor: any) => {
+  const handleChange = useCallback((campo: keyof PublicacaoInput, valor: PublicacaoInput[keyof PublicacaoInput]) => {
     setForm((prev) => ({ ...prev, [campo]: valor }));
     // Validação "reward early" - limpa erro ao digitar
     if (erros[campo]) {
@@ -144,7 +145,7 @@ export const PublicacaoFormModal = ({
             />
             {tocou.conteudo && !erros.conteudo && form.conteudo.trim() && (
               <span className="publicacao-form-modal__sucesso">
-                <Icone nome="verificar" tamanho={14} /> Conteúdo válido
+                <span dangerouslySetInnerHTML={{ __html: ICONES.verificar }} className="icone" style={{ width: 14, height: 14 }} /> Conteúdo válido
               </span>
             )}
           </div>
@@ -157,7 +158,7 @@ export const PublicacaoFormModal = ({
             <Select
               label=""
               valor={form.tipo}
-              aoAlterar={(v) => handleChange('tipo', v)}
+              aoAlterar={(v) => handleChange('tipo', v as PublicacaoInput['tipo'])}
               opcoes={TIPOS.map((t) => ({ valor: t.valor, rotulo: t.rotulo }))}
               placeholder="Selecione o tipo"
               erro={tocou.tipo ? erros.tipo : undefined}

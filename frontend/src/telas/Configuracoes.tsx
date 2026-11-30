@@ -22,8 +22,8 @@ import {
   Avatar,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import './Configuracoes.css';
 
 const Configuracoes = () => {
@@ -138,7 +138,7 @@ const Configuracoes = () => {
             onClick={() => setAbaAtiva('perfil')}
             className={abaAtiva === 'perfil' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <Icone nome="usuario" tamanho={18} /> Perfil
+            <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 18, height: 18 }} /> Perfil
           </button>
           <button
             role="tab"
@@ -146,7 +146,7 @@ const Configuracoes = () => {
             onClick={() => setAbaAtiva('notificacoes')}
             className={abaAtiva === 'notificacoes' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <Icone nome="sino" tamanho={18} /> Notificações
+            <span dangerouslySetInnerHTML={{ __html: ICONES.sino }} className="icone" style={{ width: 18, height: 18 }} /> Notificações
           </button>
           <button
             role="tab"
@@ -154,7 +154,7 @@ const Configuracoes = () => {
             onClick={() => setAbaAtiva('privacidade')}
             className={abaAtiva === 'privacidade' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <Icone nome="cadeado" tamanho={18} /> Privacidade
+            <span dangerouslySetInnerHTML={{ __html: ICONES.cadeado }} className="icone" style={{ width: 18, height: 18 }} /> Privacidade
           </button>
           <button
             role="tab"
@@ -162,7 +162,7 @@ const Configuracoes = () => {
             onClick={() => setAbaAtiva('aparencia')}
             className={abaAtiva === 'aparencia' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <Icone nome="tema" tamanho={18} /> Aparência
+            <span dangerouslySetInnerHTML={{ __html: ICONES.tema }} className="icone" style={{ width: 18, height: 18 }} /> Aparência
           </button>
           <button
             role="tab"
@@ -170,7 +170,7 @@ const Configuracoes = () => {
             onClick={() => setAbaAtiva('conta')}
             className={abaAtiva === 'conta' ? 'configuracoes__aba ativa' : 'configuracoes__aba'}
           >
-            <Icone nome="configuracoes" tamanho={18} /> Conta
+            <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 18, height: 18 }} /> Conta
           </button>
         </nav>
 
@@ -192,7 +192,7 @@ const Configuracoes = () => {
                     />
                     <label className="configuracoes__avatar-label">
                       <input type="file" accept="image/*" onChange={handleAvatarChange} hidden />
-                      <Icone nome="camera" tamanho={18} /> Alterar foto
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.camera }} className="icone" style={{ width: 18, height: 18 }} /> Alterar foto
                     </label>
                   </div>
 
@@ -318,7 +318,7 @@ const Configuracoes = () => {
                   <p className="configuracoes__descricao">
                     Gerencie seus dados pessoais e solicite a exclusão conforme a LGPD.
                   </p>
-                  <BotaoSecundario iconeEsquerda={<Icone nome="setaBaixo" tamanho={16} />} aoClicar={() => { /* TODO: exportar dados */ }}>
+                  <BotaoSecundario iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaBaixo }} className="icone" style={{ width: 16, height: 16 }} />} aoClicar={() => { /* TODO: exportar dados */ }}>
                     Baixar meus dados
                   </BotaoSecundario>
                 </div>
@@ -337,9 +337,9 @@ const Configuracoes = () => {
                   <legend>Tema</legend>
                   <ChipGrupo
                     opcoes={[
-                      { valor: 'claro', rotulo: 'Claro', icone: <Icone nome="sol" tamanho={16} /> },
-                      { valor: 'escuro', rotulo: 'Escuro', icone: <Icone nome="lua" tamanho={16} /> },
-                      { valor: 'sistema', rotulo: 'Sistema', icone: <Icone nome="monitor" tamanho={16} /> },
+                      { valor: 'claro', rotulo: 'Claro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.sol }} className="icone" style={{ width: 16, height: 16 }} /> },
+                      { valor: 'escuro', rotulo: 'Escuro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.lua }} className="icone" style={{ width: 16, height: 16 }} /> },
+                      { valor: 'sistema', rotulo: 'Sistema', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.monitor }} className="icone" style={{ width: 16, height: 16 }} /> },
                     ]}
                     selecionados={[tema]}
                     aoAlterar={(v: string[]) => setTema(v[0] as 'claro' | 'escuro' | 'sistema')}
@@ -428,7 +428,7 @@ const Configuracoes = () => {
                   </p>
                   <BotaoPerigo
                     aoClicar={() => setMostrarModalExcluir(true)}
-                    iconeEsquerda={<Icone nome="lixeira" tamanho={16} />}
+                    iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.lixeira }} className="icone" style={{ width: 16, height: 16 }} />}
                     data-testid="btn-excluir-conta"
                   >
                     Excluir minha conta
@@ -446,7 +446,7 @@ const Configuracoes = () => {
                   </p>
                   <BotaoSecundario
                     aoClicar={sair}
-                    iconeEsquerda={<Icone nome="sair" tamanho={16} />}
+                    iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.sair }} className="icone" style={{ width: 16, height: 16 }} />}
                     carregando={carregando}
                     data-testid="btn-sair"
                   >

@@ -36,8 +36,6 @@ interface FeedDetailProps {
   comentarios: Comentario[];
   /** Nome do estabelecimento (para exibição) */
   estabelecimentoNome?: string;
-  /** Cidade do estabelecimento */
-  estabelecimentoCidade?: string;
   /** Cor do tema do estabelecimento */
   estabelecimentoCor?: string;
   /** Próxima página de comentários */
@@ -68,7 +66,6 @@ export const FeedDetail = ({
   publicacao,
   comentarios,
   estabelecimentoNome = '',
-  estabelecimentoCidade = '',
   estabelecimentoCor = '#6366f1',
   proximaPaginaComentarios,
   carregando = false,
@@ -112,6 +109,40 @@ export const FeedDetail = ({
     return () => observer.disconnect();
   }, [carregandoComentarios, proximaPaginaComentarios, aoCarregarMaisComentarios]);
 
+  // Hooks must be called unconditionally before any early returns
+  const tempoRelativo = calcularTempoRelativo(publicacao?.dataCriacao ?? Date.now());
+  const estaCurtido = publicacao?.usuarioCurtiu ?? false;
+  const estaSalvo = publicacao?.usuarioSalvou ?? false;
+
+  const handleEnviarComentario = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comentarioTexto.trim() || enviandoComentario) return;
+    await aoComentar?.(comentarioTexto.trim());
+    setComentarioTexto('');
+  }, [comentarioTexto, enviandoComentario, aoComentar]);
+
+  const handleCompartilhar = useCallback(async () => {
+    const link = await aoCompartilhar?.();
+    if (link) {
+      setLinkCompartilhado(link);
+      setMostrarModalCompartilhar(true);
+    }
+  }, [aoCompartilhar]);
+
+  const handleCopiarLink = useCallback(() => {
+    navigator.clipboard.writeText(linkCompartilhado);
+    sucesso('Link copiado!');
+    setMostrarModalCompartilhar(false);
+  }, [linkCompartilhado, sucesso]);
+
+  const handleDenunciar = useCallback(() => {
+    if (!motivoDenuncia.trim()) return;
+    aoDenunciar?.(motivoDenuncia.trim());
+    setMostrarModalDenuncia(false);
+    setMotivoDenuncia('');
+    sucesso('Denúncia enviada');
+  }, [motivoDenuncia, aoDenunciar, sucesso]);
+
   if (!publicacao || carregando) {
     return (
       <div className={`feed-detail ${className}`} data-testid={testId}>
@@ -146,39 +177,6 @@ export const FeedDetail = ({
       </div>
     );
   }
-
-  const tempoRelativo = calcularTempoRelativo(publicacao.dataCriacao);
-  const estaCurtido = publicacao.usuarioCurtiu ?? false;
-  const estaSalvo = publicacao.usuarioSalvou ?? false;
-
-  const handleEnviarComentario = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!comentarioTexto.trim() || enviandoComentario) return;
-    await aoComentar?.(comentarioTexto.trim());
-    setComentarioTexto('');
-  }, [comentarioTexto, enviandoComentario, aoComentar]);
-
-  const handleCompartilhar = useCallback(async () => {
-    const link = await aoCompartilhar?.();
-    if (link) {
-      setLinkCompartilhado(link);
-      setMostrarModalCompartilhar(true);
-    }
-  }, [aoCompartilhar]);
-
-  const handleCopiarLink = useCallback(() => {
-    navigator.clipboard.writeText(linkCompartilhado);
-    sucesso('Link copiado!');
-    setMostrarModalCompartilhar(false);
-  }, [linkCompartilhado, sucesso]);
-
-  const handleDenunciar = useCallback(() => {
-    if (!motivoDenuncia.trim()) return;
-    aoDenunciar?.(motivoDenuncia.trim());
-    setMostrarModalDenuncia(false);
-    setMotivoDenuncia('');
-    sucesso('Denúncia enviada');
-  }, [motivoDenuncia, aoDenunciar, sucesso]);
 
   return (
     <ToastProvider>
@@ -314,7 +312,7 @@ export const FeedDetail = ({
               <BotaoPrimario
                 tipo="submit"
                 tamanho="pequeno"
-                iconeEsquerda={<Icone nome="setaDireita" tamanho={14} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 14, height: 14 }} />}
                 desabilitado={!comentarioTexto.trim() || enviandoComentario}
                 carregando={enviandoComentario}
                 data-testid="feed-detail-enviar-comentario"
@@ -399,7 +397,7 @@ export const FeedDetail = ({
               />
               <BotaoSecundario
                 tamanho="pequeno"
-                iconeEsquerda={<Icone nome="check" tamanho={14} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 14, height: 14 }} />}
                 aoClicar={handleCopiarLink}
                 data-testid="modal-copiar-link"
               >
@@ -454,6 +452,6 @@ export const FeedDetail = ({
       </div>
     </ToastProvider>
   );
-};
+}
 
 export default FeedDetail;

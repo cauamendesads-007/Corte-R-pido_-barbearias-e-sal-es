@@ -8,25 +8,15 @@ import type {
   Orcamento,
   LancamentoCusto,
   AlertaFinanceiro,
-  RelatorioFinanceiro,
   MetricasFinanceiras,
   PrevisaoCusto,
   ConfiguracaoFinOps,
   PeriodoOrcamento,
   CategoriaCusto,
-  TipoCusto,
-  StatusOrcamento,
 } from '../types';
 
 import {
   CONFIG_PADRAO,
-  CATEGORIAS_CUSTO,
-  TIPOS_CUSTO,
-  PERIODOS_ORCAMENTO,
-  SEVERIDADES_ALERTA,
-  MOEDAS,
-  formatarMoeda,
-  obterStatusOrcamento,
 } from '../types';
 
 import {
@@ -46,45 +36,45 @@ import {
 } from '../rules';
 
 // ============================================
-// INTERFACES (DIP)
+// INTERFACES (DIP) - Separate interfaces to avoid conflicts
 // ============================================
 
 export interface ICentroCustoService {
-  listar(): CentroCusto[];
-  obterPorId(id: string): CentroCusto | undefined;
-  criar(dados: Omit<CentroCusto, 'id' | 'criadoEm' | 'ativo'>): CentroCusto;
-  atualizar(id: string, dados: Partial<CentroCusto>): CentroCusto | null;
-  remover(id: string): boolean;
-  listarAtivos(): CentroCusto[];
+  listarCentrosCusto(): CentroCusto[];
+  obterCentroCustoPorId(id: string): CentroCusto | undefined;
+  criarCentroCusto(dados: Omit<CentroCusto, 'id' | 'criadoEm' | 'ativo'>): CentroCusto;
+  atualizarCentroCusto(id: string, dados: Partial<CentroCusto>): CentroCusto | null;
+  removerCentroCusto(id: string): boolean;
+  listarCentrosCustoAtivos(): CentroCusto[];
 }
 
 export interface IOrcamentoService {
-  listar(): Orcamento[];
-  obterPorId(id: string): Orcamento | undefined;
-  listarPorCentro(centroCustoId: string): Orcamento[];
-  listarAtivos(): Orcamento[];
-  criar(dados: Omit<Orcamento, 'id' | 'valorGasto' | 'valorProjetado' | 'criadoEm' | 'atualizadoEm'>): Orcamento;
-  atualizar(id: string, dados: Partial<Orcamento>): Orcamento | null;
-  remover(id: string): boolean;
-  recalcularGastos(lancamentos: LancamentoCusto[]): void;
+  listarOrcamentos(): Orcamento[];
+  obterOrcamentoPorId(id: string): Orcamento | undefined;
+  listarOrcamentosPorCentro(centroCustoId: string): Orcamento[];
+  listarOrcamentosAtivos(): Orcamento[];
+  criarOrcamento(dados: Omit<Orcamento, 'id' | 'valorGasto' | 'valorProjetado' | 'criadoEm' | 'atualizadoEm'>): Orcamento;
+  atualizarOrcamento(id: string, dados: Partial<Orcamento>): Orcamento | null;
+  removerOrcamento(id: string): boolean;
+  recalcularGastosOrcamentos(lancamentos: LancamentoCusto[]): void;
 }
 
 export interface ILancamentoService {
-  listar(): LancamentoCusto[];
-  obterPorId(id: string): LancamentoCusto | undefined;
-  listarPorCentro(centroCustoId: string): LancamentoCusto[];
-  listarPorOrcamento(orcamentoId: string): LancamentoCusto[];
-  listarPorPeriodo(inicio: string, fim: string): LancamentoCusto[];
-  listarPorCategoria(categoria: CategoriaCusto): LancamentoCusto[];
-  criar(dados: Omit<LancamentoCusto, 'id' | 'criadoEm' | 'atualizadoEm' | 'status'>): LancamentoCusto;
-  atualizar(id: string, dados: Partial<LancamentoCusto>): LancamentoCusto | null;
-  remover(id: string): boolean;
-  pagar(id: string, dataPagamento?: string): LancamentoCusto | null;
-  cancelar(id: string): LancamentoCusto | null;
+  listarLancamentos(): LancamentoCusto[];
+  obterLancamentoPorId(id: string): LancamentoCusto | undefined;
+  listarLancamentosPorCentro(centroCustoId: string): LancamentoCusto[];
+  listarLancamentosPorOrcamento(orcamentoId: string): LancamentoCusto[];
+  listarLancamentosPorPeriodo(inicio: string, fim: string): LancamentoCusto[];
+  listarLancamentosPorCategoria(categoria: CategoriaCusto): LancamentoCusto[];
+  criarLancamento(dados: Omit<LancamentoCusto, 'id' | 'criadoEm' | 'atualizadoEm' | 'status'>): LancamentoCusto;
+  atualizarLancamento(id: string, dados: Partial<LancamentoCusto>): LancamentoCusto | null;
+  removerLancamento(id: string): boolean;
+  pagarLancamento(id: string, dataPagamento?: string): LancamentoCusto | null;
+  cancelarLancamento(id: string): LancamentoCusto | null;
 }
 
 export interface IAlertaService {
-  listar(): AlertaFinanceiro[];
+  listarAlertas(): AlertaFinanceiro[];
   listarNaoLidos(): AlertaFinanceiro[];
   listarPorSeveridade(severidade: AlertaFinanceiro['severidade']): AlertaFinanceiro[];
   marcarComoLido(id: string): AlertaFinanceiro | null;
@@ -100,14 +90,15 @@ export interface IRelatorioService {
   exportarOrcamentosCSV(): string;
 }
 
-export interface IFinOpsService extends
-  ICentroCustoService,
-  IOrcamentoService,
-  ILancamentoService,
-  IAlertaService,
-  IRelatorioService {
+export interface IFinOpsService
+  extends ICentroCustoService,
+    IOrcamentoService,
+    ILancamentoService,
+    IAlertaService,
+    IRelatorioService {
   configurar(config: Partial<ConfiguracaoFinOps>): void;
   obterConfig(): ConfiguracaoFinOps;
+  subscrever(listener: () => void): () => void;
 }
 
 // ============================================
@@ -212,7 +203,7 @@ class FinOpsService implements IFinOpsService {
     }
 
     // Recalcular orçamentos
-    this.recalcularGastos(Array.from(this.lancamentos.values()));
+    this.recalcularGastosOrcamentos(Array.from(this.lancamentos.values()));
 
     // Gerar alertas iniciais
     this.gerarAlertas(Array.from(this.orcamentos.values()), Array.from(this.lancamentos.values()));
@@ -230,7 +221,7 @@ class FinOpsService implements IFinOpsService {
   // Config
   configurar(config: Partial<ConfiguracaoFinOps>): void {
     const validacao = validarConfiguracao(config);
-    if (!validacao.valida) throw new Error(`Config inválida: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Config inválida: ${validacao.erros.join(', ')}`);
     this.config = { ...this.config, ...config };
     this.notificar();
   }
@@ -238,31 +229,31 @@ class FinOpsService implements IFinOpsService {
   obterConfig(): ConfiguracaoFinOps { return { ...this.config }; }
 
   // Centros de Custo
-  listar(): CentroCusto[] { return Array.from(this.centrosCusto.values()).sort((a, b) => a.nome.localeCompare(b.nome)); }
-  obterPorId(id: string): CentroCusto | undefined { return this.centrosCusto.get(id); }
-  listarAtivos(): CentroCusto[] { return this.listar().filter(c => c.ativo); }
+  listarCentrosCusto(): CentroCusto[] { return Array.from(this.centrosCusto.values()).sort((a, b) => a.nome.localeCompare(b.nome)); }
+  obterCentroCustoPorId(id: string): CentroCusto | undefined { return this.centrosCusto.get(id); }
+  listarCentrosCustoAtivos(): CentroCusto[] { return this.listarCentrosCusto().filter(c => c.ativo); }
 
-  criar(dados: Omit<CentroCusto, 'id' | 'criadoEm' | 'ativo'>): CentroCusto {
+  criarCentroCusto(dados: Omit<CentroCusto, 'id' | 'criadoEm' | 'ativo'>): CentroCusto {
     const validacao = validarCentroCusto(dados);
-    if (!validacao.valida) throw new Error(`Centro de custo inválido: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Centro de custo inválido: ${validacao.erros.join(', ')}`);
     const centro = criarCentroCusto(dados);
     this.centrosCusto.set(centro.id, centro);
     this.notificar();
     return centro;
   }
 
-  atualizar(id: string, dados: Partial<CentroCusto>): CentroCusto | null {
+  atualizarCentroCusto(id: string, dados: Partial<CentroCusto>): CentroCusto | null {
     const centro = this.centrosCusto.get(id);
     if (!centro) return null;
     const validacao = validarCentroCusto({ ...centro, ...dados });
-    if (!validacao.valida) throw new Error(`Centro de custo inválido: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Centro de custo inválido: ${validacao.erros.join(', ')}`);
     const atualizado = { ...centro, ...dados };
     this.centrosCusto.set(id, atualizado);
     this.notificar();
     return atualizado;
   }
 
-  remover(id: string): boolean {
+  removerCentroCusto(id: string): boolean {
     const temOrcamentos = Array.from(this.orcamentos.values()).some(o => o.centroCustoId === id);
     if (temOrcamentos) throw new Error('Não é possível remover centro com orçamentos associados');
     const result = this.centrosCusto.delete(id);
@@ -271,32 +262,32 @@ class FinOpsService implements IFinOpsService {
   }
 
   // Orçamentos
-  listar(): Orcamento[] { return Array.from(this.orcamentos.values()).sort((a, b) => a.nome.localeCompare(b.nome)); }
-  obterPorId(id: string): Orcamento | undefined { return this.orcamentos.get(id); }
-  listarPorCentro(centroCustoId: string): Orcamento[] { return this.listar().filter(o => o.centroCustoId === centroCustoId); }
-  listarAtivos(): Orcamento[] { return this.listar().filter(o => o.ativo); }
+  listarOrcamentos(): Orcamento[] { return Array.from(this.orcamentos.values()).sort((a, b) => a.nome.localeCompare(b.nome)); }
+  obterOrcamentoPorId(id: string): Orcamento | undefined { return this.orcamentos.get(id); }
+  listarOrcamentosPorCentro(centroCustoId: string): Orcamento[] { return this.listarOrcamentos().filter(o => o.centroCustoId === centroCustoId); }
+  listarOrcamentosAtivos(): Orcamento[] { return this.listarOrcamentos().filter(o => o.ativo); }
 
-  criar(dados: Omit<Orcamento, 'id' | 'valorGasto' | 'valorProjetado' | 'criadoEm' | 'atualizadoEm'>): Orcamento {
+  criarOrcamento(dados: Omit<Orcamento, 'id' | 'valorGasto' | 'valorProjetado' | 'criadoEm' | 'atualizadoEm'>): Orcamento {
     const validacao = validarOrcamento(dados);
-    if (!validacao.valida) throw new Error(`Orçamento inválido: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Orçamento inválido: ${validacao.erros.join(', ')}`);
     const orcamento = criarOrcamento(dados);
     this.orcamentos.set(orcamento.id, orcamento);
     this.notificar();
     return orcamento;
   }
 
-  atualizar(id: string, dados: Partial<Orcamento>): Orcamento | null {
+  atualizarOrcamento(id: string, dados: Partial<Orcamento>): Orcamento | null {
     const orcamento = this.orcamentos.get(id);
     if (!orcamento) return null;
     const validacao = validarOrcamento({ ...orcamento, ...dados });
-    if (!validacao.valida) throw new Error(`Orçamento inválido: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Orçamento inválido: ${validacao.erros.join(', ')}`);
     const atualizado = { ...orcamento, ...dados, atualizadoEm: new Date().toISOString() };
     this.orcamentos.set(id, atualizado);
     this.notificar();
     return atualizado;
   }
 
-  remover(id: string): boolean {
+  removerOrcamento(id: string): boolean {
     const temLancamentos = Array.from(this.lancamentos.values()).some(l => l.orcamentoId === id);
     if (temLancamentos) throw new Error('Não é possível remover orçamento com lançamentos associados');
     const result = this.orcamentos.delete(id);
@@ -304,7 +295,7 @@ class FinOpsService implements IFinOpsService {
     return result;
   }
 
-  recalcularGastos(lancamentos: LancamentoCusto[]): void {
+  recalcularGastosOrcamentos(lancamentos: LancamentoCusto[]): void {
     for (const orcamento of this.orcamentos.values()) {
       const atualizado = atualizarOrcamentoComGastos(orcamento, lancamentos);
       this.orcamentos.set(atualizado.id, atualizado);
@@ -313,52 +304,52 @@ class FinOpsService implements IFinOpsService {
   }
 
   // Lançamentos
-  listar(): LancamentoCusto[] { return Array.from(this.lancamentos.values()).sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime()); }
-  obterPorId(id: string): LancamentoCusto | undefined { return this.lancamentos.get(id); }
-  listarPorCentro(centroCustoId: string): LancamentoCusto[] { return this.listar().filter(l => l.centroCustoId === centroCustoId); }
-  listarPorOrcamento(orcamentoId: string): LancamentoCusto[] { return this.listar().filter(l => l.orcamentoId === orcamentoId); }
-  listarPorPeriodo(inicio: string, fim: string): LancamentoCusto[] {
+  listarLancamentos(): LancamentoCusto[] { return Array.from(this.lancamentos.values()).sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime()); }
+  obterLancamentoPorId(id: string): LancamentoCusto | undefined { return this.lancamentos.get(id); }
+  listarLancamentosPorCentro(centroCustoId: string): LancamentoCusto[] { return this.listarLancamentos().filter(l => l.centroCustoId === centroCustoId); }
+  listarLancamentosPorOrcamento(orcamentoId: string): LancamentoCusto[] { return this.listarLancamentos().filter(l => l.orcamentoId === orcamentoId); }
+  listarLancamentosPorPeriodo(inicio: string, fim: string): LancamentoCusto[] {
     const ini = new Date(inicio);
     const fm = new Date(fim);
-    return this.listar().filter(l => {
+    return this.listarLancamentos().filter(l => {
       const data = new Date(l.data);
       return data >= ini && data <= fm;
     });
   }
-  listarPorCategoria(categoria: CategoriaCusto): LancamentoCusto[] { return this.listar().filter(l => l.categoria === categoria); }
+  listarLancamentosPorCategoria(categoria: CategoriaCusto): LancamentoCusto[] { return this.listarLancamentos().filter(l => l.categoria === categoria); }
 
-  criar(dados: Omit<LancamentoCusto, 'id' | 'criadoEm' | 'atualizadoEm' | 'status'>): LancamentoCusto {
+  criarLancamento(dados: Omit<LancamentoCusto, 'id' | 'criadoEm' | 'atualizadoEm' | 'status'>): LancamentoCusto {
     const validacao = validarLancamento(dados);
-    if (!validacao.valida) throw new Error(`Lançamento inválido: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Lançamento inválido: ${validacao.erros.join(', ')}`);
     const lancamento = criarLancamento(dados);
     this.lancamentos.set(lancamento.id, lancamento);
-    this.recalcularGastos(Array.from(this.lancamentos.values()));
+    this.recalcularGastosOrcamentos(Array.from(this.lancamentos.values()));
     this.notificar();
     return lancamento;
   }
 
-  atualizar(id: string, dados: Partial<LancamentoCusto>): LancamentoCusto | null {
+  atualizarLancamento(id: string, dados: Partial<LancamentoCusto>): LancamentoCusto | null {
     const lancamento = this.lancamentos.get(id);
     if (!lancamento) return null;
     const validacao = validarLancamento({ ...lancamento, ...dados });
-    if (!validacao.valida) throw new Error(`Lançamento inválido: ${validacao.erros.join(', ')}`);
+    if (!validacao.valido) throw new Error(`Lançamento inválido: ${validacao.erros.join(', ')}`);
     const atualizado = { ...lancamento, ...dados, atualizadoEm: new Date().toISOString() };
     this.lancamentos.set(id, atualizado);
-    this.recalcularGastos(Array.from(this.lancamentos.values()));
+    this.recalcularGastosOrcamentos(Array.from(this.lancamentos.values()));
     this.notificar();
     return atualizado;
   }
 
-  remover(id: string): boolean {
+  removerLancamento(id: string): boolean {
     const result = this.lancamentos.delete(id);
     if (result) {
-      this.recalcularGastos(Array.from(this.lancamentos.values()));
+      this.recalcularGastosOrcamentos(Array.from(this.lancamentos.values()));
       this.notificar();
     }
     return result;
   }
 
-  pagar(id: string, dataPagamento?: string): LancamentoCusto | null {
+  pagarLancamento(id: string, dataPagamento?: string): LancamentoCusto | null {
     const lancamento = this.lancamentos.get(id);
     if (!lancamento || lancamento.status !== 'pendente') return null;
     const atualizado = {
@@ -368,12 +359,12 @@ class FinOpsService implements IFinOpsService {
       atualizadoEm: new Date().toISOString(),
     };
     this.lancamentos.set(id, atualizado);
-    this.recalcularGastos(Array.from(this.lancamentos.values()));
+    this.recalcularGastosOrcamentos(Array.from(this.lancamentos.values()));
     this.notificar();
     return atualizado;
   }
 
-  cancelar(id: string): LancamentoCusto | null {
+  cancelarLancamento(id: string): LancamentoCusto | null {
     const lancamento = this.lancamentos.get(id);
     if (!lancamento || lancamento.status === 'pago') return null;
     const atualizado = {
@@ -382,15 +373,15 @@ class FinOpsService implements IFinOpsService {
       atualizadoEm: new Date().toISOString(),
     };
     this.lancamentos.set(id, atualizado);
-    this.recalcularGastos(Array.from(this.lancamentos.values()));
+    this.recalcularGastosOrcamentos(Array.from(this.lancamentos.values()));
     this.notificar();
     return atualizado;
   }
 
   // Alertas
-  listar(): AlertaFinanceiro[] { return Array.from(this.alertas.values()).sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime()); }
-  listarNaoLidos(): AlertaFinanceiro[] { return this.listar().filter(a => !a.lido); }
-  listarPorSeveridade(severidade: AlertaFinanceiro['severidade']): AlertaFinanceiro[] { return this.listar().filter(a => a.severidade === severidade); }
+  listarAlertas(): AlertaFinanceiro[] { return Array.from(this.alertas.values()).sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime()); }
+  listarNaoLidos(): AlertaFinanceiro[] { return this.listarAlertas().filter(a => !a.lido); }
+  listarPorSeveridade(severidade: AlertaFinanceiro['severidade']): AlertaFinanceiro[] { return this.listarAlertas().filter(a => a.severidade === severidade); }
 
   marcarComoLido(id: string): AlertaFinanceiro | null {
     const alerta = this.alertas.get(id);

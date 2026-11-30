@@ -394,6 +394,16 @@ export interface PropsBotao extends PropsComponenteBase {
   ariaLabel?: string;
   children: React.ReactNode;
   style?: React.CSSProperties;
+  // Acessibilidade (tabs, menus, etc.)
+  role?: string;
+  'aria-selected'?: boolean;
+  'aria-controls'?: string;
+  'aria-expanded'?: boolean;
+  'aria-pressed'?: boolean;
+  'aria-label'?: string;
+  'aria-disabled'?: boolean;
+  'aria-busy'?: boolean;
+  id?: string;
 }
 
 /** Props para componentes de input */

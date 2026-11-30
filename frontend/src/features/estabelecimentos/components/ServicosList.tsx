@@ -5,11 +5,11 @@
 
 import {
   BotaoPrimario,
-  Icone,
   Skeleton,
   EmptyState,
   Chip,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Servico } from '../types';
 import './ServicosList.css';
 
@@ -111,7 +111,7 @@ export const ServicosList = ({
                 <BotaoPrimario
                   tamanho="pequeno"
                   aoClicar={() => handleAgendar(servico)}
-                  iconeEsquerda={<Icone nome="calendario" tamanho={14} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 14, height: 14 }} />}
                   data-testid={`servico-agendar-${servico.id}`}
                 >
                   Agendar
@@ -159,7 +159,7 @@ export const ServicosList = ({
                 <BotaoPrimario
                   tamanho="pequeno"
                   aoClicar={() => handleAgendar(servico)}
-                  iconeEsquerda={<Icone nome="calendario" tamanho={14} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 14, height: 14 }} />}
                   className="servicos-list__btn-agendar"
                   data-testid={`servico-agendar-${servico.id}`}
                 >
@@ -193,13 +193,13 @@ export const ServicosList = ({
               />
             ) : (
               <div className="servicos-list__placeholder">
-                <Icone nome="tesoura" tamanho={32} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 32, height: 32 }} />
               </div>
             )}
             <div className="servicos-list__tags">
               <Chip variante="padrao">{servico.tag}</Chip>
               <span className="servicos-list__duracao">
-                <Icone nome="relogio" tamanho={12} /> {servico.duracaoMinutos} min
+                <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 12, height: 12 }} /> {servico.duracaoMinutos} min
               </span>
             </div>
           </div>
@@ -213,7 +213,7 @@ export const ServicosList = ({
                 <BotaoPrimario
                   tamanho="pequeno"
                   aoClicar={() => handleAgendar(servico)}
-                  iconeEsquerda={<Icone nome="calendario" tamanho={14} />}
+                  iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 14, height: 14 }} />}
                   className="servicos-list__btn-agendar"
                   data-testid={`servico-agendar-${servico.id}`}
                 >

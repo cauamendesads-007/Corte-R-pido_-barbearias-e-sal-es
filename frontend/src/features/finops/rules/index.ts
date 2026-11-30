@@ -8,16 +8,10 @@ import type {
   Orcamento,
   LancamentoCusto,
   AlertaFinanceiro,
-  RelatorioFinanceiro,
   MetricasFinanceiras,
   PrevisaoCusto,
   ConfiguracaoFinOps,
-  TipoCusto,
-  CategoriaCusto,
   PeriodoOrcamento,
-  StatusOrcamento,
-  SeveridadeAlerta,
-  Moeda,
 } from '../types';
 
 import {
@@ -25,13 +19,11 @@ import {
   CATEGORIAS_CUSTO,
   TIPOS_CUSTO,
   PERIODOS_ORCAMENTO,
-  SEVERIDADES_ALERTA,
   MOEDAS,
   formatarMoeda,
   formatarPercentual,
   calcularPercentual,
   obterStatusOrcamento,
-  obterCorStatus,
   gerarIdLancamento,
   gerarIdOrcamento,
   gerarIdAlerta,
@@ -219,7 +211,7 @@ export function calcularGastoOrcamento(orcamento: Orcamento, lancamentos: Lancam
     .reduce((sum, l) => sum + l.valor, 0);
 }
 
-export function calcularProjecaoOrcamento(orcamento: Orcamento, lancamentos: LancamentoCusto[]): number {
+export function calcularProjecaoOrcamento(orcamento: Orcamento): number {
   const inicio = new Date(orcamento.inicioVigencia);
   const fim = orcamento.fimVigencia ? new Date(orcamento.fimVigencia) : obterFimPeriodo(orcamento.periodo);
   const hoje = new Date();
@@ -237,7 +229,7 @@ export function calcularProjecaoOrcamento(orcamento: Orcamento, lancamentos: Lan
 
 export function atualizarOrcamentoComGastos(orcamento: Orcamento, lancamentos: LancamentoCusto[]): Orcamento {
   const valorGasto = calcularGastoOrcamento(orcamento, lancamentos);
-  const valorProjetado = calcularProjecaoOrcamento(orcamento, lancamentos);
+  const valorProjetado = calcularProjecaoOrcamento(orcamento);
 
   return {
     ...orcamento,
@@ -420,7 +412,7 @@ export function consolidarAlertas(
 export function calcularMetricasFinanceiras(
   lancamentos: LancamentoCusto[],
   orcamentos: Orcamento[],
-  centrosCusto: CentroCusto[],
+  _centrosCusto: CentroCusto[],
   periodoInicio: string,
   periodoFim: string
 ): MetricasFinanceiras {

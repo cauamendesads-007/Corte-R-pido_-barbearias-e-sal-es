@@ -93,18 +93,14 @@ export function usePublicacao(): PublicacaoState & PublicacaoActions {
     // Otimista
     const otimista: Comentario = {
       id: `temp-${Date.now()}`,
-      publicacaoId: id,
-      autorId: 'current-user',
-      autorNome: 'Você',
-      autorAvatar: '',
       nomeAutor: 'Você',
+      avatar: '',
       texto: texto.trim(),
       dataCriacao: Date.now(),
-      criadoEm: Date.now(),
     };
     setComentarios((prev) => [otimista, ...prev]);
     if (publicacao) {
-      setPublicacao({ ...publicacao, comentarios: publicacao.comentarios + 1 });
+      setPublicacao({ ...publicacao, comentarios: [...publicacao.comentarios, otimista] });
     }
 
     try {
@@ -117,7 +113,7 @@ export function usePublicacao(): PublicacaoState & PublicacaoActions {
       // Rollback
       setComentarios((prev) => prev.filter((c) => c.id !== otimista.id));
       if (publicacao) {
-        setPublicacao({ ...publicacao, comentarios: publicacao.comentarios });
+        setPublicacao({ ...publicacao, comentarios: publicacao.comentarios.slice(0, -1) });
       }
       setErro(e instanceof Error ? e.message : 'Erro ao enviar comentário');
     } finally {
@@ -129,15 +125,18 @@ export function usePublicacao(): PublicacaoState & PublicacaoActions {
     if (!publicacao) return;
 
     const anterior = publicacao;
+    const estaCurtido = anterior.usuarioCurtiu ?? false;
     const otimista: Publicacao = {
       ...anterior,
-      curtidas: anterior.estaCurtido ? anterior.curtidas - 1 : anterior.curtidas + 1,
-      estaCurtido: !anterior.estaCurtido,
+      curtidas: estaCurtido
+        ? anterior.curtidas.filter((id) => id !== 'user-1')
+        : [...anterior.curtidas, 'user-1'],
+      usuarioCurtiu: !estaCurtido,
     };
     setPublicacao(otimista);
 
     try {
-      const resposta = anterior.estaCurtido
+      const resposta = estaCurtido
         ? await service.descurtir(anterior.id)
         : await service.curtir(anterior.id);
 
@@ -151,11 +150,18 @@ export function usePublicacao(): PublicacaoState & PublicacaoActions {
     if (!publicacao) return;
 
     const anterior = publicacao;
-    const otimista: Publicacao = { ...anterior, estaSalvo: !anterior.estaSalvo };
+    const estaSalvo = anterior.usuarioSalvou ?? false;
+    const otimista: Publicacao = {
+      ...anterior,
+      salvos: estaSalvo
+        ? anterior.salvos.filter((id) => id !== 'user-1')
+        : [...anterior.salvos, 'user-1'],
+      usuarioSalvou: !estaSalvo,
+    };
     setPublicacao(otimista);
 
     try {
-      const resposta = anterior.estaSalvo
+      const resposta = estaSalvo
         ? await service.desalvar(anterior.id)
         : await service.salvar(anterior.id);
 

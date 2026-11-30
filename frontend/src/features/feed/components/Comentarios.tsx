@@ -7,11 +7,11 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Avatar,
   BotaoPrimario,
-  Icone,
   Skeleton,
   EmptyState,
   Textarea,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Comentario } from '../types';
 import { calcularTempoRelativo } from '../rules';
 import './Comentarios.css';
@@ -126,7 +126,7 @@ export const Comentarios = ({
               <BotaoPrimario
                 tipo="submit"
                 tamanho="pequeno"
-                iconeEsquerda={<Icone nome="setaDireita" tamanho={14} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 14, height: 14 }} />}
                 desabilitado={!texto.trim() || enviando}
                 carregando={enviando}
                 data-testid="comentarios-enviar"
@@ -180,7 +180,7 @@ export const Comentarios = ({
             <div ref={observerRef} className="comentarios__sentinela" aria-hidden="true">
               {carregandoMais && (
                 <div className="comentarios__carregando-mais" role="status">
-                  <Icone nome="carregando" tamanho={16} className="animar-giro" />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.carregando }} className="icone animar-giro" style={{ width: 16, height: 16 }} />
                   <span>Carregando mais...</span>
                 </div>
               )}

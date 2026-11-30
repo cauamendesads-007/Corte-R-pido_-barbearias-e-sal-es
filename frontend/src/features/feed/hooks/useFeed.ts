@@ -16,11 +16,8 @@ import { ordenarPublicacoes, filtrarPublicacoes } from '../rules';
 
 const FILTROS_INICIAIS: FeedFiltros = {
   tipo: undefined,
-  autorId: undefined,
   salvos: false,
   seguidos: false,
-  dataInicio: undefined,
-  dataFim: undefined,
   busca: undefined,
 };
 
@@ -115,16 +112,19 @@ export function useFeed(): FeedState & FeedActions {
     if (idx === -1) return;
 
     const anterior = publicacoes[idx];
+    const estaCurtido = anterior.usuarioCurtiu ?? false;
     const otimista: Publicacao = {
       ...anterior,
-      curtidas: anterior.estaCurtido ? anterior.curtidas - 1 : anterior.curtidas + 1,
-      estaCurtido: !anterior.estaCurtido,
+      curtidas: estaCurtido
+        ? anterior.curtidas.filter((id) => id !== 'user-1')
+        : [...anterior.curtidas, 'user-1'],
+      usuarioCurtiu: !estaCurtido,
     };
 
     setPublicacoes((prev) => prev.map((p, i) => (i === idx ? otimista : p)));
 
     try {
-      const resposta = anterior.estaCurtido
+      const resposta = estaCurtido
         ? await service.descurtir(publicacaoId)
         : await service.curtir(publicacaoId);
 
@@ -140,12 +140,19 @@ export function useFeed(): FeedState & FeedActions {
     if (idx === -1) return;
 
     const anterior = publicacoes[idx];
-    const otimista: Publicacao = { ...anterior, estaSalvo: !anterior.estaSalvo };
+    const estaSalvo = anterior.usuarioSalvou ?? false;
+    const otimista: Publicacao = {
+      ...anterior,
+      salvos: estaSalvo
+        ? anterior.salvos.filter((id) => id !== 'user-1')
+        : [...anterior.salvos, 'user-1'],
+      usuarioSalvou: !estaSalvo,
+    };
 
     setPublicacoes((prev) => prev.map((p, i) => (i === idx ? otimista : p)));
 
     try {
-      const resposta = anterior.estaSalvo
+      const resposta = estaSalvo
         ? await service.desalvar(publicacaoId)
         : await service.salvar(publicacaoId);
 
@@ -163,7 +170,7 @@ export function useFeed(): FeedState & FeedActions {
       // Atualiza contador local
       setPublicacoes((prev) =>
         prev.map((p) =>
-          p.id === publicacaoId ? { ...p, comentarios: p.comentarios + 1 } : p
+          p.id === publicacaoId ? { ...p, comentarios: [...p.comentarios, resposta.dados!] } : p
         )
       );
     } catch {

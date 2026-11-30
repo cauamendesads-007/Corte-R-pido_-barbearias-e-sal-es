@@ -8,7 +8,7 @@ import type { Orcamento, CentroCusto, StatusOrcamento } from '../types';
 import { obterStatusOrcamento, obterCorStatus, formatarMoeda, formatarPercentual } from '../types';
 import './OrcamentoCard.css';
 
-interface OrcamentoCardProps {
+export interface OrcamentoCardProps {
   orcamento: Orcamento;
   centroCusto?: CentroCusto;
   onEditar?: (orcamento: Orcamento) => void;

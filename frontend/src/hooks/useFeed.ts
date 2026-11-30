@@ -62,7 +62,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
         filtro = 'todos'; // API filtra por seguindo internamente
       }
 
-      const resposta = await feedService.listar({ usuarioEmail: usuario?.email, filtro });
+      const resposta = await feedService.listarFeed({ usuarioEmail: usuario?.email, filtro });
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -99,7 +99,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
         filtro = 'salvos';
       }
 
-      const resposta = await feedService.listar({ usuarioEmail: usuario?.email, filtro });
+      const resposta = await feedService.listarFeed({ usuarioEmail: usuario?.email, filtro });
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -142,7 +142,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     aplicarOtimista(id, { usuarioCurtiu: !jaCurtiu, curtidas: Array(novaContagem).fill('') });
 
     try {
-      const resposta = await feedService.curtir(id, usuario.email);
+      const resposta = await feedService.curtirPublicacao(id, usuario.email);
       if (!resposta.sucesso) {
         reverterOtimista(id);
       }
@@ -161,7 +161,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     aplicarOtimista(id, { usuarioSalvou: !jaSalvou });
 
     try {
-      const resposta = await feedService.salvar(id, usuario.email);
+      const resposta = await feedService.salvarPublicacao(id, usuario.email);
       if (!resposta.sucesso) {
         reverterOtimista(id);
       }
@@ -175,7 +175,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     if (!publicacao) return;
 
     try {
-      await feedService.compartilhar(id);
+      await feedService.compartilharPublicacao(id);
       // Incrementa contador local
       aplicarOtimista(id, { compartilhamentos: (publicacao.compartilhamentos || 0) + 1 });
     } catch {
@@ -197,7 +197,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
       // Busca tag do serviço se fornecido
       let tagServico: string | undefined;
       if (dados.servicoId) {
-        const estResposta = await estabelecimentosService.obter(dados.estabelecimentoId);
+        const estResposta = await estabelecimentosService.obterEstabelecimento(dados.estabelecimentoId);
         if (estResposta.sucesso && estResposta.dados) {
           const servico = estResposta.dados.servicos.find((s) => s.id === dados.servicoId);
           tagServico = servico?.tag;
@@ -205,7 +205,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
       }
 
       const primeiraMidia = dados.midias[0];
-      const resposta = await feedService.criar({
+      const resposta = await feedService.criarPublicacaoFeed({
         estabelecimentoId: dados.estabelecimentoId,
         tipo: primeiraMidia?.tipo || 'texto',
         src: primeiraMidia?.src,
@@ -228,7 +228,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     setErro(null);
 
     try {
-      const resposta = await feedService.excluir(id, estabelecimentoId);
+      const resposta = await feedService.excluirPublicacao(id, estabelecimentoId);
 
       if (resposta.sucesso) {
         setPublicacoes((prev) => prev.filter((p) => p.id !== id));
@@ -245,7 +245,7 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     setErro(null);
 
     try {
-      const resposta = await feedService.denunciar(id, motivo);
+      const resposta = await feedService.denunciarPublicacao(id, motivo);
       return { sucesso: resposta.sucesso, erro: resposta.erro };
     } catch {
       return { sucesso: false, erro: 'Erro de conexão. Tente novamente.' };
@@ -288,7 +288,7 @@ export const useInspiracoes = () => {
     setErro(null);
 
     try {
-      const resposta = await feedService.listar({ usuarioEmail: usuario.email, filtro: 'salvos' });
+      const resposta = await feedService.listarFeed({ usuarioEmail: usuario.email, filtro: 'salvos' });
       if (resposta.sucesso && resposta.dados) {
         setInspiracoes(resposta.dados);
       } else {

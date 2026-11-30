@@ -71,13 +71,15 @@ export {
 } from './rules';
 
 // Services
-export {
+export type {
   ICentroCustoService,
   IOrcamentoService,
   ILancamentoService,
   IAlertaService,
   IRelatorioService,
   IFinOpsService,
+} from './services';
+export {
   createFinOpsService,
   getFinOpsService,
   resetFinOpsService,

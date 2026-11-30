@@ -67,7 +67,6 @@ const ROTULOS_TIPO: Record<Publicacao['tipo'], string> = {
 export const PublicacaoCard = ({
   publicacao,
   estabelecimentoNome = '',
-  estabelecimentoCidade = '',
   estabelecimentoCor = '#6366f1',
   aoCurtir,
   aoSalvar,

@@ -3,14 +3,13 @@
  * Puro, coeso, < 150 linhas, preserva 100% visual escuro atual.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Cartao,
   CartaoCabecalho,
   CartaoCorpo,
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
   Chip,
   Badge,
   Tabs,
@@ -23,6 +22,7 @@ import {
   TabelaLinha,
   TabelaCelula,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Usuario, Estabelecimento, Agendamento, Denuncia, MetricasAdmin } from '../types';
 import { formatarDuracao } from '../rules';
 import './PainelAdmin.css';
@@ -120,13 +120,13 @@ export const PainelAdmin = ({
           <div className="painel-admin__alertas">
             {estabelecimentosPendentes > 0 && (
               <Badge variante="aviso" className="painel-admin__badge">
-                <Icone nome="relogio" tamanho={12} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 12, height: 12 }} />
                 {estabelecimentosPendentes} estabelecimento{estabelecimentosPendentes !== 1 ? 's' : ''} pendente{estabelecimentosPendentes !== 1 ? 's' : ''}
               </Badge>
             )}
             {denunciasPendentes > 0 && (
               <Badge variante="perigo" className="painel-admin__badge">
-                <Icone nome="alerta" tamanho={12} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 12, height: 12 }} />
                 {denunciasPendentes} denúncia{denunciasPendentes !== 1 ? 's' : ''} pendente{denunciasPendentes !== 1 ? 's' : ''}
               </Badge>
             )}
@@ -140,7 +140,7 @@ export const PainelAdmin = ({
           <CartaoCorpo>
             <div className="painel-admin__metrica">
               <div className="painel-admin__metrica-icone primario">
-                <Icone nome="usuarios" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.usuarios }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="painel-admin__metrica-info">
                 <span className="painel-admin__metrica-valor">{metricas?.totalUsuarios || 0}</span>
@@ -157,7 +157,7 @@ export const PainelAdmin = ({
           <CartaoCorpo>
             <div className="painel-admin__metrica">
               <div className="painel-admin__metrica-icone sucesso">
-                <Icone nome="edificio" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.predio }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="painel-admin__metrica-info">
                 <span className="painel-admin__metrica-valor">{metricas?.totalEstabelecimentos || 0}</span>
@@ -174,7 +174,7 @@ export const PainelAdmin = ({
           <CartaoCorpo>
             <div className="painel-admin__metrica">
               <div className="painel-admin__metrica-icone aviso">
-                <Icone nome="calendario" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="painel-admin__metrica-info">
                 <span className="painel-admin__metrica-valor">{metricas?.agendamentosMes || 0}</span>
@@ -191,7 +191,7 @@ export const PainelAdmin = ({
           <CartaoCorpo>
             <div className="painel-admin__metrica">
               <div className="painel-admin__metrica-icone primario">
-                <Icone nome="moeda" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.moeda }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="painel-admin__metrica-info">
                 <span className="painel-admin__metrica-valor">
@@ -210,7 +210,7 @@ export const PainelAdmin = ({
       {/* Abas principais */}
       <Tabs
         abas={[
-          { id: 'estabelecimentos', rotulo: `Estabelecimentos (${estabelecimentos.length})`, icone: 'edificio' },
+          { id: 'estabelecimentos', rotulo: `Estabelecimentos (${estabelecimentos.length})`, icone: 'predio' },
           { id: 'usuarios', rotulo: `Usuários (${usuarios.length})`, icone: 'usuarios' },
           { id: 'agendamentos', rotulo: `Agendamentos (${agendamentos.length})`, icone: 'calendario' },
           { id: 'denuncias', rotulo: `Denúncias (${denuncias.length})`, icone: 'alerta' },
@@ -295,7 +295,7 @@ function PainelEstabelecimentosAdmin({
       <EmptyState
         titulo="Nenhum estabelecimento"
         mensagem="Nenhum estabelecimento cadastrado no sistema."
-        icone="edificio"
+        icone="predio"
         className="painel-admin__empty"
         data-testid="admin-estabelecimentos-vazio"
       />
@@ -348,14 +348,14 @@ function PainelEstabelecimentosAdmin({
                           onClick={() => aoAprovar?.(est.id)}
                           data-testid={`aprovar-${est.id}`}
                         >
-                          <Icone nome="check" tamanho={14} />
+                          <span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 14, height: 14 }} />
                         </button>
                         <button
                           className="painel-admin__btn-acao perigo"
                           onClick={() => handleAcao('rejeitar', est)}
                           data-testid={`rejeitar-${est.id}`}
                         >
-                          <Icone nome="x" tamanho={14} />
+                          <span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" style={{ width: 14, height: 14 }} />
                         </button>
                       </>
                     )}
@@ -365,7 +365,7 @@ function PainelEstabelecimentosAdmin({
                         onClick={() => handleAcao('suspender', est)}
                         data-testid={`suspender-${est.id}`}
                       >
-                        <Icone nome="pausa" tamanho={14} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.pausa }} className="icone" style={{ width: 14, height: 14 }} />
                       </button>
                     )}
                     {est.status === 'suspenso' && (
@@ -374,7 +374,7 @@ function PainelEstabelecimentosAdmin({
                         onClick={() => aoReativar?.(est.id)}
                         data-testid={`reativar-${est.id}`}
                       >
-                        <Icone nome="play" tamanho={14} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.play }} className="icone" style={{ width: 14, height: 14 }} />
                       </button>
                     )}
                     {est.status === 'rejeitado' && (
@@ -383,7 +383,7 @@ function PainelEstabelecimentosAdmin({
                         onClick={() => aoAprovar?.(est.id)}
                         data-testid={`reaprovar-${est.id}`}
                       >
-                        <Icone nome="refresh" tamanho={14} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.refresh }} className="icone" style={{ width: 14, height: 14 }} />
                       </button>
                     )}
                   </div>
@@ -508,7 +508,7 @@ function PainelUsuariosAdmin({
                         onClick={() => aoDesbanir?.(u.id)}
                         data-testid={`desbanir-${u.id}`}
                       >
-                        <Icone nome="usuario-check" tamanho={14} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.usuarioCheck }} className="icone" style={{ width: 14, height: 14 }} />
                       </button>
                     ) : (
                       <button
@@ -516,7 +516,7 @@ function PainelUsuariosAdmin({
                         onClick={() => handleBanir(u)}
                         data-testid={`banir-${u.id}`}
                       >
-                        <Icone nome="usuario-x" tamanho={14} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.usuarioX }} className="icone" style={{ width: 14, height: 14 }} />
                       </button>
                     )}
                   </div>
@@ -693,7 +693,7 @@ function PainelDenunciasAdmin({
                         onClick={() => handleResolver(d)}
                         data-testid={`resolver-${d.id}`}
                       >
-                        <Icone nome="check" tamanho={14} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 14, height: 14 }} />
                       </button>
                     )}
                   </div>
@@ -752,9 +752,5 @@ function PainelDenunciasAdmin({
     </>
   );
 }
-
-// Need imports for sub-components
-import { useState } from 'react';
-import type { Estabelecimento, Usuario, Agendamento, Denuncia } from '../types';
 
 export default PainelAdmin;

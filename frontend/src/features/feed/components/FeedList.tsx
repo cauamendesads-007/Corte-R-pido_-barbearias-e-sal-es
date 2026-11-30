@@ -140,6 +140,19 @@ export const FeedList = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [mostrarFiltros, mostrarOrdenacao]);
 
+  // Hooks must be called unconditionally before any early returns
+  const handleFiltrarTipo = useCallback((tipo: Publicacao['tipo'] | undefined) => {
+    aoAtualizarFiltros?.({ tipo });
+    setMostrarFiltros(false);
+  }, [aoAtualizarFiltros]);
+
+  const handleLimparFiltros = useCallback(() => {
+    aoAtualizarFiltros?.({ tipo: undefined, busca: undefined, salvos: false, seguidos: false });
+    setMostrarFiltros(false);
+  }, [aoAtualizarFiltros]);
+
+  const temFiltrosAtivos = filtros?.tipo || filtros?.busca || filtros?.salvos || filtros?.seguidos;
+
   if (carregando && !publicacoes.length) {
     return (
       <div className={`feed-list ${className}`} data-testid={testId} role="feed" aria-label="Feed de publicações">
@@ -195,18 +208,6 @@ export const FeedList = ({
       </div>
     );
   }
-
-  const handleFiltrarTipo = useCallback((tipo: Publicacao['tipo'] | undefined) => {
-    aoAtualizarFiltros?.({ tipo });
-    setMostrarFiltros(false);
-  }, [aoAtualizarFiltros]);
-
-  const handleLimparFiltros = useCallback(() => {
-    aoAtualizarFiltros?.({ tipo: undefined, busca: undefined, salvos: false, seguidos: false });
-    setMostrarFiltros(false);
-  }, [aoAtualizarFiltros]);
-
-  const temFiltrosAtivos = filtros?.tipo || filtros?.busca || filtros?.salvos || filtros?.seguidos;
 
   // Build filter dropdown items
   interface FiltroItem {
@@ -269,7 +270,7 @@ export const FeedList = ({
                     onClick={item.aoClicar}
                     data-testid={`feed-filtro-${idx}`}
                   >
-                    {item.icone && <span dangerouslySetInnerHTML={{ __html: ICONES[item.icone] }} className="icone" style={{ width: 14, height: 14 }} />}
+                    {item.icone && <span dangerouslySetInnerHTML={{ __html: ICONES[item.icone as keyof typeof ICONES] }} className="icone" style={{ width: 14, height: 14 }} />}
                     {item.rotulo}
                   </button>
                 )
@@ -298,7 +299,7 @@ export const FeedList = ({
                   onClick={() => { aoAtualizarOrdenacao?.(op.valor); setMostrarOrdenacao(false); }}
                   data-testid={`feed-ordenacao-${op.valor}`}
                 >
-                  <span dangerouslySetInnerHTML={{ __html: ICONES[op.icone] }} className="icone" style={{ width: 14, height: 14 }} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES[op.icone as keyof typeof ICONES] }} className="icone" style={{ width: 14, height: 14 }} />
                   {op.rotulo}
                 </button>
               ))}

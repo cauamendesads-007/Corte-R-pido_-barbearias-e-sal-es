@@ -10,12 +10,13 @@ import {
   CartaoCorpo,
   BotaoSecundario,
   Badge,
-  Icone,
   Skeleton,
   EmptyState,
   Dropdown,
-  DropdownItem,
+  Input,
+  Select,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { AtividadeUsuario, AtividadesFiltro } from '../types';
 import { formatarDuracao } from '../rules';
 import './PerfilAtividades.css';
@@ -41,9 +42,9 @@ interface PerfilAtividadesProps {
 
 const TIPOS_ATIVIDADE = [
   { valor: 'login', rotulo: 'Login', icone: 'login', cor: 'primario' },
-  { valor: 'agendamento_criado', rotulo: 'Agendamento criado', icone: 'calendario-mais', cor: 'sucesso' },
-  { valor: 'agendamento_cancelado', rotulo: 'Agendamento cancelado', icone: 'calendario-x', cor: 'perigo' },
-  { valor: 'agendamento_concluido', rotulo: 'Agendamento concluído', icone: 'calendario-check', cor: 'sucesso' },
+  { valor: 'agendamento_criado', rotulo: 'Agendamento criado', icone: 'calendarioMais', cor: 'sucesso' },
+  { valor: 'agendamento_cancelado', rotulo: 'Agendamento cancelado', icone: 'calendarioX', cor: 'perigo' },
+  { valor: 'agendamento_concluido', rotulo: 'Agendamento concluído', icone: 'calendarioCheck', cor: 'sucesso' },
   { valor: 'avaliacao_feita', rotulo: 'Avaliação feita', icone: 'estrela', cor: 'aviso' },
   { valor: 'pagamento', rotulo: 'Pagamento', icone: 'cartao', cor: 'primario' },
   { valor: 'perfil_atualizado', rotulo: 'Perfil atualizado', icone: 'usuario', cor: 'secundario' },
@@ -141,7 +142,7 @@ export const PerfilAtividades = ({
             aria-expanded={mostrarFiltros}
             data-testid="btn-filtros"
           >
-            <Icone nome="funil" tamanho={16} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.funil }} className="icone" style={{ width: 16, height: 16 }} />
             Filtros
           </button>
         }
@@ -213,7 +214,7 @@ export const PerfilAtividades = ({
                     data-testid={`atividade-${atividade.id}`}
                   >
                     <div className="perfil-atividades__item-icone" style={{ '--cor-atividade': `var(--cor-${info.cor})` }}>
-                      <Icone nome={info.icone} tamanho={20} />
+                      <span dangerouslySetInnerHTML={{ __html: ICONES[info.icone as keyof typeof ICONES] }} className="icone" style={{ width: 20, height: 20 }} />
                     </div>
                     <div className="perfil-atividades__item-conteudo">
                       <p className="perfil-atividades__item-descricao">{atividade.descricao}</p>
@@ -236,7 +237,7 @@ export const PerfilAtividades = ({
                           aria-label="Mais opções"
                           data-testid={`menu-${atividade.id}`}
                         >
-                          <Icone nome="mais" tamanho={16} />
+                          <span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />
                         </button>
                       }
                       itens={[
@@ -257,7 +258,7 @@ export const PerfilAtividades = ({
             >
               {proximaPagina && (
                 <div className="perfil-atividades__carregando-mais" role="status" aria-label="Carregando mais atividades">
-                  <Icone nome="carregando" tamanho={20} className="perfil-atividades__spinner" />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.carregando }} className="icone perfil-atividades__spinner" style={{ width: 20, height: 20 }} />
                   Carregando mais...
                 </div>
               )}

@@ -11,7 +11,6 @@ import {
   CartaoRodape,
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
   Chip,
   Avatar,
   Skeleton,
@@ -20,6 +19,7 @@ import {
   TabPainel,
   Badge,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Agendamento, AgendamentoStatus, FilaEspera, MetricasBarbeiro, ConfiguracaoBarbeiro, NotificacaoBarbeiro } from '../types';
 import { calcularTempoRelativo, formatarDuracao, obterProximoHorarioLivre } from '../rules';
 import './DashboardBarbeiro.css';
@@ -57,9 +57,9 @@ const STATUS_CONFIG: Record<AgendamentoStatus, { label: string; cor: 'sucesso' |
   pendente: { label: 'Pendente', cor: 'aviso', icone: 'relogio' },
   confirmado: { label: 'Confirmado', cor: 'sucesso', icone: 'check' },
   em_andamento: { label: 'Em andamento', cor: 'primario', icone: 'tesoura' },
-  concluido: { label: 'Concluído', cor: 'sucesso', icone: 'check-circulo' },
-  cancelado: { label: 'Cancelado', cor: 'perigo', icone: 'x-circulo' },
-  nao_compareceu: { label: 'Não compareceu', cor: 'perigo', icone: 'usuario-x' },
+  concluido: { label: 'Concluído', cor: 'sucesso', icone: 'checkCirculo' },
+  cancelado: { label: 'Cancelado', cor: 'perigo', icone: 'xCirculo' },
+  nao_compareceu: { label: 'Não compareceu', cor: 'perigo', icone: 'usuarioX' },
 };
 
 export const DashboardBarbeiro = ({
@@ -133,7 +133,7 @@ export const DashboardBarbeiro = ({
         <div className="dashboard-barbeiro__header-direita">
           {proximoHorarioLivre && (
             <div className="dashboard-barbeiro__proximo-livre">
-              <Icone nome="relogio" tamanho={16} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 16, height: 16 }} />
               <span>Próximo livre: <strong>{proximoHorarioLivre}</strong></span>
             </div>
           )}
@@ -146,7 +146,7 @@ export const DashboardBarbeiro = ({
           <CartaoCorpo>
             <div className="dashboard-barbeiro__metrica">
               <div className="dashboard-barbeiro__metrica-icone">
-                <Icone nome="calendario" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="dashboard-barbeiro__metrica-info">
                 <span className="dashboard-barbeiro__metrica-valor">{metricas?.agendamentosHoje || 0}</span>
@@ -160,7 +160,7 @@ export const DashboardBarbeiro = ({
           <CartaoCorpo>
             <div className="dashboard-barbeiro__metrica">
               <div className="dashboard-barbeiro__metrica-icone sucesso">
-                <Icone nome="check-circulo" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.checkCirculo }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="dashboard-barbeiro__metrica-info">
                 <span className="dashboard-barbeiro__metrica-valor">{metricas?.concluidosHoje || 0}</span>
@@ -174,7 +174,7 @@ export const DashboardBarbeiro = ({
           <CartaoCorpo>
             <div className="dashboard-barbeiro__metrica">
               <div className="dashboard-barbeiro__metrica-icone aviso">
-                <Icone nome="usuario-espera" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.usuarioEspera }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="dashboard-barbeiro__metrica-info">
                 <span className="dashboard-barbeiro__metrica-valor">{filaEspera.length}</span>
@@ -188,7 +188,7 @@ export const DashboardBarbeiro = ({
           <CartaoCorpo>
             <div className="dashboard-barbeiro__metrica">
               <div className="dashboard-barbeiro__metrica-icone primario">
-                <Icone nome="moeda" tamanho={24} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.moeda }} className="icone" style={{ width: 24, height: 24 }} />
               </div>
               <div className="dashboard-barbeiro__metrica-info">
                 <span className="dashboard-barbeiro__metrica-valor">
@@ -255,7 +255,7 @@ export const DashboardBarbeiro = ({
               <div className="dashboard-barbeiro__fila-acoes">
                 {aoChamarProximoFila && filaEspera.length > 0 && (
                   <BotaoPrimario
-                    iconeEsquerda={<Icone nome="megafone" tamanho={16} />}
+                    iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.megafone }} className="icone" style={{ width: 16, height: 16 }} />}
                     aoClicar={aoChamarProximoFila}
                     data-testid="dashboard-chamar-proximo"
                   >
@@ -331,7 +331,7 @@ export const DashboardBarbeiro = ({
           <Cartao variante="acao" className="dashboard-barbeiro__cartao-acao" onClick={aoVerMetricas}>
             <CartaoCorpo>
               <div className="dashboard-barbeiro__acao-icone">
-                <Icone nome="grafico-barras" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.graficoBarras }} className="icone" style={{ width: 28, height: 28 }} />
               </div>
               <h3 className="dashboard-barbeiro__acao-titulo">Métricas</h3>
               <p className="dashboard-barbeiro__acao-desc">Ver desempenho e relatórios</p>
@@ -341,7 +341,7 @@ export const DashboardBarbeiro = ({
           <Cartao variante="acao" className="dashboard-barbeiro__cartao-acao" onClick={aoVerConfiguracao}>
             <CartaoCorpo>
               <div className="dashboard-barbeiro__acao-icone">
-                <Icone nome="configuracoes" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 28, height: 28 }} />
               </div>
               <h3 className="dashboard-barbeiro__acao-titulo">Configurações</h3>
               <p className="dashboard-barbeiro__acao-desc">Ajustar horários e preferências</p>
@@ -351,7 +351,7 @@ export const DashboardBarbeiro = ({
           <Cartao variante="acao" className="dashboard-barbeiro__cartao-acao" onClick={aoVerAgendamentos}>
             <CartaoCorpo>
               <div className="dashboard-barbeiro__acao-icone">
-                <Icone nome="lista" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.lista }} className="icone" style={{ width: 28, height: 28 }} />
               </div>
               <h3 className="dashboard-barbeiro__acao-titulo">Agendamentos</h3>
               <p className="dashboard-barbeiro__acao-desc">Gerenciar todos os agendamentos</p>
@@ -361,7 +361,7 @@ export const DashboardBarbeiro = ({
           <Cartao variante="acao" className="dashboard-barbeiro__cartao-acao" onClick={aoVerFila}>
             <CartaoCorpo>
               <div className="dashboard-barbeiro__acao-icone">
-                <Icone nome="usuarios" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.usuarios }} className="icone" style={{ width: 28, height: 28 }} />
               </div>
               <h3 className="dashboard-barbeiro__acao-titulo">Fila de espera</h3>
               <p className="dashboard-barbeiro__acao-desc">Gerenciar clientes na fila</p>
@@ -419,7 +419,7 @@ function AgendamentoDashboardItem({
       <div className="dashboard-barbeiro__agendamento-acoes">
         <Chip
           variante={config.cor}
-          iconeEsquerda={<Icone nome={config.icone} tamanho={10} />}
+          iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES[config.icone as keyof typeof ICONES] }} className="icone" style={{ width: 10, height: 10 }} />}
           className="dashboard-barbeiro__status-chip"
         >
           {config.label}
@@ -471,7 +471,7 @@ function FilaDashboardItem({
         </div>
       </div>
       <div className="dashboard-barbeiro__fila-tempo">
-        <Icone nome="relogio" tamanho={14} />
+        <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 14, height: 14 }} />
         <span>{tempoEspera}min esperando</span>
       </div>
       {aoRemover && (
@@ -481,7 +481,7 @@ function FilaDashboardItem({
           aria-label="Remover da fila"
           data-testid={`fila-remover-${cliente.id}`}
         >
-          <Icone nome="x" tamanho={16} />
+          <span dangerouslySetInnerHTML={{ __html: ICONES.x }} className="icone" style={{ width: 16, height: 16 }} />
         </button>
       )}
     </article>

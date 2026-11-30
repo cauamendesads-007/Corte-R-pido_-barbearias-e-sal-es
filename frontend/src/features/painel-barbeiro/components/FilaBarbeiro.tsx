@@ -10,7 +10,6 @@ import {
   BotaoPrimario,
   BotaoSecundario,
   BotaoPerigo,
-  Icone,
   Avatar,
   CampoTexto,
   Chip,
@@ -20,6 +19,7 @@ import {
   ToastProvider,
   useGlobalToast,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { FilaEspera } from '../types';
 import { calcularTempoRelativo, estimarTempoEspera, podeChamarCliente, gerarNotificacaoFila } from '../rules';
 import './FilaBarbeiro.css';
@@ -147,7 +147,7 @@ export const FilaBarbeiro = ({
           <div className="fila-barbeiro__header-direita">
             {aoAdicionarCliente && (
               <BotaoPrimario
-                iconeEsquerda={<Icone nome="mais" tamanho={16} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />}
                 aoClicar={() => setModalAdicionar(true)}
                 data-testid="fila-adicionar-cliente"
               >
@@ -157,7 +157,7 @@ export const FilaBarbeiro = ({
             {aoChamarProximo && fila.length > 0 && (
               <BotaoPrimario
                 variante={podeChamar ? 'primario' : 'aviso'}
-                iconeEsquerda={<Icone nome={podeChamar ? 'megafone' : 'alerta'} tamanho={16} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES[podeChamar ? 'megafone' : 'alerta'] }} className="icone" style={{ width: 16, height: 16 }} />}
                 aoClicar={aoChamarProximo}
                 desabilitado={!podeChamar}
                 data-testid="fila-chamar-proximo"
@@ -172,11 +172,11 @@ export const FilaBarbeiro = ({
         {fila.length > 0 && (
           <div className="fila-barbeiro__estimativa" role="status" aria-live="polite">
             <div className="fila-barbeiro__estimativa-item">
-              <Icone nome="relogio" tamanho={16} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 16, height: 16 }} />
               <span>Tempo médio por cliente: <strong>{tempoMedioServico}min</strong></span>
             </div>
             <div className="fila-barbeiro__estimativa-item">
-              <Icone nome="usuario-espera" tamanho={16} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.usuarioEspera }} className="icone" style={{ width: 16, height: 16 }} />
               <span>Próximo a ser chamado: <strong>{fila[0]?.nome}</strong> (entrou há {calcularTempoRelativo(fila[0]?.entradaEm)})</span>
             </div>
           </div>
@@ -258,7 +258,7 @@ export const FilaBarbeiro = ({
               <BotaoSecundario tipo="button" aoClicar={() => setModalAdicionar(false)} data-testid="modal-fila-cancelar">
                 Cancelar
               </BotaoSecundario>
-              <BotaoPrimario tipo="submit" iconeEsquerda={<Icone nome="usuario-mais" tamanho={14} />} carregando={salvando} data-testid="modal-fila-salvar">
+              <BotaoPrimario tipo="submit" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.usuarioMais }} className="icone" style={{ width: 14, height: 14 }} />} carregando={salvando} data-testid="modal-fila-salvar">
                 Adicionar à fila
               </BotaoPrimario>
             </div>
@@ -303,12 +303,12 @@ function FilaItem({
             <span className="fila-barbeiro__servico">{cliente.servicoDesejado}</span>
             {cliente.telefone && (
               <span className="fila-barbeiro__telefone">
-                <Icone nome="telefone" tamanho={12} /> {cliente.telefone}
+                <span dangerouslySetInnerHTML={{ __html: ICONES.telefone }} className="icone" style={{ width: 12, height: 12 }} /> {cliente.telefone}
               </span>
             )}
             {cliente.observacoes && (
               <span className="fila-barbeiro__obs">
-                <Icone nome="info" tamanho={12} /> {cliente.observacoes}
+                <span dangerouslySetInnerHTML={{ __html: ICONES.info }} className="icone" style={{ width: 12, height: 12 }} /> {cliente.observacoes}
               </span>
             )}
           </div>
@@ -317,12 +317,12 @@ function FilaItem({
 
       <div className="fila-barbeiro__tempos">
         <div className="fila-barbeiro__tempo-espera">
-          <Icone nome="relogio" tamanho={14} />
+          <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 14, height: 14 }} />
           <span>Espera: {tempoEspera}min</span>
         </div>
         {posicao > 1 && (
           <div className="fila-barbeiro__tempo-estimado">
-            <Icone nome="ampulheta" tamanho={14} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.ampulheta }} className="icone" style={{ width: 14, height: 14 }} />
             <span>~{tempoEstimado}min para sua vez</span>
           </div>
         )}
@@ -330,7 +330,7 @@ function FilaItem({
 
       <div className="fila-barbeiro__acoes">
         {podeSerChamado && (
-          <Chip variante="sucesso" iconeEsquerda={<Icone nome="check" tamanho={10} />} tamanho="pequeno">
+          <Chip variante="sucesso" iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 10, height: 10 }} />} tamanho="pequeno">
             Próximo
           </Chip>
         )}
@@ -341,7 +341,7 @@ function FilaItem({
             aria-label="Remover da fila"
             data-testid={`fila-remover-${cliente.id}`}
           >
-            <Icone nome="lixo" tamanho={16} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.lixo }} className="icone" style={{ width: 16, height: 16 }} />
           </button>
         )}
       </div>

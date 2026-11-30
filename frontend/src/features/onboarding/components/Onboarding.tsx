@@ -8,7 +8,7 @@ import { Suspense, lazy } from 'react';
 import { OnboardingProvider, useOnboarding, useOnboardingService } from '../hooks/useOnboarding';
 import { OnboardingServiceMock } from '../services/OnboardingServiceMock';
 import { IndicadorProgresso } from './IndicadorProgresso';
-import { Icone } from '@/componentes';
+import { ICONES } from '@/constantes';
 import { ETAPAS_ORDEM } from '../types';
 import './Onboarding.css';
 
@@ -159,7 +159,7 @@ const OnboardingWrapper: React.FC<OnboardingContentProps> = ({ aoConcluir }) => 
     return (
       <div className="onboarding onboarding--ja-concluido" role="status">
         <div className="onboarding__sucesso-icone" aria-hidden="true">
-          <Icone nome="verificarCirculo" tamanho={64} strokeWidth={1.5} />
+          <span dangerouslySetInnerHTML={{ __html: ICONES.verificarCirculo }} className="icone" style={{ width: 64, height: 64 }} />
         </div>
         <h2>Cadastro Já Concluído</h2>
         <p>Você já configurou seu estabelecimento anteriormente.</p>

@@ -12,6 +12,7 @@ import {
   Input,
   Alerta,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { EtapaDadosPessoaisProps } from '../types';
 import { formatarTelefone, formatarCPF } from '../rules';
 import './EtapaDadosPessoais.css';
@@ -181,7 +182,7 @@ export const EtapaDadosPessoais = ({
             <BotaoSecundario
               tipo="button"
               onClick={aoVoltar}
-              icone="seta-esquerda"
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaEsquerda }} className="icone" style={{ width: 16, height: 16 }} />}
               data-testid="btn-voltar"
             >
               Voltar
@@ -189,8 +190,7 @@ export const EtapaDadosPessoais = ({
             <BotaoPrimario
               tipo="submit"
               carregando={carregando}
-              icone="seta-direita"
-              iconePosicao="direita"
+              iconeDireita={<span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 16, height: 16 }} />}
               data-testid="btn-avancar"
             >
               Continuar

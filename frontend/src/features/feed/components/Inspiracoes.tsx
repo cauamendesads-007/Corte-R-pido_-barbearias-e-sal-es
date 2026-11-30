@@ -160,7 +160,7 @@ export const Inspiracoes = ({
                 onClick={() => aoFiltrarCategoria?.(cat.valor)}
                 data-testid={`inspiracoes-categoria-${cat.valor}`}
               >
-                <span dangerouslySetInnerHTML={{ __html: ICONES[cat.icone] }} className="icone" style={{ width: 16, height: 16 }} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES[cat.icone as keyof typeof ICONES] }} className="icone" style={{ width: 16, height: 16 }} />
                 {cat.rotulo}
               </button>
             ))}
@@ -204,7 +204,7 @@ export const Inspiracoes = ({
               onClick={() => aoFiltrarCategoria?.(cat.valor)}
               data-testid={`inspiracoes-categoria-${cat.valor}`}
             >
-              <span dangerouslySetInnerHTML={{ __html: ICONES[cat.icone] }} className="icone" style={{ width: 16, height: 16 }} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES[cat.icone as keyof typeof ICONES] }} className="icone" style={{ width: 16, height: 16 }} />
               {cat.rotulo}
             </button>
           ))}
@@ -231,7 +231,7 @@ export const Inspiracoes = ({
               )}
               <figcaption className="inspiracoes__legenda">
                 <span className="inspiracoes__categoria-chip">
-                  <span dangerouslySetInnerHTML={{ __html: ICONES_CATEGORIA[inspiracao.categoria] }} className="icone" style={{ width: 10, height: 10 }} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES_CATEGORIA[inspiracao.categoria as keyof typeof ICONES_CATEGORIA] }} className="icone" style={{ width: 10, height: 10 }} />
                   {inspiracao.categoria.charAt(0).toUpperCase() + inspiracao.categoria.slice(1)}
                 </span>
               </figcaption>

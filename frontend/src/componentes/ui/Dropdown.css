@@ -1,0 +1,127 @@
+/**
+ * Dropdown - Estilos do componente dropdown
+ */
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown__gatilho {
+  cursor: pointer;
+}
+
+.dropdown__menu {
+  position: absolute;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 0.5rem 0;
+  margin-top: 0.25rem;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--borda-radius-md);
+  box-shadow: var(--sombra-lg);
+  animation: dropdown-in 0.15s ease-out;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown--bottom-start .dropdown__menu {
+  left: 0;
+  right: auto;
+}
+
+.dropdown--bottom-end .dropdown__menu {
+  right: 0;
+  left: auto;
+}
+
+.dropdown--top-start .dropdown__menu {
+  left: 0;
+  right: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
+
+.dropdown--top-end .dropdown__menu {
+  right: 0;
+  left: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
+
+.dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.dropdown__item:hover:not(.dropdown__item--desabilitado) {
+  background-color: var(--cor-fundo-hover);
+}
+
+.dropdown__item:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: -2px;
+}
+
+.dropdown__item--desabilitado {
+  color: var(--cor-texto-terciario);
+  cursor: not-allowed;
+}
+
+.dropdown__item--perigo {
+  color: var(--cor-erro);
+}
+
+.dropdown__item--perigo:hover:not(.dropdown__item--desabilitado) {
+  background-color: rgba(var(--cor-erro-rgb), 0.1);
+}
+
+.dropdown__item-icone {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown__item-rotulo {
+  flex: 1;
+}
+
+.dropdown__divisor {
+  height: 1px;
+  background-color: var(--cor-borda);
+  margin: 0.25rem 0;
+}
+
+.dropdown__item--ativo {
+  color: var(--cor-primaria);
+  background-color: rgba(var(--cor-primaria-rgb), 0.1);
+  font-weight: 600;
+}
+
+.dropdown__item--ativo:hover:not(.dropdown__item--desabilitado) {
+  background-color: rgba(var(--cor-primaria-rgb), 0.15);
+}

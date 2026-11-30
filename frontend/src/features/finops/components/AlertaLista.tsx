@@ -8,7 +8,7 @@ import type { AlertaFinanceiro, SeveridadeAlerta } from '../types';
 import { SEVERIDADES_ALERTA, formatarMoeda, formatarPercentual } from '../types';
 import './AlertaLista.css';
 
-interface AlertaListaProps {
+export interface AlertaListaProps {
   alertas: AlertaFinanceiro[];
   onMarcarLido?: (id: string) => void;
   onMarcarReconhecido?: (id: string) => void;
@@ -218,7 +218,7 @@ export const AlertaLista: React.FC<AlertaListaProps> = ({
       <div className="alerta-lista__container" role="list" aria-label="Lista de alertas">
         {alertasAgrupados.map((grupo, grupoIndex) => (
           <React.Fragment key={grupoIndex}>
-            {agruparPorSeveridade && (
+            {agruparPorSeveridade && grupo.severidade !== 'all' && (
               <div className="alerta-lista__grupo" style={{ borderLeftColor: SEVERIDADE_CORES[grupo.severidade] }}>
                 <span className="alerta-lista__grupo-label">
                   {SEVERIDADES_ALERTA.find(s => s.value === grupo.severidade)?.label} ({grupo.alertas.length})

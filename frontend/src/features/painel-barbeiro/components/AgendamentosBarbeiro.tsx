@@ -9,7 +9,6 @@ import {
   CartaoCorpo,
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
   CampoTexto,
   CampoSelecao,
   Chip,
@@ -18,8 +17,8 @@ import {
   Modal,
   Avatar,
   Dropdown,
-  DropdownItem,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Agendamento, AgendamentoStatus, AgendamentosFiltro } from '../types';
 import { calcularTempoRelativo, validarTransicaoStatus, STATUS_CONFIG } from '../rules';
 import './AgendamentosBarbeiro.css';
@@ -135,7 +134,7 @@ export const AgendamentosBarbeiro = ({
     },
     { divisor: true },
     temFiltrosAtivos && { rotulo: 'Limpar filtros', icone: 'x', aoClicar: handleLimparFiltros, variante: 'perigo' },
-  ].filter(Boolean) as DropdownItem[];
+  ].filter(Boolean);
 
   const handleAbrirReagendar = useCallback((agendamento: Agendamento) => {
     setModalReagendar({ aberto: true, agendamento });
@@ -217,7 +216,7 @@ export const AgendamentosBarbeiro = ({
             valor={filtro.busca || ''}
             aoAlterar={handleBusca}
             placeholder="Buscar por cliente, serviço..."
-            iconeEsquerda={<Icone nome="busca" tamanho={18} />}
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.busca }} className="icone" style={{ width: 18, height: 18 }} />}
             data-testid="agendamentos-busca"
           />
         </div>
@@ -229,7 +228,7 @@ export const AgendamentosBarbeiro = ({
             itens={filtroItems}
             trigger={
               <BotaoSecundario
-                iconeEsquerda={<Icone nome="funil" tamanho={16} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.funil }} className="icone" style={{ width: 16, height: 16 }} />}
                 aoClicar={() => setMostrarFiltros(!mostrarFiltros)}
                 variante={temFiltrosAtivos ? 'primario' : 'secundario'}
                 data-testid="agendamentos-filtros-btn"
@@ -259,7 +258,7 @@ export const AgendamentosBarbeiro = ({
       {/* Carregando mais */}
       {carregandoMais && (
         <div className="agendamentos-barbeiro__carregando-mais" role="status">
-          <Icone nome="carregando" tamanho={20} classe="agendamentos-barbeiro__spinner" />
+          <span dangerouslySetInnerHTML={{ __html: ICONES.carregando }} className="icone agendamentos-barbeiro__spinner" style={{ width: 20, height: 20 }} />
           <span>Carregando mais...</span>
         </div>
       )}
@@ -376,7 +375,7 @@ function AgendamentoBarbeiroItem({
     { divisor: true },
     { rotulo: 'Reagendar', icone: 'calendario', aoClicar: () => { aoReagendar?.(agendamento); setMostrarMenu(false); } },
     { rotulo: 'Cancelar', icone: 'x-circulo', aoClicar: () => { aoCancelar?.(agendamento); setMostrarMenu(false); }, variante: 'perigo' },
-  ] as DropdownItem[];
+  ];
 
   return (
     <article className="agendamentos-barbeiro__item" role="listitem">
@@ -395,7 +394,7 @@ function AgendamentoBarbeiroItem({
               onClick={() => setMostrarMenu(!mostrarMenu)}
               aria-label="Mais opções"
             >
-              <Icone nome="mais-horizontal" tamanho={20} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.maisHorizontal }} className="icone" style={{ width: 20, height: 20 }} />
             </button>
           }
           posicao="bottom-end"
@@ -428,7 +427,7 @@ function AgendamentoBarbeiroItem({
         <div className="agendamentos-barbeiro__item-status">
           <Chip
             variante={config.cor}
-            iconeEsquerda={<Icone nome={config.icone} tamanho={10} />}
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES[config.icone as keyof typeof ICONES] }} className="icone" style={{ width: 10, height: 10 }} />}
           >
             {config.label}
           </Chip>

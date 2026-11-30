@@ -11,6 +11,7 @@ import {
   Switch,
   Select,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { EtapaPreferenciasProps } from '../types';
 import './EtapaPreferencias.css';
 
@@ -116,7 +117,7 @@ export const EtapaPreferencias = ({
             <BotaoSecundario
               tipo="button"
               onClick={aoVoltar}
-              icone="seta-esquerda"
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaEsquerda }} className="icone" style={{ width: 16, height: 16 }} />}
               data-testid="btn-voltar"
             >
               Voltar
@@ -124,8 +125,7 @@ export const EtapaPreferencias = ({
             <BotaoPrimario
               tipo="submit"
               carregando={carregando}
-              icone="check"
-              iconePosicao="direita"
+              iconeDireita={<span dangerouslySetInnerHTML={{ __html: ICONES.check }} className="icone" style={{ width: 16, height: 16 }} />}
               data-testid="btn-concluir"
             >
               Concluir cadastro

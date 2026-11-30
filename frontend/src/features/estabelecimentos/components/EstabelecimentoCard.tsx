@@ -3,7 +3,8 @@
  * Puro, coeso, < 150 linhas, preserva 100% visual escuro atual.
  */
 
-import { Cartao, CartaoCorpo, CartaoCabecalho, CartaoRodape, Chip, Botao, BotaoSecundario, Icone, Skeleton } from '@/componentes';
+import { Cartao, CartaoCorpo, CartaoCabecalho, CartaoRodape, Chip, Botao, BotaoSecundario, Skeleton } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { EstabelecimentoComputado } from '../types';
 import './EstabelecimentoCard.css';
 
@@ -82,7 +83,7 @@ export const EstabelecimentoCard = ({
         <CartaoCorpo className="estabelecimento-card__corpo-compacto">
           <div className="estabelecimento-card__info-compacto">
             <div className="estabelecimento-card__avatar-compacto" style={{ backgroundColor: est.tema.cor }}>
-              <Icone nome="tesoura" tamanho={20} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 20, height: 20 }} />
             </div>
             <div className="estabelecimento-card__textos-compacto">
               <h3 className="estabelecimento-card__nome-compacto">{est.nome}</h3>
@@ -91,11 +92,11 @@ export const EstabelecimentoCard = ({
           </div>
           <div className="estabelecimento-card__meta-compacto">
             <span className="estabelecimento-card__avaliacao-compacto">
-              <Icone nome="estrela" tamanho={14} /> {avaliacaoMedia.toFixed(1)}
+              <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 14, height: 14 }} /> {avaliacaoMedia.toFixed(1)}
             </span>
             {distanciaKm && (
               <span className="estabelecimento-card__distancia-compacto">
-                <Icone nome="localizacao" tamanho={14} /> {distanciaKm} km
+                <span dangerouslySetInnerHTML={{ __html: ICONES.localizacao }} className="icone" style={{ width: 14, height: 14 }} /> {distanciaKm} km
               </span>
             )}
           </div>
@@ -121,7 +122,7 @@ export const EstabelecimentoCard = ({
               loading="lazy"
             />
           ) : (
-            <Icone nome="tesoura" tamanho={28} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 28, height: 28 }} />
           )}
         </div>
         <div className="estabelecimento-card__info">
@@ -133,20 +134,20 @@ export const EstabelecimentoCard = ({
           </div>
           <div className="estabelecimento-card__meta">
             <span className="estabelecimento-card__cidade">
-              <Icone nome="localizacao" tamanho={14} /> {est.cidade}
+              <span dangerouslySetInnerHTML={{ __html: ICONES.localizacao }} className="icone" style={{ width: 14, height: 14 }} /> {est.cidade}
             </span>
             {distanciaKm && (
               <span className="estabelecimento-card__distancia">
-                <Icone nome="mapa" tamanho={14} /> {distanciaKm} km
+                <span dangerouslySetInnerHTML={{ __html: ICONES.mapa }} className="icone" style={{ width: 14, height: 14 }} /> {distanciaKm} km
               </span>
             )}
             <span className="estabelecimento-card__fila">
-              <Icone nome="usuarios" tamanho={14} /> {est.fila.length} na fila
+              <span dangerouslySetInnerHTML={{ __html: ICONES.usuarios }} className="icone" style={{ width: 14, height: 14 }} /> {est.fila.length} na fila
             </span>
           </div>
         </div>
         <div className="estabelecimento-card__avaliacao">
-          <Icone nome="estrela" tamanho={16} />
+          <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 16, height: 16 }} />
           <span>{avaliacaoMedia.toFixed(1)}</span>
           <span className="estabelecimento-card__avaliacao-contagem">({totalAvaliacoes})</span>
         </div>
@@ -206,7 +207,7 @@ export const EstabelecimentoCard = ({
             <Botao
               aoClicar={handleSeguir}
               carregando={seguindoCarregando}
-              iconeEsquerda={<Icone nome={seguindo ? 'coracao' : 'coracaoVazio'} tamanho={16} />}
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES[seguindo ? 'coracao' : 'coracaoVazio'] }} className="icone" style={{ width: 16, height: 16 }} />}
               variante={seguindo ? 'primario' : 'secundario'}
               data-testid={`estabelecimento-seguir-${est.id}`}
             >
@@ -216,7 +217,7 @@ export const EstabelecimentoCard = ({
           {mostrarFila && est.servicos.length > 0 && (
             <BotaoSecundario
               aoClicar={handleFila}
-              iconeEsquerda={<Icone nome="relogio" tamanho={16} />}
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 16, height: 16 }} />}
               data-testid={`estabelecimento-fila-${est.id}`}
             >
               Entrar na fila

@@ -188,9 +188,9 @@ const Cadastro = () => {
 
               <ChipGrupo
                 opcoes={[
-                  { valor: 'cliente', rotulo: '👤 Cliente', icone: ICONES.usuario },
-                  { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: ICONES.tesoura },
-                  { valor: 'admin', rotulo: '⚙️ Admin', icone: ICONES.configuracoes },
+                  { valor: 'cliente', rotulo: '👤 Cliente', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 18, height: 18 }} /> },
+                  { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 18, height: 18 }} /> },
+                  { valor: 'admin', rotulo: '⚙️ Admin', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 18, height: 18 }} /> },
                 ]}
                 selecionados={[tipo]}
                 aoAlterar={(v) => setTipo(v[0] as TipoCadastro)}
@@ -229,7 +229,7 @@ const Cadastro = () => {
         <div className="cadastro__wrapper">
           <header className="cadastro__header">
             <button className="cadastro__btn-voltar" onClick={handleVoltar} aria-label="Voltar">
-              {ICONES.voltar}
+              <span dangerouslySetInnerHTML={{ __html: ICONES.voltar }} className="icone" style={{ width: 20, height: 20 }} />
             </button>
             <Link to="/" className="cadastro__logo" aria-label="Corte Rápido">
               <span className="cadastro__logo-icone" aria-hidden="true">✂</span>
@@ -325,7 +325,7 @@ const Cadastro = () => {
           <div className="cadastro__wrapper">
             <header className="cadastro__header">
               <button className="cadastro__btn-voltar" onClick={handleVoltar} aria-label="Voltar">
-                {ICONES.voltar}
+                <span dangerouslySetInnerHTML={{ __html: ICONES.voltar }} className="icone" style={{ width: 20, height: 20 }} />
               </button>
               <Link to="/" className="cadastro__logo" aria-label="Corte Rápido">
                 <span className="cadastro__logo-icone" aria-hidden="true">✂</span>

@@ -6,12 +6,12 @@
 import { useMemo } from 'react';
 import {
   BotaoSecundario,
-  Icone,
   Skeleton,
   EmptyState,
   ErrorState,
 } from '@/componentes';
 import { EstabelecimentoCard, EstabelecimentoCardSkeleton } from './EstabelecimentoCard';
+import { ICONES } from '@/constantes';
 import type { EstabelecimentoComputado, FiltrosBusca } from '../types';
 import './EstabelecimentoList.css';
 
@@ -121,12 +121,12 @@ export const EstabelecimentoList = ({
           titulo: 'Nenhum resultado',
           mensagem: 'Nenhum estabelecimento encontrado com os filtros atuais.',
           acao: aoCarregarMais ? { rotulo: 'Limpar filtros', aoClicar: aoCarregarMais } : undefined,
-          icone: 'filtro',
+          icone: 'filtro' as keyof typeof ICONES,
         }
       : {
           titulo: 'Nenhum estabelecimento',
           mensagem: 'Nenhum estabelecimento aprovado encontrado na sua região.',
-          icone: 'localizacao',
+          icone: 'localizacao' as keyof typeof ICONES,
         };
 
     return (
@@ -165,7 +165,7 @@ export const EstabelecimentoList = ({
         <div className="estabelecimento-list__carregar-mais">
           <BotaoSecundario
             aoClicar={aoCarregarMais}
-            iconeEsquerda={<Icone nome="setaBaixo" tamanho={16} />}
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaBaixo }} className="icone" style={{ width: 16, height: 16 }} />}
             data-testid="estabelecimento-list-carregar-mais"
           >
             Carregar mais

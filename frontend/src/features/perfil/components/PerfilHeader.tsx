@@ -9,14 +9,13 @@ import {
   CartaoCorpo,
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
   Badge,
   Avatar,
   Tooltip,
   Dropdown,
-  DropdownItem,
   Skeleton,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Perfil } from '../types';
 import { calcularCompletudePerfil, formatarTelefone } from '../rules';
 import './PerfilHeader.css';
@@ -100,7 +99,7 @@ export const PerfilHeader = ({
       <Cartao className={`perfil-header ${className}`} data-testid={testId}>
         <CartaoCorpo>
           <div className="perfil-header__vazio">
-            <Icone nome="usuario" tamanho={48} className="perfil-header__icone-vazio" />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone perfil-header__icone-vazio" style={{ width: 48, height: 48 }} />
             <h2>Perfil não encontrado</h2>
             <p>Não foi possível carregar os dados do perfil.</p>
           </div>
@@ -124,7 +123,7 @@ export const PerfilHeader = ({
               data-testid="perfil-avatar"
             />
             <label className="perfil-header__avatar-label" htmlFor="avatar-upload">
-              <Icone nome="camera" tamanho={20} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.camera }} className="icone" style={{ width: 20, height: 20 }} />
               <input
                 id="avatar-upload"
                 type="file"
@@ -147,7 +146,7 @@ export const PerfilHeader = ({
                   aria-expanded={mostrarMenuAvatar}
                   data-testid="avatar-menu-btn"
                 >
-                  <Icone nome="mais" tamanho={16} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />
                 </button>
               }
               itens={[
@@ -167,7 +166,7 @@ export const PerfilHeader = ({
               <h1 className="perfil-header__nome">{perfil.nome}</h1>
               {perfil.emailVerificado && (
                 <Badge variante="sucesso" tamanho="pequeno" className="perfil-header__verificado">
-                  <Icone nome="check-circle" tamanho={12} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.checkCirculo }} className="icone" style={{ width: 12, height: 12 }} />
                   Verificado
                 </Badge>
               )}
@@ -175,17 +174,17 @@ export const PerfilHeader = ({
             <p className="perfil-header__email">{perfil.email}</p>
             {perfil.telefone && (
               <p className="perfil-header__telefone">
-                <Icone nome="telefone" tamanho={14} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.telefone }} className="icone" style={{ width: 14, height: 14 }} />
                 {formatarTelefone(perfil.telefone)}
               </p>
             )}
             <div className="perfil-header__meta">
               <span className="perfil-header__role">
-                <Icone nome={perfil.role === 'admin' ? 'escudo' : perfil.role === 'barbeiro' ? 'tesoura' : 'usuario'} tamanho={12} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES[perfil.role === 'admin' ? 'escudo' : perfil.role === 'barbeiro' ? 'tesoura' : 'usuario'] }} className="icone" style={{ width: 12, height: 12 }} />
                 {perfil.role === 'admin' ? 'Administrador' : perfil.role === 'barbeiro' ? 'Barbeiro' : 'Cliente'}
               </span>
               <span className="perfil-header__desde">
-                <Icone nome="calendario" tamanho={12} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.calendario }} className="icone" style={{ width: 12, height: 12 }} />
                 Membro desde {new Date(perfil.criadoEm).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
               </span>
             </div>
@@ -211,10 +210,10 @@ export const PerfilHeader = ({
 
           {/* Ações */}
           <div className="perfil-header__acoes">
-            <BotaoPrimario onClick={handleEditar} icone="editar" data-testid="btn-editar-perfil">
+            <BotaoPrimario onClick={handleEditar} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.editar }} className="icone" style={{ width: 16, height: 16 }} />} data-testid="btn-editar-perfil">
               Editar perfil
             </BotaoPrimario>
-            <BotaoSecundario onClick={() => {}} icone="configuracoes" data-testid="btn-configuracoes">
+            <BotaoSecundario onClick={() => {}} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} />} data-testid="btn-configuracoes">
               Configurações
             </BotaoSecundario>
           </div>

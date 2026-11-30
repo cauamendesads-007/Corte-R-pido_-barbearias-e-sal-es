@@ -12,9 +12,9 @@ import {
   CampoTexto,
   ToastProvider,
   useGlobalToast,
-  Icone,
   Skeleton,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { Servico, Agendamento, CriarAgendamentoInput } from '../types';
 import { validarCriarAgendamento } from '../rules';
 import './AgendamentoForm.css';
@@ -373,7 +373,7 @@ export const AgendamentoForm = ({
                     onChange={() => setFormaPagamento('no_local')}
                   />
                   <div className="agendamento-form__pagamento-info">
-                    <Icone nome="moeda" tamanho={20} />
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.moeda }} className="icone" style={{ width: 20, height: 20 }} />
                     <div>
                       <strong>Pagar no local</strong>
                       <span>Dinheiro, cartão ou Pix na barbearia</span>
@@ -389,7 +389,7 @@ export const AgendamentoForm = ({
                     onChange={() => setFormaPagamento('pix')}
                   />
                   <div className="agendamento-form__pagamento-info">
-                    <Icone nome="pix" tamanho={20} />
+                    <span dangerouslySetInnerHTML={{ __html: ICONES.pix }} className="icone" style={{ width: 20, height: 20 }} />
                     <div>
                       <strong>Pix antecipado</strong>
                       <span>Pague agora e garanta seu horário</span>
@@ -411,7 +411,7 @@ export const AgendamentoForm = ({
 
             {erro && (
               <div className="agendamento-form__erro" role="alert">
-                <Icone nome="alerta" tamanho={16} /> {erro}
+                <span dangerouslySetInnerHTML={{ __html: ICONES.alerta }} className="icone" style={{ width: 16, height: 16 }} /> {erro}
               </div>
             )}
 

@@ -18,10 +18,9 @@ import {
   Alerta,
   Skeleton,
   EmptyState,
-  Icone,
   Dropdown,
-  DropdownItem,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { EnderecoUsuario } from '../types';
 import { validarEndereco, formatarCEP, sanitizarEndereco } from '../rules';
 import './PerfilEnderecos.css';
@@ -194,7 +193,7 @@ export const PerfilEnderecos = ({
       <Cartao className={`perfil-enderecos ${className}`} data-testid={testId}>
         <CartaoCabecalho
           titulo="Endereços"
-          acao={<BotaoPrimario desabilitado icone="mais" >Adicionar</BotaoPrimario>}
+          acao={<BotaoPrimario desabilitado iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />} >Adicionar</BotaoPrimario>}
         />
         <CartaoCorpo>
           <div className="perfil-enderecos__skeleton" role="status" aria-label="Carregando endereços">
@@ -212,7 +211,7 @@ export const PerfilEnderecos = ({
       <CartaoCabecalho
         titulo="Endereços"
         subtitulo={enderecos.length > 0 ? `${enderecos.length} endereço${enderecos.length !== 1 ? 's' : ''} cadastrado${enderecos.length !== 1 ? 's' : ''}` : 'Nenhum endereço cadastrado'}
-        acao={<BotaoPrimario onClick={handleNovo} icone="mais" data-testid="btn-novo-endereco">Novo endereço</BotaoPrimario>}
+        acao={<BotaoPrimario onClick={handleNovo} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />} data-testid="btn-novo-endereco">Novo endereço</BotaoPrimario>}
       />
       <CartaoCorpo>
         {enderecos.length === 0 ? (
@@ -220,7 +219,7 @@ export const PerfilEnderecos = ({
             titulo="Nenhum endereço cadastrado"
             mensagem="Adicione seu primeiro endereço para facilitar agendamentos e entregas."
             icone="mapa"
-            acao={<BotaoPrimario onClick={handleNovo} icone="mais">Adicionar endereço</BotaoPrimario>}
+            acao={<BotaoPrimario onClick={handleNovo} iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />}>Adicionar endereço</BotaoPrimario>}
             className="perfil-enderecos__empty"
             data-testid="enderecos-vazio"
           />
@@ -236,7 +235,7 @@ export const PerfilEnderecos = ({
                 <div className="perfil-enderecos__item-principal">
                   {endereco.principal && (
                     <Badge variante="primario" tamanho="pequeno" className="perfil-enderecos__badge-principal">
-                      <Icone nome="estrela" tamanho={10} />
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 10, height: 10 }} />
                       Principal
                     </Badge>
                   )}
@@ -249,7 +248,7 @@ export const PerfilEnderecos = ({
                       {endereco.bairro}, {endereco.cidade} - {endereco.estado}
                     </p>
                     <p className="perfil-enderecos__item-cep">
-                      <Icone nome="mapa" tamanho={12} />
+                      <span dangerouslySetInnerHTML={{ __html: ICONES.mapa }} className="icone" style={{ width: 12, height: 12 }} />
                       {formatarCEP(endereco.cep)}
                     </p>
                   </div>
@@ -259,9 +258,9 @@ export const PerfilEnderecos = ({
                     <BotaoSecundario
                       tamanho="pequeno"
                       onClick={() => handleDefinirPrincipal(endereco.id)}
+                      iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.estrela }} className="icone" style={{ width: 14, height: 14 }} />}
                       data-testid={`principal-${endereco.id}`}
                     >
-                      <Icone nome="estrela" tamanho={14} />
                       Definir principal
                     </BotaoSecundario>
                   )}
@@ -272,7 +271,7 @@ export const PerfilEnderecos = ({
                         aria-label="Mais opções"
                         data-testid={`menu-${endereco.id}`}
                       >
-                        <Icone nome="mais" tamanho={16} />
+                        <span dangerouslySetInnerHTML={{ __html: ICONES.mais }} className="icone" style={{ width: 16, height: 16 }} />
                       </button>
                     }
                     itens={[

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Icone } from './Icone';
+import { ICONES } from '@/constantes';
 import { BotaoPrimario, BotaoSecundario } from './Botao';
 import './ErrorState.css';
 
@@ -49,7 +49,7 @@ export const ErrorState = ({
     <div className={`error-state ${className}`} data-testid={testId} role="alert">
       <div className="error-state__container">
         <div className="error-state__icone" aria-hidden="true">
-          <Icone nome={icone as any} tamanho={64} cor="var(--cor-perigo)" />
+          <span dangerouslySetInnerHTML={{ __html: ICONES[icone as keyof typeof ICONES] }} className="icone" style={{ width: 64, height: 64, color: 'var(--cor-perigo)' }} />
         </div>
         <h2 className="error-state__titulo">{titulo}</h2>
         <p className="error-state__mensagem">{mensagem}</p>
@@ -74,7 +74,7 @@ export const ErrorState = ({
             {aoTentarNovamente && (
               <BotaoPrimario
                 aoClicar={aoTentarNovamente}
-                iconeEsquerda={<Icone nome="recarregar" tamanho={16} />}
+                iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.recarregar }} className="icone" style={{ width: 16, height: 16 }} />}
                 data-testid={`${testId}-retry`}
               >
                 {rotuloRetry}

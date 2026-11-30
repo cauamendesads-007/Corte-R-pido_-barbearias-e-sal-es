@@ -19,8 +19,8 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { TipoCadastro, CadastroInput, CadastroEtapa } from '../types';
 import { validarEtapaCadastro, temErros, obterPrimeiroErro, normalizarTelefone, normalizarCPF } from '../rules';
 import { NICHOS_SELECT } from './CadastroForm.constantes';
@@ -133,7 +133,7 @@ export const CadastroForm = ({
           <header className="cadastro__header">
             <Link to="/" className="cadastro__logo" aria-label="Corte Rápido">
               <span className="cadastro__logo-icone" aria-hidden="true">
-                <Icone nome="tesoura" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 28, height: 28 }} />
               </span>
               <span className="cadastro__logo-texto">Corte Rápido</span>
             </Link>
@@ -149,9 +149,9 @@ export const CadastroForm = ({
                   <legend>Tipo de conta</legend>
                   <ChipGrupo
                     opcoes={[
-                      { valor: 'cliente', rotulo: 'Cliente', icone: <Icone nome="usuario" tamanho={16} /> },
-                      { valor: 'barbeiro', rotulo: 'Barbeiro', icone: <Icone nome="tesoura" tamanho={16} /> },
-                      { valor: 'admin', rotulo: 'Admin', icone: <Icone nome="configuracoes" tamanho={16} /> },
+                      { valor: 'cliente', rotulo: 'Cliente', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 16, height: 16 }} /> },
+                      { valor: 'barbeiro', rotulo: 'Barbeiro', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 16, height: 16 }} /> },
+                      { valor: 'admin', rotulo: 'Admin', icone: <span dangerouslySetInnerHTML={{ __html: ICONES.configuracoes }} className="icone" style={{ width: 16, height: 16 }} /> },
                     ]}
                     selecionados={tipo ? [tipo] : []}
                     aoAlterar={(v) => setTipo(v[0] as TipoCadastro)}
@@ -193,11 +193,11 @@ export const CadastroForm = ({
         <main className="cadastro__main">
           <header className="cadastro__header">
             <button className="cadastro__btn-voltar" onClick={handleVoltar} aria-label="Voltar">
-              <Icone nome="voltar" tamanho={20} />
+              <span dangerouslySetInnerHTML={{ __html: ICONES.voltar }} className="icone" style={{ width: 20, height: 20 }} />
             </button>
             <Link to="/" className="cadastro__logo" aria-label="Corte Rápido">
               <span className="cadastro__logo-icone" aria-hidden="true">
-                <Icone nome="tesoura" tamanho={28} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 28, height: 28 }} />
               </span>
               <span className="cadastro__logo-texto">Corte Rápido</span>
             </Link>
@@ -298,12 +298,12 @@ export const CadastroForm = ({
             <header className="cadastro__header">
               {showProgress && (
                 <button className="cadastro__btn-voltar" onClick={handleVoltar} aria-label="Voltar">
-                  <Icone nome="voltar" tamanho={20} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.voltar }} className="icone" style={{ width: 20, height: 20 }} />
                 </button>
               )}
               <Link to="/" className="cadastro__logo" aria-label="Corte Rápido">
                 <span className="cadastro__logo-icone" aria-hidden="true">
-                  <Icone nome="tesoura" tamanho={28} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 28, height: 28 }} />
                 </span>
                 <span className="cadastro__logo-texto">Corte Rápido</span>
               </Link>

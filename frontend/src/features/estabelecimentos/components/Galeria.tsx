@@ -4,7 +4,8 @@
  */
 
 import { useState, useCallback } from 'react';
-import { Icone, Skeleton } from '@/componentes';
+import { Skeleton } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { ItemGaleria } from '../types';
 import './Galeria.css';
 
@@ -61,7 +62,7 @@ function CarrosselSimples({ itens, className, 'data-testid': testId }: { itens: 
             aria-label="Imagem anterior"
             data-testid="carrossel-anterior"
           >
-            <Icone nome="setaEsquerda" tamanho={24} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.setaEsquerda }} className="icone" style={{ width: 24, height: 24 }} />
           </button>
           <button
             type="button"
@@ -70,7 +71,7 @@ function CarrosselSimples({ itens, className, 'data-testid': testId }: { itens: 
             aria-label="Próxima imagem"
             data-testid="carrossel-proximo"
           >
-            <Icone nome="setaDireita" tamanho={24} />
+            <span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 24, height: 24 }} />
           </button>
           <div className="carrossel-simples__indicadores" role="tablist" aria-label="Indicadores do carrossel">
             {itens.map((_, index) => (
@@ -119,7 +120,7 @@ export const Galeria = ({
     return (
       <div className={`galeria ${className}`} data-testid={testId}>
         <div className="galeria__vazio" role="status">
-          <Icone nome="foto" tamanho={48} />
+          <span dangerouslySetInnerHTML={{ __html: ICONES.foto }} className="icone" style={{ width: 48, height: 48 }} />
           <p>Nenhuma imagem na galeria</p>
         </div>
       </div>
@@ -159,7 +160,7 @@ export const Galeria = ({
               <img src={item.src} alt={`Miniatura ${index + 1}`} loading="lazy" />
               {item.tipo === 'video' && (
                 <span className="galeria__thumb-video-badge">
-                  <Icone nome="video" tamanho={16} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.video }} className="icone" style={{ width: 16, height: 16 }} />
                 </span>
               )}
             </button>
@@ -174,7 +175,7 @@ export const Galeria = ({
             >
               <img src={item.src} alt={`Vídeo ${index + 1}`} loading="lazy" />
               <span className="galeria__thumb-video-badge">
-                <Icone nome="video" tamanho={16} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.video }} className="icone" style={{ width: 16, height: 16 }} />
               </span>
             </button>
           ))}

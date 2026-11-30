@@ -5,360 +5,415 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  validarCriarPublicacao,
-  validarAtualizarPublicacao,
+  validarPublicacao,
   validarComentario,
-  validarDenuncia,
-  sanitizarPublicacao,
-  criarFeedError,
-  calcularEngajamento,
+  validarInspiracao,
+  sanitizarConteudo,
+  calcularTempoRelativo,
   filtrarPublicacoes,
   ordenarPublicacoes,
-  paginarPublicacoes,
   extrairHashtags,
   extrairMencoes,
-  truncarTexto,
+  computarScoreRecomendacao,
+  gerarRecomendacoes,
 } from './index';
-import type { PublicacaoFeed, ComentarioFeed, DenunciaFeed } from '../types';
+import type { Publicacao, PublicacaoInput, ComentarioInput, InspiracaoInput } from '../types';
 
 describe('feed rules - boundary tests', () => {
-  // ==================== validarCriarPublicacao ====================
-  describe('validarCriarPublicacao', () => {
-    const publicacaoValida: Partial<PublicacaoFeed> = {
+  // ==================== validarPublicacao ====================
+  describe('validarPublicacao', () => {
+    const publicacaoValida: PublicacaoInput = {
       conteudo: 'Minha nova publicação #corte #barbearia @joao',
-      tipo: 'post',
-      visibilidade: 'publico',
-      midias: [],
+      tipo: 'imagem',
+      midias: [{ src: 'test.jpg', tipo: 'imagem' }],
+      tagServico: 'corte',
+      estabelecimentoId: 'estab-1',
     };
 
-    it('deve retornar sucesso para publicação válida', () => {
-      const resultado = validarCriarPublicacao(publicacaoValida);
-      expect(resultado.sucesso).toBe(true);
+    it('deve retornar null para publicação válida', () => {
+      const resultado = validarPublicacao(publicacaoValida);
+      expect(resultado).toBeNull();
     });
 
     it('deve falhar com conteudo vazio', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, conteudo: '' });
-      expect(resultado.sucesso).toBe(false);
-      expect(resultado.erro).toContain('Conteúdo');
+      const resultado = validarPublicacao({ ...publicacaoValida, conteudo: '' });
+      expect(resultado).toContain('Conteúdo');
+    });
+
+    it('deve falhar com conteudo apenas espaços', () => {
+      const resultado = validarPublicacao({ ...publicacaoValida, conteudo: '   ' });
+      expect(resultado).toContain('Conteúdo');
     });
 
     it('deve falhar com conteudo > 2000 chars', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, conteudo: 'a'.repeat(2001) });
-      expect(resultado.sucesso).toBe(false);
-      expect(resultado.erro).toContain('2000');
+      const resultado = validarPublicacao({ ...publicacaoValida, conteudo: 'a'.repeat(2001) });
+      expect(resultado).toContain('2000');
     });
 
     it('deve aceitar conteudo com 2000 chars exatamente', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, conteudo: 'a'.repeat(2000) });
-      expect(resultado.sucesso).toBe(true);
+      const resultado = validarPublicacao({ ...publicacaoValida, conteudo: 'a'.repeat(2000) });
+      expect(resultado).toBeNull();
     });
 
     it('deve falhar com tipo inválido', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, tipo: 'invalido' as any });
-      expect(resultado.sucesso).toBe(false);
-      expect(resultado.erro).toContain('Tipo');
+      const resultado = validarPublicacao({ ...publicacaoValida, tipo: 'invalido' as PublicacaoInput['tipo'] });
+      expect(resultado).toContain('Tipo');
     });
 
     it('deve aceitar tipos válidos', () => {
-      const tipos = ['post', 'inspiracao', 'promocao', 'evento'];
+      const tipos: PublicacaoInput['tipo'][] = ['imagem', 'video', 'texto'];
       tipos.forEach(tipo => {
-        expect(validarCriarPublicacao({ ...publicacaoValida, tipo: tipo as any }).sucesso).toBe(true);
+        expect(validarPublicacao({ ...publicacaoValida, tipo })).toBeNull();
       });
     });
 
-    it('deve falhar com visibilidade inválida', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, visibilidade: 'invalido' as any });
-      expect(resultado.sucesso).toBe(false);
-    });
-
     it('deve falhar com midias > 10', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, midias: Array(11).fill({ tipo: 'imagem', url: 'x' }) });
-      expect(resultado.sucesso).toBe(false);
-      expect(resultado.erro).toContain('10');
+      const resultado = validarPublicacao({
+        ...publicacaoValida,
+        midias: Array(11).fill({ tipo: 'imagem' as const, src: 'x' })
+      });
+      expect(resultado).toContain('10');
     });
 
     it('deve aceitar midias = 10', () => {
-      const resultado = validarCriarPublicacao({ ...publicacaoValida, midias: Array(10).fill({ tipo: 'imagem', url: 'x' }) });
-      expect(resultado.sucesso).toBe(true);
-    });
-  });
-
-  // ==================== validarAtualizarPublicacao ====================
-  describe('validarAtualizarPublicacao', () => {
-    it('deve aceitar atualização parcial', () => {
-      const resultado = validarAtualizarPublicacao({ conteudo: 'Atualizado' });
-      expect(resultado.sucesso).toBe(true);
+      const resultado = validarPublicacao({
+        ...publicacaoValida,
+        midias: Array(10).fill({ tipo: 'imagem' as const, src: 'x' })
+      });
+      expect(resultado).toBeNull();
     });
 
-    it('deve validar campos presentes', () => {
-      const resultado = validarAtualizarPublicacao({ conteudo: '' });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com midia sem src', () => {
+      const resultado = validarPublicacao({
+        ...publicacaoValida,
+        midias: [{ tipo: 'imagem' as const, src: '' }]
+      });
+      expect(resultado).toContain('Mídia inválida');
+    });
+
+    it('deve falhar com midia sem tipo', () => {
+      const resultado = validarPublicacao({
+        ...publicacaoValida,
+        midias: [{ tipo: '' as 'imagem' | 'video', src: 'x.jpg' }]
+      });
+      expect(resultado).toContain('Mídia inválida');
+    });
+
+    it('deve falhar com tipo de midia inválido', () => {
+      const resultado = validarPublicacao({
+        ...publicacaoValida,
+        midias: [{ tipo: 'pdf' as 'imagem' | 'video', src: 'x.pdf' }]
+      });
+      expect(resultado).toContain('imagem ou video');
     });
   });
 
   // ==================== validarComentario ====================
   describe('validarComentario', () => {
-    it('deve retornar sucesso para comentário válido', () => {
-      const resultado = validarComentario({ publicacaoId: '123', conteudo: 'Ótimo corte!' });
-      expect(resultado.sucesso).toBe(true);
+    const comentarioValido: ComentarioInput = {
+      texto: 'Ótimo corte!',
+      publicacaoId: 'pub-1',
+    };
+
+    it('deve retornar null para comentário válido', () => {
+      const resultado = validarComentario(comentarioValido);
+      expect(resultado).toBeNull();
     });
 
-    it('deve falhar sem publicacaoId', () => {
-      const resultado = validarComentario({ publicacaoId: '', conteudo: 'Teste' });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com texto vazio', () => {
+      const resultado = validarComentario({ ...comentarioValido, texto: '' });
+      expect(resultado).toContain('vazio');
     });
 
-    it('deve falhar com conteudo vazio', () => {
-      const resultado = validarComentario({ publicacaoId: '1', conteudo: '' });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com texto apenas espaços', () => {
+      const resultado = validarComentario({ ...comentarioValido, texto: '   ' });
+      expect(resultado).toContain('vazio');
     });
 
-    it('deve falhar com conteudo > 1000 chars', () => {
-      const resultado = validarComentario({ publicacaoId: '1', conteudo: 'a'.repeat(1001) });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com texto > 1000 chars', () => {
+      const resultado = validarComentario({ ...comentarioValido, texto: 'a'.repeat(1001) });
+      expect(resultado).toContain('1000');
     });
 
-    it('deve aceitar comentarioPaiId opcional', () => {
-      const resultado = validarComentario({ publicacaoId: '1', conteudo: 'Resposta', comentarioPaiId: '456' });
-      expect(resultado.sucesso).toBe(true);
+    it('deve aceitar texto com 1000 chars exatamente', () => {
+      const resultado = validarComentario({ ...comentarioValido, texto: 'a'.repeat(1000) });
+      expect(resultado).toBeNull();
     });
   });
 
-  // ==================== validarDenuncia ====================
-  describe('validarDenuncia', () => {
-    it('deve retornar sucesso para denúncia válida', () => {
-      const resultado = validarDenuncia({ alvoId: '123', tipoAlvo: 'publicacao', motivo: 'spam', descricao: 'Conteúdo spam' });
-      expect(resultado.sucesso).toBe(true);
+  // ==================== validarInspiracao ====================
+  describe('validarInspiracao', () => {
+    const inspiracaoValida: InspiracaoInput = {
+      titulo: 'Corte degradê moderno',
+      categoria: 'moderno',
+      descricao: 'Dica: use máquina 0.5mm',
+      midias: [{ src: 'insp.jpg', tipo: 'imagem' }],
+    };
+
+    it('deve retornar null para inspiração válida', () => {
+      const resultado = validarInspiracao(inspiracaoValida);
+      expect(resultado).toBeNull();
     });
 
-    it('deve falhar sem alvoId', () => {
-      const resultado = validarDenuncia({ alvoId: '', tipoAlvo: 'publicacao', motivo: 'spam', descricao: '' });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com titulo vazio', () => {
+      const resultado = validarInspiracao({ ...inspiracaoValida, titulo: '' });
+      expect(resultado).toContain('Título');
     });
 
-    it('deve falhar com tipoAlvo inválido', () => {
-      const resultado = validarDenuncia({ alvoId: '1', tipoAlvo: 'invalido' as any, motivo: 'spam', descricao: '' });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com categoria inválida', () => {
+      const resultado = validarInspiracao({ ...inspiracaoValida, categoria: 'invalida' as InspiracaoInput['categoria'] });
+      expect(resultado).toContain('Categoria');
     });
 
-    it('deve falhar com motivo inválido', () => {
-      const resultado = validarDenuncia({ alvoId: '1', tipoAlvo: 'publicacao', motivo: 'invalido' as any, descricao: '' });
-      expect(resultado.sucesso).toBe(false);
-    });
-
-    it('deve aceitar motivos válidos', () => {
-      const motivos = ['spam', 'ofensivo', 'ilegal', 'direitos_autorais', 'informacao_falsa', 'outro'];
-      motivos.forEach(motivo => {
-        expect(validarDenuncia({ alvoId: '1', tipoAlvo: 'publicacao', motivo: motivo as any, descricao: '' }).sucesso).toBe(true);
+    it('deve aceitar categorias válidas', () => {
+      const categorias = ['classico', 'moderno', 'degrade', 'barba', 'colorido', 'infantil', 'outro'];
+      categorias.forEach(categoria => {
+        expect(validarInspiracao({ ...inspiracaoValida, categoria })).toBeNull();
       });
     });
 
-    it('deve falhar com descricao > 1000 chars', () => {
-      const resultado = validarDenuncia({ alvoId: '1', tipoAlvo: 'publicacao', motivo: 'outro', descricao: 'a'.repeat(1001) });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com descricao > 500 chars', () => {
+      const resultado = validarInspiracao({ ...inspiracaoValida, descricao: 'a'.repeat(501) });
+      expect(resultado).toContain('500');
+    });
+
+    it('deve falhar sem midias', () => {
+      const resultado = validarInspiracao({ ...inspiracaoValida, midias: [] });
+      expect(resultado).toContain('Pelo menos uma mídia');
+    });
+
+    it('deve falhar com midias > 5', () => {
+      const resultado = validarInspiracao({
+        ...inspiracaoValida,
+        midias: Array(6).fill({ tipo: 'imagem' as const, src: 'x' })
+      });
+      expect(resultado).toContain('5');
+    });
+
+    it('deve falhar com midia tipo inválido (não imagem)', () => {
+      const resultado = validarInspiracao({
+        ...inspiracaoValida,
+        midias: [{ tipo: 'video' as const, src: 'x.mp4' }]
+      });
+      expect(resultado).toContain('apenas imagens');
     });
   });
 
-  // ==================== sanitizarPublicacao ====================
-  describe('sanitizarPublicacao', () => {
-    it('deve remover campos undefined', () => {
-      const resultado = sanitizarPublicacao({ conteudo: 'Teste', tipo: undefined } as any);
-      expect(resultado.conteudo).toBe('Teste');
-      expect(resultado.tipo).toBeUndefined();
+  // ==================== sanitizarConteudo ====================
+  describe('sanitizarConteudo', () => {
+    it('deve remover script tags', () => {
+      const sujo = '<script>alert(1)</script>Olá';
+      expect(sanitizarConteudo(sujo)).toBe('Olá');
     });
 
-    it('deve trim strings', () => {
-      const resultado = sanitizarPublicacao({ conteudo: '  Teste  ' });
-      expect(resultado.conteudo).toBe('Teste');
+    it('deve remover event handlers', () => {
+      const sujo = '<div onclick="xss()">Olá</div>';
+      expect(sanitizarConteudo(sujo)).not.toContain('onclick');
+    });
+
+    it('deve remover javascript: urls', () => {
+      const sujo = '<a href="javascript:alert(1)">Link</a>';
+      expect(sanitizarConteudo(sujo)).not.toContain('javascript:');
+    });
+
+    it('deve fazer trim', () => {
+      expect(sanitizarConteudo('  olá  ')).toBe('olá');
     });
   });
 
-  // ==================== criarFeedError ====================
-  describe('criarFeedError', () => {
-    it('deve criar erro com código e mensagem', () => {
-      const erro = criarFeedError('NOT_FOUND', 'Publicação não encontrada');
-      expect(erro.codigo).toBe('NOT_FOUND');
-      expect(erro.mensagem).toBe('Publicação não encontrada');
-    });
-  });
+  // ==================== calcularTempoRelativo ====================
+  describe('calcularTempoRelativo', () => {
+    const agora = Date.now();
 
-  // ==================== calcularEngajamento ====================
-  describe('calcularEngajamento', () => {
-    const publicacao: PublicacaoFeed = {
-      id: '1',
-      autorId: 'a1',
-      conteudo: 'Teste',
-      tipo: 'post',
-      visibilidade: 'publico',
-      midias: [],
-      curtidas: 10,
-      comentarios: 5,
-      compartilhamentos: 2,
-      visualizacoes: 100,
-      criadoEm: '2024-01-01T10:00:00',
-      atualizadoEm: '2024-01-01T10:00:00',
-    };
-
-    it('deve calcular engajamento corretamente', () => {
-      const engajamento = calcularEngajamento(publicacao);
-      expect(engajamento.totalInteracoes).toBe(17); // 10 + 5 + 2
-      expect(engajamento.taxaEngajamento).toBeCloseTo(17, 1); // 17/100 * 100
-      expect(engajamento.score).toBeGreaterThan(0);
+    it('deve retornar "agora mesmo" para < 1 min', () => {
+      expect(calcularTempoRelativo(agora - 30000)).toBe('agora mesmo');
     });
 
-    it('deve lidar com visualizacoes = 0', () => {
-      const pubSemViews = { ...publicacao, visualizacoes: 0 };
-      const engajamento = calcularEngajamento(pubSemViews);
-      expect(engajamento.taxaEngajamento).toBe(0);
+    it('deve retornar "Xmin atrás" para minutos', () => {
+      expect(calcularTempoRelativo(agora - 5 * 60000)).toBe('5min atrás');
+    });
+
+    it('deve retornar "Xh atrás" para horas', () => {
+      expect(calcularTempoRelativo(agora - 3 * 3600000)).toBe('3h atrás');
+    });
+
+    it('deve retornar "Xd atrás" para dias (< 7)', () => {
+      expect(calcularTempoRelativo(agora - 2 * 86400000)).toBe('2d atrás');
+    });
+
+    it('deve retornar data formatada para > 7 dias', () => {
+      const antiga = new Date('2024-01-01').getTime();
+      const resultado = calcularTempoRelativo(antiga);
+      expect(resultado).toMatch(/\d{2}\/\d{2}\/\d{4}/);
     });
   });
 
   // ==================== filtrarPublicacoes ====================
   describe('filtrarPublicacoes', () => {
-    const publicacoes: PublicacaoFeed[] = [
-      { id: '1', autorId: 'a1', conteudo: 'Corte novo #barbearia', tipo: 'post', visibilidade: 'publico', midias: [], curtidas: 10, comentarios: 2, compartilhamentos: 1, visualizacoes: 100, criadoEm: '2024-01-15', atualizadoEm: '2024-01-15' },
-      { id: '2', autorId: 'a2', conteudo: 'Promoção especial', tipo: 'promocao', visibilidade: 'publico', midias: [], curtidas: 5, comentarios: 0, compartilhamentos: 0, visualizacoes: 50, criadoEm: '2024-01-16', atualizadoEm: '2024-01-16' },
+    const publicacoes: Publicacao[] = [
+      {
+        id: '1', estabelecimentoId: 'estab-1', tipo: 'imagem', src: 'a.jpg', legenda: 'corte degradê',
+        tagServico: 'corte', curtidas: [], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: Date.now(), usuarioCurtiu: false, usuarioSalvou: false
+      },
+      {
+        id: '2', estabelecimentoId: 'estab-2', tipo: 'video', src: 'b.mp4', legenda: 'barba clássica',
+        tagServico: 'barba', curtidas: ['user-1'], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: Date.now() - 100000, usuarioCurtiu: true, usuarioSalvou: false
+      },
+      {
+        id: '3', estabelecimentoId: 'estab-1', tipo: 'imagem', src: 'c.jpg', legenda: 'corte infantil',
+        tagServico: 'infantil', curtidas: [], salvos: ['user-1'], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: Date.now() - 200000, usuarioCurtiu: false, usuarioSalvou: true
+      },
     ];
 
     it('deve filtrar por tipo', () => {
-      const resultado = filtrarPublicacoes(publicacoes, { tipo: 'promocao' });
+      const resultado = filtrarPublicacoes(publicacoes, { tipo: 'video' });
       expect(resultado).toHaveLength(1);
-      expect(resultado[0].tipo).toBe('promocao');
+      expect(resultado[0].id).toBe('2');
     });
 
-    it('deve filtrar por autorId', () => {
-      const resultado = filtrarPublicacoes(publicacoes, { autorId: 'a1' });
+    it('deve filtrar por salvos', () => {
+      const resultado = filtrarPublicacoes(publicacoes, { salvos: true });
       expect(resultado).toHaveLength(1);
+      expect(resultado[0].id).toBe('3');
     });
 
-    it('deve filtrar por busca no conteúdo', () => {
-      const resultado = filtrarPublicacoes(publicacoes, { busca: 'barbearia' });
+    it('deve filtrar por busca na legenda', () => {
+      const resultado = filtrarPublicacoes(publicacoes, { busca: 'degradê' });
       expect(resultado).toHaveLength(1);
+      expect(resultado[0].id).toBe('1');
     });
 
-    it('deve filtrar por hashtag', () => {
-      const resultado = filtrarPublicacoes(publicacoes, { hashtag: 'barbearia' });
-      expect(resultado).toHaveLength(1);
-    });
-
-    it('deve retornar todos sem filtros', () => {
+    it('deve retornar todas se sem filtros', () => {
       const resultado = filtrarPublicacoes(publicacoes, {});
-      expect(resultado).toHaveLength(2);
+      expect(resultado).toHaveLength(3);
     });
   });
 
   // ==================== ordenarPublicacoes ====================
   describe('ordenarPublicacoes', () => {
-    const publicacoes: PublicacaoFeed[] = [
-      { id: '1', autorId: 'a1', conteudo: 'C', tipo: 'post', visibilidade: 'publico', midias: [], curtidas: 5, comentarios: 1, compartilhamentos: 0, visualizacoes: 10, criadoEm: '2024-01-15', atualizadoEm: '2024-01-15' },
-      { id: '2', autorId: 'a2', conteudo: 'A', tipo: 'post', visibilidade: 'publico', midias: [], curtidas: 10, comentarios: 2, compartilhamentos: 1, visualizacoes: 20, criadoEm: '2024-01-16', atualizadoEm: '2024-01-16' },
+    const base = Date.now();
+    const publicacoes: Publicacao[] = [
+      {
+        id: '1', estabelecimentoId: 'estab-1', tipo: 'imagem', src: 'a.jpg', legenda: 'antiga',
+        tagServico: 'corte', curtidas: ['u1', 'u2'], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: base - 10000, usuarioCurtiu: false, usuarioSalvou: false
+      },
+      {
+        id: '2', estabelecimentoId: 'estab-2', tipo: 'imagem', src: 'b.jpg', legenda: 'nova',
+        tagServico: 'corte', curtidas: [], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: base, usuarioCurtiu: false, usuarioSalvou: false
+      },
+      {
+        id: '3', estabelecimentoId: 'estab-1', tipo: 'imagem', src: 'c.jpg', legenda: 'popular',
+        tagServico: 'corte', curtidas: ['u1', 'u2', 'u3', 'u4', 'u5'], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [{ id: 'c1', nomeAutor: 'a', texto: 't', dataCriacao: base }], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: base - 5000, usuarioCurtiu: false, usuarioSalvou: false
+      },
     ];
 
-    it('deve ordenar por criadoEm desc (padrão)', () => {
-      const resultado = ordenarPublicacoes([...publicacoes], 'criadoEm', 'desc');
-      expect(resultado[0].id).toBe('2');
+    it('deve ordenar por recentes (mais novo primeiro)', () => {
+      const resultado = ordenarPublicacoes(publicacoes, 'recentes');
+      expect(resultado[0].id).toBe('2'); // mais novo
     });
 
-    it('deve ordenar por curtidas desc', () => {
-      const resultado = ordenarPublicacoes([...publicacoes], 'curtidas', 'desc');
-      expect(resultado[0].id).toBe('2');
-    });
-  });
-
-  // ==================== paginarPublicacoes ====================
-  describe('paginarPublicacoes', () => {
-    const items = Array.from({ length: 25 }, (_, i) => ({
-      id: String(i + 1),
-      autorId: 'a1',
-      conteudo: `Post ${i + 1}`,
-      tipo: 'post' as const,
-      visibilidade: 'publico' as const,
-      midias: [],
-      curtidas: 0,
-      comentarios: 0,
-      compartilhamentos: 0,
-      visualizacoes: 0,
-      criadoEm: '2024-01-01',
-      atualizadoEm: '2024-01-01',
-    }));
-
-    it('deve retornar primeira página', () => {
-      const resultado = paginarPublicacoes(items, 1, 10);
-      expect(resultado.dados).toHaveLength(10);
-      expect(resultado.paginaAtual).toBe(1);
-      expect(resultado.totalPaginas).toBe(3);
-    });
-
-    it('deve retornar última página', () => {
-      const resultado = paginarPublicacoes(items, 3, 10);
-      expect(resultado.dados).toHaveLength(5);
-    });
-
-    it('deve lidar com página inválida', () => {
-      const resultado = paginarPublicacoes(items, 5, 10);
-      expect(resultado.dados).toHaveLength(0);
+    it('deve ordenar por populares (mais curtidas + comentarios*2)', () => {
+      const resultado = ordenarPublicacoes(publicacoes, 'populares');
+      expect(resultado[0].id).toBe('3'); // 5 curtidas + 2 = 7 pontos
     });
   });
 
   // ==================== extrairHashtags ====================
   describe('extrairHashtags', () => {
-    it('deve extrair hashtags corretamente', () => {
-      const hashtags = extrairHashtags('Meu #corte em #barbearia #sp');
-      expect(hashtags).toEqual(['corte', 'barbearia', 'sp']);
+    it('deve extrair hashtags simples', () => {
+      expect(extrairHashtags('#corte #barbearia')).toEqual(['#corte', '#barbearia']);
     });
 
     it('deve remover duplicatas', () => {
-      const hashtags = extrairHashtags('#corte #corte #barbearia');
-      expect(hashtags).toEqual(['corte', 'barbearia']);
+      expect(extrairHashtags('#corte #corte #barbearia')).toEqual(['#corte', '#barbearia']);
     });
 
-    it('deve retornar array vazio sem hashtags', () => {
-      expect(extrairHashtags('Sem hashtags')).toEqual([]);
+    it('deve ser case insensitive para duplicatas', () => {
+      expect(extrairHashtags('#Corte #corte')).toEqual(['#corte']);
     });
 
-    it('deve ignorar hashtags inválidas (só #)', () => {
-      expect(extrairHashtags('# #corte')).toEqual(['corte']);
+    it('deve retornar array vazio se nenhuma', () => {
+      expect(extrairHashtags('sem hashtags')).toEqual([]);
+    });
+
+    it('deve suportar unicode', () => {
+      expect(extrairHashtags('#corte #barbearia #estilo')).toHaveLength(3);
     });
   });
 
   // ==================== extrairMencoes ====================
   describe('extrairMencoes', () => {
-    it('deve extrair menções corretamente', () => {
-      const mencoes = extrairMencoes('Olá @joao e @maria!');
-      expect(mencoes).toEqual(['joao', 'maria']);
+    it('deve extrair menções simples', () => {
+      expect(extrairMencoes('@joao @maria')).toEqual(['@joao', '@maria']);
     });
 
     it('deve remover duplicatas', () => {
-      const mencoes = extrairMencoes('@joao @joao @maria');
-      expect(mencoes).toEqual(['joao', 'maria']);
+      expect(extrairMencoes('@joao @joao')).toEqual(['@joao']);
     });
 
-    it('deve retornar array vazio sem menções', () => {
-      expect(extrairMencoes('Sem menções')).toEqual([]);
+    it('deve retornar array vazio se nenhuma', () => {
+      expect(extrairMencoes('sem menções')).toEqual([]);
     });
   });
 
-  // ==================== truncarTexto ====================
-  describe('truncarTexto', () => {
-    it('deve truncar texto longo', () => {
-      const resultado = truncarTexto('Texto muito longo que precisa ser cortado', 20);
-      expect(resultado.length).toBeLessThanOrEqual(20);
-      expect(resultado.endsWith('...')).toBe(true);
+  // ==================== computarScoreRecomendacao ====================
+  describe('computarScoreRecomendacao', () => {
+    const basePub: Publicacao = {
+      id: '1', estabelecimentoId: 'estab-1', tipo: 'imagem', src: 'a.jpg', legenda: 'teste',
+      tagServico: 'corte', curtidas: [], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+      comentarios: [], dataCriacao: Date.now(), usuarioCurtiu: false, usuarioSalvou: false
+    };
+
+    it('deve retornar score entre 0 e 1', () => {
+      const score = computarScoreRecomendacao(basePub);
+      expect(score).toBeGreaterThanOrEqual(0);
+      expect(score).toBeLessThanOrEqual(1);
     });
 
-    it('deve não truncar texto curto', () => {
-      const resultado = truncarTexto('Curto', 20);
-      expect(resultado).toBe('Curto');
+    it('deve dar score maior para salvo', () => {
+      const salvo = { ...basePub, usuarioSalvou: true };
+      const naoSalvo = { ...basePub, usuarioSalvou: false };
+      expect(computarScoreRecomendacao(salvo)).toBeGreaterThan(computarScoreRecomendacao(naoSalvo));
+    });
+  });
+
+  // ==================== gerarRecomendacoes ====================
+  describe('gerarRecomendacoes', () => {
+    const base = Date.now();
+    const publicacoes: Publicacao[] = [
+      {
+        id: '1', estabelecimentoId: 'estab-1', tipo: 'imagem', src: 'a.jpg', legenda: 'p1',
+        tagServico: 'corte', curtidas: ['u1'], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: base, usuarioCurtiu: false, usuarioSalvou: false
+      },
+      {
+        id: '2', estabelecimentoId: 'estab-2', tipo: 'imagem', src: 'b.jpg', legenda: 'p2',
+        tagServico: 'corte', curtidas: ['u1', 'u2'], salvos: [], visualizacoes: 0, compartilhamentos: 0,
+        comentarios: [], dataCriacao: base, usuarioCurtiu: false, usuarioSalvou: false
+      },
+    ];
+
+    it('deve excluir publicações já interagidas', () => {
+      const resultado = gerarRecomendacoes(publicacoes, new Set(['1']), new Set());
+      expect(resultado).toHaveLength(1);
+      expect(resultado[0].itemId).toBe('2');
     });
 
-    it('deve lidar com limite exato', () => {
-      const resultado = truncarTexto('12345', 5);
-      expect(resultado).toBe('12345');
+    it('deve limitar ao limite especificado', () => {
+      const resultado = gerarRecomendacoes(publicacoes, new Set(), new Set(), 1);
+      expect(resultado).toHaveLength(1);
     });
 
-    it('deve lidar com limite 0', () => {
-      const resultado = truncarTexto('Texto', 0);
-      expect(resultado).toBe('...');
+    it('deve marcar motivo autor_seguido para seguidos', () => {
+      const resultado = gerarRecomendacoes(publicacoes, new Set(), new Set(['estab-1']));
+      expect(resultado[0].motivo).toBe('autor_seguido');
     });
   });
 });

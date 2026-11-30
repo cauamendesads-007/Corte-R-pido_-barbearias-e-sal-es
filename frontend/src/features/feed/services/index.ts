@@ -124,11 +124,8 @@ export class FeedService implements IFeedService {
       limite: String(limite),
       ordenacao,
       ...(filtros.tipo && { tipo: filtros.tipo }),
-      ...(filtros.autorId && { autorId: filtros.autorId }),
       ...(filtros.salvos && { salvos: 'true' }),
       ...(filtros.seguidos && { seguidos: 'true' }),
-      ...(filtros.dataInicio && { dataInicio: filtros.dataInicio }),
-      ...(filtros.dataFim && { dataFim: filtros.dataFim }),
       ...(filtros.busca && { busca: filtros.busca }),
     });
     return this.request<{ publicacoes: Publicacao[]; proximaPagina: number | null }>(`${ENDPOINTS.feed}?${params}`, { signal });
@@ -293,23 +290,18 @@ export const createMockFeedService = (): IFeedService => {
       const nova: Publicacao = {
         id: String(idCounter++),
         estabelecimentoId: 'estab-1',
-        autorId: 'user-1',
-        autorNome: 'Usuário Teste',
-        autorAvatar: '',
-        autorSeguido: false,
         tipo: input.tipo,
+        src: input.midias?.[0]?.src,
         legenda: input.conteudo,
-        conteudo: input.conteudo,
-        midias: input.midias,
-        curtidas: 0,
-        salvos: 0,
+        tagServico: input.tagServico,
+        curtidas: [],
+        salvos: [],
         visualizacoes: 0,
         compartilhamentos: 0,
-        comentarios: 0,
+        comentarios: [],
         dataCriacao: agora,
-        criadoEm: agora,
-        estaCurtido: false,
-        estaSalvo: false,
+        usuarioCurtiu: false,
+        usuarioSalvou: false,
       };
       mockPublicacoes.unshift(nova);
       return { sucesso: true, dados: nova };
@@ -328,31 +320,30 @@ export const createMockFeedService = (): IFeedService => {
     },
     async curtir(publicacaoId) {
       const p = mockPublicacoes.find((pub) => pub.id === publicacaoId);
-      if (p) p.curtidas++;
+      if (p) p.curtidas.push('user-1');
       return { sucesso: true, dados: { id: `curtida-${Date.now()}`, publicacaoId, usuarioId: 'user-1', dataCriacao: Date.now() } };
     },
     async descurtir(publicacaoId) {
       const p = mockPublicacoes.find((pub) => pub.id === publicacaoId);
-      if (p) p.curtidas = Math.max(0, p.curtidas - 1);
+      if (p) {
+        const idx = p.curtidas.indexOf('user-1');
+        if (idx !== -1) p.curtidas.splice(idx, 1);
+      }
       return { sucesso: true, dados: undefined };
     },
     async salvar() { return { sucesso: true, dados: undefined }; },
     async desalvar() { return { sucesso: true, dados: undefined }; },
-    async denunciar() { return { sucesso: true, dados: undefined }; },
+    async denunciar(_publicacaoId: string, _motivo: string) { return { sucesso: true, dados: undefined }; },
     async compartilhar(publicacaoId) { return { sucesso: true, dados: { link: `https://app.com/p/${publicacaoId}` } }; },
     async buscarComentarios() { return { sucesso: true, dados: { comentarios: [], proximaPagina: null } }; },
-    async adicionarComentario(publicacaoId, input) {
+    async adicionarComentario(_publicacaoId: string, input) {
       const agora = Date.now();
       const comentario: Comentario = {
         id: String(idCounter++),
-        publicacaoId,
-        autorId: 'user-1',
-        autorNome: 'Usuário Teste',
-        autorAvatar: '',
         nomeAutor: 'Usuário Teste',
+        avatar: '',
         texto: input.texto,
         dataCriacao: agora,
-        criadoEm: agora,
       };
       return { sucesso: true, dados: comentario };
     },
@@ -362,10 +353,10 @@ export const createMockFeedService = (): IFeedService => {
       const agora = Date.now();
       const inspiracao: Inspiracao = {
         id: String(idCounter++),
-        ...input,
-        autorId: 'user-1',
-        autorNome: 'Usuário Teste',
-        autorAvatar: '',
+        titulo: input.titulo,
+        categoria: input.categoria,
+        descricao: input.descricao,
+        midias: input.midias,
         curtidas: 0,
         dataCriacao: agora,
       };

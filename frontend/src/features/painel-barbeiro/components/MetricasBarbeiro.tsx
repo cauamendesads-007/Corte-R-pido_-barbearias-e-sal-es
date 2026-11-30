@@ -9,7 +9,6 @@ import {
   CartaoCabecalho,
   CartaoCorpo,
   BotaoSecundario,
-  Icone,
   Chip,
   Select,
   Skeleton,
@@ -21,6 +20,7 @@ import {
   TabelaCelula,
   TabelaOrdenavel,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { MetricasBarbeiro } from '../types';
 import { formatarDuracao } from '../rules';
 import './MetricasBarbeiro.css';
@@ -194,7 +194,7 @@ export const MetricasBarbeiro = ({
                 aria-pressed={periodo === p.valor}
                 data-testid={`metricas-periodo-${p.valor}`}
               >
-                <Icone nome={p.icone} tamanho={16} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES[p.icone as keyof typeof ICONES] }} className="icone" style={{ width: 16, height: 16 }} />
                 {p.rotulo}
               </button>
             ))}
@@ -203,7 +203,7 @@ export const MetricasBarbeiro = ({
         <div className="metricas-barbeiro__header-direita">
           <div className="metricas-barbeiro__exportar-dropdown" style={{ position: 'relative' }}>
             <BotaoSecundario
-              iconeEsquerda={<Icone nome="download" tamanho={16} />}
+              iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.download }} className="icone" style={{ width: 16, height: 16 }} />}
               aoClicar={() => setMostrarExportar(!mostrarExportar)}
               data-testid="metricas-exportar-btn"
             >
@@ -216,14 +216,14 @@ export const MetricasBarbeiro = ({
                   onClick={() => { aoExportar?.('csv'); setMostrarExportar(false); }}
                   data-testid="metricas-exportar-csv"
                 >
-                  <Icone nome="arquivo-csv" tamanho={16} /> CSV
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.arquivoCsv }} className="icone" style={{ width: 16, height: 16 }} /> CSV
                 </button>
                 <button
                   role="menuitem"
                   onClick={() => { aoExportar?.('pdf'); setMostrarExportar(false); }}
                   data-testid="metricas-exportar-pdf"
                 >
-                  <Icone nome="arquivo-pdf" tamanho={16} /> PDF
+                  <span dangerouslySetInnerHTML={{ __html: ICONES.arquivoPdf }} className="icone" style={{ width: 16, height: 16 }} /> PDF
                 </button>
               </div>
             )}
@@ -238,7 +238,7 @@ export const MetricasBarbeiro = ({
             <CartaoCorpo>
               <div className="metricas-barbeiro__metrica">
                 <div className={`metricas-barbeiro__metrica-icone ${metrica.cor}`}>
-                  <Icone nome={metrica.icone} tamanho={24} />
+                  <span dangerouslySetInnerHTML={{ __html: ICONES[metrica.icone as keyof typeof ICONES] }} className="icone" style={{ width: 24, height: 24 }} />
                 </div>
                 <div className="metricas-barbeiro__metrica-info">
                   <span className="metricas-barbeiro__metrica-valor">{metrica.valor}</span>
@@ -257,7 +257,7 @@ export const MetricasBarbeiro = ({
           <CartaoCabecalho>
             <div className="metricas-barbeiro__secao-header">
               <h2 className="metricas-barbeiro__secao-titulo">
-                <Icone nome="tesoura" tamanho={20} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 20, height: 20 }} />
                 Serviços mais populares
               </h2>
             </div>
@@ -305,7 +305,7 @@ export const MetricasBarbeiro = ({
           <CartaoCabecalho>
             <div className="metricas-barbeiro__secao-header">
               <h2 className="metricas-barbeiro__secao-titulo">
-                <Icone nome="relogio" tamanho={20} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.relogio }} className="icone" style={{ width: 20, height: 20 }} />
                 Horários de pico
               </h2>
             </div>

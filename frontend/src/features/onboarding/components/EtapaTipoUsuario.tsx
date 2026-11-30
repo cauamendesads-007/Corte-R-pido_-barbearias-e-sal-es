@@ -8,8 +8,8 @@ import {
   CartaoCorpo,
   BotaoPrimario,
   BotaoSecundario,
-  Icone,
 } from '@/componentes';
+import { ICONES } from '@/constantes';
 import type { EtapaTipoUsuarioProps } from '../types';
 import './EtapaTipoUsuario.css';
 
@@ -46,7 +46,7 @@ export const EtapaTipoUsuario = ({
             />
             <div className="onboarding-etapa__opcao-conteudo">
               <div className="onboarding-etapa__opcao-icone" aria-hidden="true">
-                <Icone nome="usuario" tamanho={32} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.usuario }} className="icone" style={{ width: 32, height: 32 }} />
               </div>
               <h3 className="onboarding-etapa__opcao-titulo">Sou Cliente</h3>
               <p className="onboarding-etapa__opcao-descricao">
@@ -76,7 +76,7 @@ export const EtapaTipoUsuario = ({
             />
             <div className="onboarding-etapa__opcao-conteudo">
               <div className="onboarding-etapa__opcao-icone" aria-hidden="true">
-                <Icone nome="tesoura" tamanho={32} />
+                <span dangerouslySetInnerHTML={{ __html: ICONES.tesoura }} className="icone" style={{ width: 32, height: 32 }} />
               </div>
               <h3 className="onboarding-etapa__opcao-titulo">Sou Barbeiro</h3>
               <p className="onboarding-etapa__opcao-descricao">
@@ -95,7 +95,7 @@ export const EtapaTipoUsuario = ({
         <div className="onboarding-etapa__acoes">
           <BotaoSecundario
             onClick={aoVoltar}
-            icone="seta-esquerda"
+            iconeEsquerda={<span dangerouslySetInnerHTML={{ __html: ICONES.setaEsquerda }} className="icone" style={{ width: 16, height: 16 }} />}
             data-testid="btn-voltar"
           >
             Voltar
@@ -104,8 +104,7 @@ export const EtapaTipoUsuario = ({
             onClick={aoAvancar}
             carregando={carregando}
             desabilitado={!tipoSelecionado}
-            icone="seta-direita"
-            iconePosicao="direita"
+            iconeDireita={<span dangerouslySetInnerHTML={{ __html: ICONES.setaDireita }} className="icone" style={{ width: 16, height: 16 }} />}
             data-testid="btn-avancar"
           >
             Continuar
