@@ -137,7 +137,7 @@ export const AgendamentoList = ({
           titulo: 'Nenhum resultado',
           mensagem: 'Nenhum agendamento encontrado com os filtros atuais.',
           acao: aoCarregarMais ? { rotulo: 'Limpar filtros', aoClicar: aoCarregarMais } : undefined,
-          icone: 'filtro',
+          icone: 'filtro' as const,
         }
       : {
           titulo: 'Nenhum agendamento',
@@ -145,7 +145,7 @@ export const AgendamentoList = ({
             ? 'Você ainda não tem horários marcados. Que tal agendar seu primeiro corte?'
             : 'Nenhum agendamento neste período.',
           acao: variante === 'cliente' && aoCarregarMais ? { rotulo: 'Agendar agora', aoClicar: aoCarregarMais } : undefined,
-          icone: 'calendario',
+          icone: 'calendario' as const,
         };
 
     return (

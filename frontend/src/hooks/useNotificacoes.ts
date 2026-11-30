@@ -51,7 +51,7 @@ export const useNotificacoes = (): EstadoNotificacoes & AcoesNotificacoes => {
     setErro(null);
 
     try {
-      const resposta = await notificacoesService.listar(usuario.email, 'todos');
+      const resposta = await notificacoesService.listarNotificacoes(usuario.email, 'todos');
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -108,7 +108,7 @@ export const useNotificacoes = (): EstadoNotificacoes & AcoesNotificacoes => {
 
   const marcarComoLida = useCallback(async (id: string) => {
     try {
-      const resposta = await notificacoesService.marcarComoLida(id);
+      const resposta = await notificacoesService.marcarNotificacaoLida(id);
       if (resposta.sucesso) {
         setNotificacoes((prev) =>
           prev.map((n) => (n.id === id ? { ...n, lida: true, lidaEm: Date.now() } : n))
@@ -122,7 +122,7 @@ export const useNotificacoes = (): EstadoNotificacoes & AcoesNotificacoes => {
   const marcarTodasComoLidas = useCallback(async () => {
     if (!usuario) return;
     try {
-      const resposta = await notificacoesService.marcarTodasComoLidas(usuario.email);
+      const resposta = await notificacoesService.marcarTodasNotificacoesLidas(usuario.email);
       if (resposta.sucesso) {
         setNotificacoes((prev) =>
           prev.map((n) => (!n.lida ? { ...n, lida: true, lidaEm: Date.now() } : n))
@@ -135,7 +135,7 @@ export const useNotificacoes = (): EstadoNotificacoes & AcoesNotificacoes => {
 
   const excluir = useCallback(async (id: string) => {
     try {
-      const resposta = await notificacoesService.excluir(id);
+      const resposta = await notificacoesService.excluirNotificacao(id);
       if (resposta.sucesso) {
         setNotificacoes((prev) => prev.filter((n) => n.id !== id));
       }

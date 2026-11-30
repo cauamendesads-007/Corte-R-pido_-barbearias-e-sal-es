@@ -170,7 +170,7 @@ export const Inspiracoes = ({
         <EmptyState
           titulo="Nenhuma inspiração"
           mensagem={categoriaAtiva !== 'todas' ? `Nenhuma inspiração na categoria ${CATEGORIAS.find(c => c.valor === categoriaAtiva)?.rotulo}.` : 'Ainda não há inspirações cadastradas.'}
-          icone="lampada"
+          icone="paleta"
           acao={mostrarCriar && aoCriar ? { rotulo: 'Adicionar inspiração', aoClicar: () => setModalAberto(true) } : undefined}
           className="inspiracoes__empty"
           data-testid="inspiracoes-vazio"

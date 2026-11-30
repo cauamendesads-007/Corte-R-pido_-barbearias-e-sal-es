@@ -136,10 +136,10 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     if (!publicacao || !usuario) return;
 
     const jaCurtiu = publicacao.usuarioCurtiu;
-    const novaContagem = jaCurtiu ? publicacao.curtidas.length - 1 : publicacao.curtidas.length + 1;
+    const novaContagem = jaCurtiu ? publicacao.curtidas - 1 : publicacao.curtidas + 1;
 
     // Otimista
-    aplicarOtimista(id, { usuarioCurtiu: !jaCurtiu, curtidas: Array(novaContagem).fill('') });
+    aplicarOtimista(id, { usuarioCurtiu: !jaCurtiu, curtidas: novaContagem });
 
     try {
       const resposta = await feedService.curtir(id, usuario.email);
@@ -194,23 +194,21 @@ export const useFeed = (tipo: 'todos' | 'seguindo' | 'inspiracoes' | 'populares'
     setErro(null);
 
     try {
-      // Busca tag do serviço se fornecido
-      let tagServico: string | undefined;
+      // Busca tag do serviço se fornecido (for future use)
       if (dados.servicoId) {
-        const estResposta = await estabelecimentosService.obter(dados.estabelecimentoId);
+        const estResposta = await estabelecimentosService.buscarEstabelecimentoPorId(dados.estabelecimentoId);
         if (estResposta.sucesso && estResposta.dados) {
           const servico = estResposta.dados.servicos.find((s) => s.id === dados.servicoId);
-          tagServico = servico?.tag;
+          servico?.tag; // Available for future API extension
         }
       }
 
       const primeiraMidia = dados.midias[0];
       const resposta = await feedService.criar({
         estabelecimentoId: dados.estabelecimentoId,
-        tipo: primeiraMidia?.tipo || 'texto',
-        src: primeiraMidia?.src,
         legenda: dados.legenda,
-        tagServico,
+        arquivoUrl: primeiraMidia?.src,
+        tipo: primeiraMidia?.tipo || 'imagem',
       });
 
       if (resposta.sucesso && resposta.dados) {

@@ -83,7 +83,7 @@ export const useEstabelecimentos = (filtrosIniciais: Partial<FiltrosEstabelecime
 
     try {
       const filtrosBusca = converterFiltros(filtrosAtuais);
-      const resposta = await estabelecimentosService.buscar(filtrosBusca);
+      const resposta = await estabelecimentosService.listarEstabelecimentos(filtrosBusca);
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -126,7 +126,7 @@ export const useEstabelecimentos = (filtrosIniciais: Partial<FiltrosEstabelecime
 
     try {
       const filtrosBusca = converterFiltros(filtros);
-      const resposta = await estabelecimentosService.buscar(filtrosBusca);
+      const resposta = await estabelecimentosService.listarEstabelecimentos(filtrosBusca);
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -223,7 +223,7 @@ export const useEstabelecimento = (id: string | null) => {
     setErro(null);
 
     try {
-      const resposta = await estabelecimentosService.obter(id);
+      const resposta = await estabelecimentosService.buscarEstabelecimentoPorId(id);
       if (resposta.sucesso && resposta.dados) {
         setEstabelecimento(resposta.dados);
       } else {
@@ -276,7 +276,7 @@ export const useCidades = () => {
       setCarregando(true);
       try {
         // Busca cidades dos estabelecimentos
-        const resposta = await estabelecimentosService.buscar({
+        const resposta = await estabelecimentosService.listarEstabelecimentos({
           nicho: 'todos',
           precoMaximo: 9999,
           avaliacaoMinima: 0,

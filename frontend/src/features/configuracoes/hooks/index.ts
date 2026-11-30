@@ -3,4 +3,4 @@
  */
 
 export { useConfiguracoes } from './useConfiguracoes';
-export type { ConfiguracoesState, ConfiguracoesActions, ConfiguracoesHook } from '../types';
+export type { ConfiguracoesState, ConfiguracoesActions } from '../types';

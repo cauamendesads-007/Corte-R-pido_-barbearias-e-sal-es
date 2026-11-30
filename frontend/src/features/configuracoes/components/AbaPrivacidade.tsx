@@ -11,7 +11,7 @@ import {
   Divisor,
   RadioGrupo,
 } from '@/componentes';
-import type { ConfiguracoesPrivacidade } from '../types';
+import type { ConfiguracaoPrivacidade } from '../types';
 import './AbaPrivacidade.css';
 
 const VISIBILIDADE_PERFIL = [
@@ -30,9 +30,9 @@ const OPCOES_VISIBILIDADE = VISIBILIDADE_PERFIL.map(op => ({ ...op, label: op.ro
 const OPCOES_PERMISSOES = PERMISSOES_MENSAGENS.map(op => ({ ...op, label: op.rotulo, desabilitado: false }));
 
 interface AbaPrivacidadeProps {
-  privacidade: ConfiguracoesPrivacidade | null;
+  privacidade: ConfiguracaoPrivacidade | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesPrivacidade>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoPrivacidade>) => Promise<void>;
 }
 
 export const AbaPrivacidade = ({
@@ -40,7 +40,7 @@ export const AbaPrivacidade = ({
   carregando,
   aoAtualizar,
 }: AbaPrivacidadeProps) => {
-  const handleChange = useCallback(<K extends keyof ConfiguracoesPrivacidade>(campo: K, valor: ConfiguracoesPrivacidade[K]) => {
+  const handleChange = useCallback(<K extends keyof ConfiguracaoPrivacidade>(campo: K, valor: ConfiguracaoPrivacidade[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
 
@@ -58,8 +58,8 @@ export const AbaPrivacidade = ({
           <RadioGrupo
             name="visibilidadePerfil"
             opcoes={OPCOES_VISIBILIDADE.map(op => ({ ...op, desabilitado: carregando }))}
-            valor={privacidade.visibilidadePerfil}
-            aoAlterar={(v) => handleChange('visibilidadePerfil', v as ConfiguracoesPrivacidade['visibilidadePerfil'])}
+            _valor={privacidade.visibilidadePerfil}
+            aoAlterar={(v) => handleChange('visibilidadePerfil', v as ConfiguracaoPrivacidade['visibilidadePerfil'])}
             data-testid="radio-visibilidade-perfil"
             className="aba-privacidade__radio-group"
           />
@@ -79,7 +79,7 @@ export const AbaPrivacidade = ({
             <CheckboxToggle
               rotulo="Mostrar status online"
               descricao="Permitir que outros vejam quando você está online"
-              verificado={privacidade.mostrarOnline}
+              _verificado={privacidade.mostrarOnline}
               aoAlterar={(v) => handleChange('mostrarOnline', v)}
               desabilitado={carregando}
               data-testid="switch-mostrar-online"
@@ -87,7 +87,7 @@ export const AbaPrivacidade = ({
             <CheckboxToggle
               rotulo="Mostrar último acesso"
               descricao="Mostrar quando você esteve online pela última vez"
-              verificado={privacidade.mostrarUltimoAcesso}
+              _verificado={privacidade.mostrarUltimoAcesso}
               aoAlterar={(v) => handleChange('mostrarUltimoAcesso', v)}
               desabilitado={carregando}
               data-testid="switch-mostrar-ultimo-acesso"
@@ -95,7 +95,7 @@ export const AbaPrivacidade = ({
             <CheckboxToggle
               rotulo="Indexar em buscas"
               descricao="Permitir que seu perfil apareça em resultados de busca"
-              verificado={privacidade.indexarBusca}
+              _verificado={privacidade.indexarBusca}
               aoAlterar={(v) => handleChange('indexarBusca', v)}
               desabilitado={carregando}
               data-testid="switch-indexar-busca"
@@ -103,7 +103,7 @@ export const AbaPrivacidade = ({
             <CheckboxToggle
               rotulo="Mostrar histórico"
               descricao="Mostrar seu histórico de agendamentos publicamente"
-              verificado={privacidade.mostrarHistorico}
+              _verificado={privacidade.mostrarHistorico}
               aoAlterar={(v) => handleChange('mostrarHistorico', v)}
               desabilitado={carregando}
               data-testid="switch-mostrar-historico"
@@ -124,8 +124,8 @@ export const AbaPrivacidade = ({
           <RadioGrupo
             name="permitirMensagens"
             opcoes={OPCOES_PERMISSOES.map(op => ({ ...op, desabilitado: carregando }))}
-            valor={privacidade.permitirMensagens}
-            aoAlterar={(v) => handleChange('permitirMensagens', v as ConfiguracoesPrivacidade['permitirMensagens'])}
+            _valor={privacidade.permitirMensagens}
+            aoAlterar={(v) => handleChange('permitirMensagens', v as ConfiguracaoPrivacidade['permitirMensagens'])}
             data-testid="radio-permitir-mensagens"
             className="aba-privacidade__radio-group"
           />
@@ -134,8 +134,8 @@ export const AbaPrivacidade = ({
             <RadioGrupo
               name="permitirConvites"
               opcoes={OPCOES_PERMISSOES.map(op => ({ ...op, desabilitado: carregando }))}
-              valor={privacidade.permitirConvites}
-              aoAlterar={(v) => handleChange('permitirConvites', v as ConfiguracoesPrivacidade['permitirConvites'])}
+              _valor={privacidade.permitirConvites}
+              aoAlterar={(v) => handleChange('permitirConvites', v as ConfiguracaoPrivacidade['permitirConvites'])}
               data-testid="radio-permitir-convites"
               className="aba-privacidade__radio-group"
             />
@@ -155,7 +155,7 @@ export const AbaPrivacidade = ({
           <CheckboxToggle
             rotulo="Mostrar avaliações"
             descricao="Exibir avaliações recebidas no seu perfil"
-            verificado={privacidade.mostrarAvaliacoes}
+            _verificado={privacidade.mostrarAvaliacoes}
             aoAlterar={(v) => handleChange('mostrarAvaliacoes', v)}
             desabilitado={carregando}
             data-testid="switch-mostrar-avaliacoes"
@@ -176,7 +176,7 @@ export const AbaPrivacidade = ({
             <CheckboxToggle
               rotulo="Compartilhar dados para analytics"
               descricao="Ajude a melhorar o app compartilhando uso anônimo"
-              verificado={privacidade.compartilharDadosAnalytics}
+              _verificado={privacidade.compartilharDadosAnalytics}
               aoAlterar={(v) => handleChange('compartilharDadosAnalytics', v)}
               desabilitado={carregando}
               data-testid="switch-compartilhar-analytics"
@@ -184,7 +184,7 @@ export const AbaPrivacidade = ({
             <CheckboxToggle
               rotulo="Compartilhar dados para marketing"
               descricao="Permitir uso de dados para comunicações de marketing"
-              verificado={privacidade.compartilharDadosMarketing}
+              _verificado={privacidade.compartilharDadosMarketing}
               aoAlterar={(v) => handleChange('compartilharDadosMarketing', v)}
               desabilitado={carregando}
               data-testid="switch-compartilhar-marketing"

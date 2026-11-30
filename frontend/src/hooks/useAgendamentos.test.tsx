@@ -6,7 +6,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { ServicesContext } from '@/contexto/ServicesContext';
+import { ServicosContext } from '@/contexto/ServiceProvider';
 import type { IAgendamentosService } from '@/features/agendamentos/services/IAgendamentosService';
 import type { IEstabelecimentosService } from '@/features/estabelecimentos/services/IEstabelecimentosService';
 import type { IAuthService } from '@/features/auth/services/IAuthService';
@@ -18,15 +18,13 @@ import type { IAdminService } from '@/features/admin/services/IAdminService';
 import type { IMensagensService } from '@/features/mensagens/services/IMensagensService';
 
 interface Services {
-  auth: IAuthService;
+  autenticacao: IAuthService;
   estabelecimentos: IEstabelecimentosService;
   agendamentos: IAgendamentosService;
   feed: IFeedService;
   notificacoes: INotificacoesService;
-  perfil: IPerfilService;
   barbeiro: IBarbeiroService;
   admin: IAdminService;
-  mensagens: IMensagensService;
 }
 
 // Mock do atrasar para resolver imediatamente
@@ -111,23 +109,23 @@ const mockAgendamentos = [
   },
 ];
 
-// Criar mock do IAgendamentosService
+// Criar mock do IAgendamentosService (matching the interface method names)
 const createMockAgendamentosService = () => ({
-  listar: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
-  listarEstabelecimento: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
-  listarCliente: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
+  listarAgendamentosEstabelecimento: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
+  listarAgendamentosCliente: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
+  listarAgendamentos: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
   listarBarbeiro: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos }),
-  obter: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
+  obterAgendamento: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
   obterHorariosDisponiveis: vi.fn().mockResolvedValue({ sucesso: true, dados: [] }),
-  criar: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
-  criarWrapper: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
-  cancelar: vi.fn().mockResolvedValue({ sucesso: true }),
-  cancelarWrapper: vi.fn().mockResolvedValue({ sucesso: true }),
-  reagendar: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
-  reagendarWrapper: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
+  criarAgendamento: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
+  criarAgendamentoWrapper: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
+  cancelarAgendamento: vi.fn().mockResolvedValue({ sucesso: true }),
+  cancelarAgendamentoWrapper: vi.fn().mockResolvedValue({ sucesso: true }),
+  reagendarAgendamento: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
+  reagendarAgendamentoWrapper: vi.fn().mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] }),
   confirmarPresenca: vi.fn().mockResolvedValue({ sucesso: true }),
   confirmarPagamentoPix: vi.fn().mockResolvedValue({ sucesso: true }),
-  avaliar: vi.fn().mockResolvedValue({ sucesso: true }),
+  avaliarAgendamento: vi.fn().mockResolvedValue({ sucesso: true }),
   atualizarStatus: vi.fn().mockResolvedValue({ sucesso: true }),
   definirHorarioReal: vi.fn().mockResolvedValue({ sucesso: true }),
 });
@@ -137,6 +135,7 @@ const createMockEstabelecimentosService = () => ({
   buscar: vi.fn().mockResolvedValue({ sucesso: true, dados: [] }),
   obter: vi.fn().mockResolvedValue({ sucesso: true, dados: mockEstabelecimento }),
   obterPorSlug: vi.fn().mockResolvedValue({ sucesso: true, dados: mockEstabelecimento }),
+  buscarEstabelecimentoPorId: vi.fn().mockResolvedValue({ sucesso: true, dados: mockEstabelecimento }),
   criar: vi.fn().mockResolvedValue({ sucesso: true, dados: mockEstabelecimento }),
   atualizar: vi.fn().mockResolvedValue({ sucesso: true, dados: mockEstabelecimento }),
   excluir: vi.fn().mockResolvedValue({ sucesso: true }),
@@ -177,21 +176,19 @@ const TestServiceProvider = ({ children, agendamentosService, estabelecimentosSe
   authService: IAuthService;
 }) => {
   const mockServices: Services = {
-    auth: authService,
+    autenticacao: authService,
     estabelecimentos: estabelecimentosService,
     agendamentos: agendamentosService,
     feed: {} as IFeedService,
     notificacoes: {} as INotificacoesService,
-    perfil: {} as IPerfilService,
     barbeiro: {} as IBarbeiroService,
     admin: {} as IAdminService,
-    mensagens: {} as IMensagensService,
   };
 
   return (
-    <ServicesContext.Provider value={mockServices}>
+    <ServicosContext.Provider value={mockServices}>
       {children}
-    </ServicesContext.Provider>
+    </ServicosContext.Provider>
   );
 };
 
@@ -251,14 +248,16 @@ describe('useAgendamentos', () => {
     mockEstabelecimentosService = createMockEstabelecimentosService();
     mockAuthService = createMockAuthService();
 
-    // Configurar retornos padrão
-    mockAgendamentosService.listarCliente.mockResolvedValue({ sucesso: true, dados: mockAgendamentos });
-    mockEstabelecimentosService.obter.mockResolvedValue({ sucesso: true, dados: mockEstabelecimento });
-    mockAgendamentosService.criar.mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] });
-    mockAgendamentosService.reagendar.mockResolvedValue({ sucesso: true, dados: mockAgendamentos[0] });
-    mockAgendamentosService.cancelar.mockResolvedValue({ sucesso: true });
+    // Configurar retornos padrão - usar implementação que retorna cópia fresca para evitar poluição entre testes
+    mockAgendamentosService.listarAgendamentosCliente.mockImplementation(() =>
+      Promise.resolve({ sucesso: true, dados: mockAgendamentos.map(a => ({ ...a })) })
+    );
+    mockEstabelecimentosService.buscarEstabelecimentoPorId.mockResolvedValue({ sucesso: true, dados: { ...mockEstabelecimento, servicos: [...mockEstabelecimento.servicos] } });
+    mockAgendamentosService.criarAgendamento.mockResolvedValue({ sucesso: true, dados: { ...mockAgendamentos[0] } });
+    mockAgendamentosService.reagendarAgendamento.mockResolvedValue({ sucesso: true, dados: { ...mockAgendamentos[0] } });
+    mockAgendamentosService.cancelarAgendamento.mockResolvedValue({ sucesso: true });
     mockAgendamentosService.confirmarPresenca.mockResolvedValue({ sucesso: true });
-    mockAgendamentosService.avaliar.mockResolvedValue({ sucesso: true });
+    mockAgendamentosService.avaliarAgendamento.mockResolvedValue({ sucesso: true });
     mockAuthService.validarToken.mockResolvedValue({ sucesso: true, dados: { papel: 'cliente', email: 'cliente@demo.com', nome: 'João Cliente' } });
     mockAuthService.obterSessao.mockResolvedValue({ sucesso: true, dados: mockUsuario });
   });
@@ -281,7 +280,7 @@ describe('useAgendamentos', () => {
         expect(result.current.agendamentos).toHaveLength(2);
       }, { timeout: 2000 });
 
-      expect(mockAgendamentosService.listarCliente).toHaveBeenCalledWith('cliente@demo.com');
+      expect(mockAgendamentosService.listarAgendamentosCliente).toHaveBeenCalledWith('cliente@demo.com');
       expect(result.current.temMais).toBe(false);
     });
 
@@ -315,7 +314,7 @@ describe('useAgendamentos', () => {
       await waitFor(() => expect(result.current.carregando).toBe(false));
 
       expect(result.current.agendamentos).toHaveLength(0);
-      expect(mockAgendamentosService.listarCliente).not.toHaveBeenCalled();
+      expect(mockAgendamentosService.listarAgendamentosCliente).not.toHaveBeenCalled();
     });
   });
 
@@ -344,8 +343,8 @@ describe('useAgendamentos', () => {
 
       expect(createResult.sucesso).toBe(true);
       expect(createResult.agendamento).toBeDefined();
-      expect(mockEstabelecimentosService.obter).toHaveBeenCalledWith('corte-rapido');
-      const criarCalls = mockAgendamentosService.criar.mock.calls;
+      expect(mockEstabelecimentosService.buscarEstabelecimentoPorId).toHaveBeenCalledWith('corte-rapido');
+      const criarCalls = mockAgendamentosService.criarAgendamento.mock.calls;
       expect(criarCalls).toHaveLength(1);
       const chamado = criarCalls[0][0];
       expect(chamado.estabelecimentoId).toBe('corte-rapido');
@@ -377,12 +376,12 @@ describe('useAgendamentos', () => {
       });
 
       // Aguarda o mock ser chamado (flusha promessas internas)
-      await waitFor(() => expect(mockAgendamentosService.criar).toHaveBeenCalled());
+      await waitFor(() => expect(mockAgendamentosService.criarAgendamento).toHaveBeenCalled());
 
       expect(createResult.sucesso).toBe(true);
       expect(createResult.agendamento).toBeDefined();
-      expect(mockEstabelecimentosService.obter).toHaveBeenCalledWith('corte-rapido');
-      const criarCalls = mockAgendamentosService.criar.mock.calls;
+      expect(mockEstabelecimentosService.buscarEstabelecimentoPorId).toHaveBeenCalledWith('corte-rapido');
+      const criarCalls = mockAgendamentosService.criarAgendamento.mock.calls;
       expect(criarCalls).toHaveLength(1);
       expect(criarCalls[0][0]).toMatchObject({
         valorTotal: 65,
@@ -392,7 +391,7 @@ describe('useAgendamentos', () => {
     });
 
     it('deve retornar erro se estabelecimento não encontrado', async () => {
-      mockEstabelecimentosService.obter.mockResolvedValue({ sucesso: false, erro: 'Não encontrado' });
+      mockEstabelecimentosService.buscarEstabelecimentoPorId.mockResolvedValue({ sucesso: false, erro: 'Não encontrado' });
 
       const { result } = renderHookWithAgendamentos(
         () => useAgendamentos(),
@@ -467,7 +466,7 @@ describe('useAgendamentos', () => {
       });
 
       expect(reagendarResult.sucesso).toBe(true);
-      expect(mockAgendamentosService.reagendar).toHaveBeenCalledWith('bk-1', '2025-12-26', '11:00');
+      expect(mockAgendamentosService.reagendarAgendamento).toHaveBeenCalledWith('bk-1', '2025-12-26', '11:00');
     });
   });
 
@@ -536,7 +535,7 @@ describe('useAgendamentos', () => {
       });
 
       expect(avaliarResult.sucesso).toBe(true);
-      expect(mockAgendamentosService.avaliar).toHaveBeenCalledWith('bk-1', 5, 'Excelente!');
+      expect(mockAgendamentosService.avaliarAgendamento).toHaveBeenCalledWith('bk-1', 5, 'Excelente!');
       expect(result.current.agendamentos.find((a) => a.id === 'bk-1')?.status).toBe('concluido');
     });
   });
@@ -548,7 +547,7 @@ describe('useAgendamentos', () => {
         id: `bk-${i}`,
         dia: `2025-12-${String(20 + i).padStart(2, '0')}`,
       }));
-      mockAgendamentosService.listarCliente.mockResolvedValue({ sucesso: true, dados: muitosAgendamentos });
+      mockAgendamentosService.listarAgendamentosCliente.mockResolvedValue({ sucesso: true, dados: muitosAgendamentos });
 
       const { result } = renderHookWithAgendamentos(
         () => useAgendamentos(),
@@ -590,7 +589,7 @@ describe('useAgendamentos', () => {
       await waitFor(() => expect(result.current.carregando).toBe(false));
 
       expect(result.current.pagina).toBe(1);
-      expect(mockAgendamentosService.listarCliente).toHaveBeenCalledTimes(2);
+      expect(mockAgendamentosService.listarAgendamentosCliente).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -598,7 +597,7 @@ describe('useAgendamentos', () => {
     it('deve limpar mensagem de erro', async () => {
       // Cria novos mocks para este teste específico
       const errorAgendamentosService = createMockAgendamentosService();
-      errorAgendamentosService.listarCliente.mockResolvedValue({ sucesso: false, erro: 'Erro teste' });
+      errorAgendamentosService.listarAgendamentosCliente.mockResolvedValue({ sucesso: false, erro: 'Erro teste' });
 
       const { result } = renderHookWithAgendamentos(
         () => useAgendamentos(),
@@ -639,9 +638,11 @@ describe('useAgendamentosBarbeiro', () => {
 
     mockAuthService.validarToken.mockResolvedValue({ sucesso: true, dados: { papel: 'barbeiro', email: 'cliente@demo.com', nome: 'João Cliente', estabelecimentoId: 'corte-rapido' } });
     mockAuthService.obterSessao.mockResolvedValue({ sucesso: true, dados: mockBarbeiro });
-    mockAgendamentosService.listarEstabelecimento.mockResolvedValue({ sucesso: true, dados: mockAgendamentos });
+    mockAgendamentosService.listarAgendamentosEstabelecimento.mockImplementation(() =>
+      Promise.resolve({ sucesso: true, dados: mockAgendamentos.map(a => ({ ...a })) })
+    );
     mockAgendamentosService.confirmarPresenca.mockResolvedValue({ sucesso: true });
-    mockAgendamentosService.cancelar.mockResolvedValue({ sucesso: true });
+    mockAgendamentosService.cancelarAgendamento.mockResolvedValue({ sucesso: true });
     mockAgendamentosService.atualizarStatus.mockResolvedValue({ sucesso: true });
     mockAgendamentosService.definirHorarioReal.mockResolvedValue({ sucesso: true });
   });
@@ -662,7 +663,7 @@ describe('useAgendamentosBarbeiro', () => {
       expect(result.current.agendamentos).toHaveLength(2);
     }, { timeout: 2000 });
 
-    expect(mockAgendamentosService.listarEstabelecimento).toHaveBeenCalledWith('corte-rapido');
+    expect(mockAgendamentosService.listarAgendamentosEstabelecimento).toHaveBeenCalledWith('corte-rapido');
   });
 
   it('não deve carregar se não for barbeiro', async () => {
@@ -682,7 +683,7 @@ describe('useAgendamentosBarbeiro', () => {
     await waitFor(() => expect(result.current.carregando).toBe(false));
 
     expect(result.current.agendamentos).toHaveLength(0);
-    expect(mockAgendamentosService.listarEstabelecimento).not.toHaveBeenCalled();
+    expect(mockAgendamentosService.listarAgendamentosEstabelecimento).not.toHaveBeenCalled();
   });
 
   it('não deve carregar se estabelecimentoId não fornecido', async () => {
@@ -755,7 +756,7 @@ describe('useAgendamentosBarbeiro', () => {
     });
 
     expect(updateResult.sucesso).toBe(true);
-    expect(result.current.agendamentos.find((a) => a.id === 'bk-1')?.statusPagamento).toBe('pago');
+    expect(result.current.agendamentos.find((a) => a.id === 'bk-1')?.status).toBe('pago');
   });
 
   it('deve cancelar agendamento do barbeiro', async () => {

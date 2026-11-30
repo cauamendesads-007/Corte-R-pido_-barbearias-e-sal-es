@@ -4,11 +4,11 @@
  */
 
 import type {
-  ConfiguracoesConta,
-  ConfiguracoesAparencia,
-  ConfiguracoesNotificacoes,
-  ConfiguracoesPrivacidade,
-  ConfiguracoesSeguranca,
+  ConfiguracaoConta,
+  ConfiguracaoAparencia,
+  ConfiguracaoNotificacoes,
+  ConfiguracaoPrivacidade,
+  ConfiguracaoSeguranca,
 } from '../types';
 
 // Constantes
@@ -23,7 +23,7 @@ const METODOS_2FA = ['app', 'sms', 'email'] as const;
 /**
  * Valida configurações da conta.
  */
-export function validarConfiguracoesConta(dados: Partial<ConfiguracoesConta>): string | null {
+export function validarConfiguracoesConta(dados: Partial<ConfiguracaoConta>): string | null {
   if (dados.nome !== undefined) {
     const nome = dados.nome.trim();
     if (!nome) return 'Nome é obrigatório';
@@ -57,7 +57,7 @@ export function validarConfiguracoesConta(dados: Partial<ConfiguracoesConta>): s
 /**
  * Valida configurações de aparência.
  */
-export function validarConfiguracoesAparencia(dados: Partial<ConfiguracoesAparencia>): string | null {
+export function validarConfiguracoesAparencia(dados: Partial<ConfiguracaoAparencia>): string | null {
   if (dados.tema !== undefined && !TEMAS_VALIDOS.includes(dados.tema)) {
     return 'Tema inválido';
   }
@@ -66,7 +66,7 @@ export function validarConfiguracoesAparencia(dados: Partial<ConfiguracoesAparen
     return 'Tamanho de fonte inválido';
   }
 
-  if (dados.idioma !== undefined && !IDIOMAS_VALIDOS.includes(dados.idioma)) {
+  if (dados.idioma !== undefined && !IDIOMAS_VALIDOS.includes(dados.idioma as typeof IDIOMAS_VALIDOS[number])) {
     return 'Idioma inválido';
   }
 
@@ -84,7 +84,7 @@ export function validarConfiguracoesAparencia(dados: Partial<ConfiguracoesAparen
 /**
  * Valida configurações de notificações.
  */
-export function validarConfiguracoesNotificacoes(dados: Partial<ConfiguracoesNotificacoes>): string | null {
+export function validarConfiguracoesNotificacoes(dados: Partial<ConfiguracaoNotificacoes>): string | null {
   if (dados.naoPerturbarInicio !== undefined && dados.naoPerturbarInicio) {
     if (!/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(dados.naoPerturbarInicio)) {
       return 'Horário de início do "Não perturbar" inválido (use HH:mm)';
@@ -103,7 +103,7 @@ export function validarConfiguracoesNotificacoes(dados: Partial<ConfiguracoesNot
 /**
  * Valida configurações de privacidade.
  */
-export function validarConfiguracoesPrivacidade(dados: Partial<ConfiguracoesPrivacidade>): string | null {
+export function validarConfiguracoesPrivacidade(dados: Partial<ConfiguracaoPrivacidade>): string | null {
   if (dados.visibilidadePerfil !== undefined && !VISIBILIDADES.includes(dados.visibilidadePerfil)) {
     return 'Visibilidade de perfil inválida';
   }
@@ -122,7 +122,7 @@ export function validarConfiguracoesPrivacidade(dados: Partial<ConfiguracoesPriv
 /**
  * Valida configurações de segurança.
  */
-export function validarConfiguracoesSeguranca(dados: Partial<ConfiguracoesSeguranca>): string | null {
+export function validarConfiguracoesSeguranca(dados: Partial<ConfiguracaoSeguranca>): string | null {
   if (dados.doisFatoresMetodo !== undefined && !METODOS_2FA.includes(dados.doisFatoresMetodo)) {
     return 'Método de 2FA inválido';
   }
@@ -172,13 +172,13 @@ export function validarExclusaoConta(senha: string, confirmacao: string): string
 /**
  * Sanitiza configurações da conta.
  */
-export function sanitizarConfiguracoesConta(dados: Partial<ConfiguracoesConta>): Partial<ConfiguracoesConta> {
+export function sanitizarConfiguracoesConta(dados: Partial<ConfiguracaoConta>): Partial<ConfiguracaoConta> {
   return {
     ...dados,
     nome: dados.nome?.trim(),
     email: dados.email?.trim().toLowerCase(),
     telefone: dados.telefone?.replace(/\D/g, ''),
-    username: dados.username?.trim().toLowerCase(),
+    username: dados.username?.trim().toLowerCase() ?? '',
     bio: dados.bio?.trim(),
   };
 }

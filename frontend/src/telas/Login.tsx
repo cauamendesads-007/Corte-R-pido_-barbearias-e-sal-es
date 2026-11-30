@@ -18,7 +18,7 @@ import {
   ChipGrupo,
   ToastProvider,
   useGlobalToast,
-  Icone,
+  IconeSvg,
 } from '@/componentes';
 import './Login.css';
 
@@ -112,9 +112,9 @@ const Login = () => {
                 <legend>Entrar como</legend>
                 <ChipGrupo
                   opcoes={[
-                    { valor: 'cliente', rotulo: '👤 Cliente', icone: <Icone nome="usuario" tamanho={18} /> },
-                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <Icone nome="tesoura" tamanho={18} /> },
-                    { valor: 'admin', rotulo: '⚙️ Admin', icone: <Icone nome="configuracoes" tamanho={18} /> },
+                    { valor: 'cliente', rotulo: '👤 Cliente', icone: <IconeSvg nome="usuario" tamanho={18} /> },
+                    { valor: 'barbeiro', rotulo: '💈 Barbeiro', icone: <IconeSvg nome="tesoura" tamanho={18} /> },
+                    { valor: 'admin', rotulo: '⚙️ Admin', icone: <IconeSvg nome="configuracoes" tamanho={18} /> },
                   ]}
                   selecionados={[tipo]}
                   aoAlterar={(v) => setTipo(v[0] as TipoAuth)}
@@ -152,7 +152,7 @@ const Login = () => {
 
                 {erro && (
                   <div className="login__erro" role="alert" data-testid="login-erro">
-                    <Icone nome="alerta" tamanho={18} /> {erro}
+                    <IconeSvg nome="alerta" tamanho={18} /> {erro}
                   </div>
                 )}
 
@@ -180,33 +180,33 @@ const Login = () => {
                 <span>ou</span>
               </div>
 
-              {/* Login rápido (demo) */}
+              {/* Login rápido (usuários reais do banco) */}
               <div className="login__rapido">
-                <p className="login__rapido-texto">Acesso rápido (demo):</p>
+                <p className="login__rapido-texto">Acesso rápido:</p>
                 <div className="login__rapido-botoes">
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('cliente', 'cliente@demo.com', '123456')}
+                    aoClicar={() => handleLoginRapido('cliente', 'lucas.andrade@gmail.com', 'Corte@2026')}
                     desabilitado={carregando}
                     data-testid="login-demo-cliente"
                   >
-                    Cliente Demo
+                    <IconeSvg nome="usuario" /> Lucas (Cliente)
                   </BotaoSecundario>
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('barbeiro', 'barbeiro@demo.com', '123456')}
+                    aoClicar={() => handleLoginRapido('barbeiro', 'carlos@barbeariadocarlos.com', 'Corte@2026')}
                     desabilitado={carregando}
                     data-testid="login-demo-barbeiro"
                   >
-                    Barbeiro Demo
+                    <IconeSvg nome="tesoura" /> Carlos (Barbeiro)
                   </BotaoSecundario>
                   <BotaoSecundario
                     tamanho="pequeno"
-                    aoClicar={() => handleLoginRapido('admin', 'admin@demo.com', '123456')}
+                    aoClicar={() => handleLoginRapido('admin', 'admin@corterapido.com', 'Corte@2026')}
                     desabilitado={carregando}
                     data-testid="login-demo-admin"
                   >
-                    Admin Demo
+                    <IconeSvg nome="configuracoes" /> Admin
                   </BotaoSecundario>
                 </div>
               </div>

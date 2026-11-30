@@ -22,7 +22,6 @@ import type {
   Comentario,
   TipoLayout,
   NichoEstabelecimento,
-  StatusEstabelecimento,
   StatusAgendamento,
 } from '@/tipos';
 
@@ -127,23 +126,16 @@ export interface IAgendamentosService {
 }
 
 export interface IFeedService {
-  listarFeed(filtros: { filtro?: string; usuarioEmail?: string }): Promise<ResultadoServico<Publicacao[]>>;
-  obterPublicacao(id: string): Promise<ResultadoServico<Publicacao | null>>;
-  criarPublicacao(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'visualizacoes' | 'compartilhamentos' | 'comentarios' | 'dataCriacao' | 'criadoEm' | 'autorId' | 'autorNome' | 'conteudo' | 'usuarioCurtiu' | 'estaCurtido' | 'usuarioSalvou' | 'estaSalvo'>): Promise<ResultadoServico<Publicacao>>;
-  alternarCurtida(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>>;
-  alternarInspiracao(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ salvo: boolean }>>;
-  alternarSeguir(estabelecimentoId: string, usuarioEmail: string): Promise<ResultadoServico<{ seguindo: boolean }>>;
-  adicionarComentario(publicacaoId: string, autorNome: string, texto: string): Promise<ResultadoServico<Comentario>>;
-  excluirPublicacao(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>>;
-  listarPublicacoes(filtros: { estabelecimentoId?: string; usuarioEmail?: string; filtro?: string }): Promise<ResultadoServico<Publicacao[]>>;
-  obterPublicacaoWrapper(publicacaoId: string): Promise<ResultadoServico<Publicacao | null>>;
-  criarPublicacaoFeed(dados: Omit<Publicacao, 'id' | 'curtidas' | 'salvos' | 'comentarios' | 'dataCriacao' | 'criadoEm' | 'visualizacoes' | 'compartilhamentos' | 'autorId' | 'autorNome' | 'conteudo' | 'usuarioCurtiu' | 'estaCurtido' | 'usuarioSalvou' | 'estaSalvo'>): Promise<ResultadoServico<Publicacao>>;
-  excluirPublicacaoWrapper(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>>;
-  curtirPublicacao(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>>;
-  salvarPublicacao(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ salvo: boolean }>>;
-  obterSalvas(usuarioEmail: string): Promise<ResultadoServico<Publicacao[]>>;
-  compartilharPublicacao(publicacaoId: string): Promise<ResultadoServico<void>>;
-  denunciarPublicacao(publicacaoId: string, motivo: string): Promise<ResultadoServico<void>>;
+  listar(filtros: { filtro?: string; usuarioEmail?: string }): Promise<ResultadoServico<Publicacao[]>>;
+  obter(id: string): Promise<ResultadoServico<Publicacao | null>>;
+  criar(dados: { estabelecimentoId: string; legenda?: string; arquivoUrl?: string; tipo: 'imagem' | 'video' }): Promise<ResultadoServico<Publicacao>>;
+  curtir(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ curtido: boolean; total: number }>>;
+  salvar(publicacaoId: string, usuarioEmail: string): Promise<ResultadoServico<{ salvo: boolean }>>;
+  seguir(estabelecimentoId: string, usuarioEmail: string): Promise<ResultadoServico<{ seguindo: boolean }>>;
+  comentar(publicacaoId: string, autorNome: string, texto: string): Promise<ResultadoServico<Comentario>>;
+  excluir(publicacaoId: string, estabelecimentoId: string): Promise<ResultadoServico<void>>;
+  compartilhar(publicacaoId: string): Promise<ResultadoServico<void>>;
+  denunciar(publicacaoId: string, motivo: string): Promise<ResultadoServico<void>>;
 }
 
 export interface INotificacoesService {

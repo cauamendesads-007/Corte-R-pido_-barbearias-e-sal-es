@@ -14,14 +14,14 @@ import {
   ErrorState,
   CheckboxToggle,
 } from '@/componentes';
-import type { ConfiguracoesSeguranca } from '../types';
+import type { ConfiguracaoSeguranca } from '../types';
 import { formatarDataRelativa } from '../rules';
 import './AbaSeguranca.css';
 
 interface AbaSegurancaProps {
-  seguranca: ConfiguracoesSeguranca | null;
+  seguranca: ConfiguracaoSeguranca | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesSeguranca>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoSeguranca>) => Promise<void>;
   aoRevogarSessao: (sessaoId: string) => Promise<void>;
   aoRevogarTodasSessoes: () => Promise<void>;
   aoRemoverDispositivo: (dispositivoId: string) => Promise<void>;
@@ -48,7 +48,7 @@ export const AbaSeguranca = ({
   const [erroSenha, setErroSenha] = useState('');
   const [erro2FA, setErro2FA] = useState('');
 
-  const handleChange = useCallback(<K extends keyof ConfiguracoesSeguranca>(campo: K, valor: ConfiguracoesSeguranca[K]) => {
+  const handleChange = useCallback(<K extends keyof ConfiguracaoSeguranca>(campo: K, valor: ConfiguracaoSeguranca[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
 
@@ -120,10 +120,10 @@ export const AbaSeguranca = ({
               <div className="aba-seguranca__2fa-status">
                 <span className="aba-seguranca__2fa-badge">Ativado</span>
                 <p className="aba-seguranca__2fa-metodo">
-                  Método: <strong>{getMetodo2FALabel(seguranca.doisFatoresMetodo)}</strong>
+                  Método: <strong>{seguranca.doisFatoresMetodo ? getMetodo2FALabel(seguranca.doisFatoresMetodo) : 'Não definido'}</strong>
                 </p>
                 <p className="aba-seguranca__2fa-atualizado">
-                  Última atualização: {formatarDataRelativa(seguranca.senhaAtualizadaEm)}
+                  Última atualização: {seguranca.senhaAtualizadaEm ? formatarDataRelativa(seguranca.senhaAtualizadaEm) : 'Nunca'}
                 </p>
               </div>
               <div className="aba-seguranca__2fa-acoes">
@@ -184,7 +184,7 @@ export const AbaSeguranca = ({
         </CartaoCabecalho>
         <CartaoCorpo>
           <div className="aba-seguranca__senha-info">
-            <p>Última alteração: <strong>{formatarDataRelativa(seguranca.senhaAtualizadaEm)}</strong></p>
+            <p>Última alteração: <strong>{seguranca.senhaAtualizadaEm ? formatarDataRelativa(seguranca.senhaAtualizadaEm) : 'Nunca'}</strong></p>
           </div>
           <Botao
             variante="primario"
@@ -273,7 +273,7 @@ export const AbaSeguranca = ({
             <p className="aba-seguranca__vazio">Nenhum dispositivo confiável cadastrado.</p>
           ) : (
             <div className="aba-seguranca__dispositivos-lista">
-              {seguranca.dispositivosConfiaveis.map((dispositivo) => (
+              {seguranca.dispositivosConfiaveis.map((dispositivo: { id: string; nome: string; tipo: string; criadoEm: string; ultimoAcesso: string }) => (
                 <div
                   key={dispositivo.id}
                   className="aba-seguranca__dispositivo-item"
@@ -318,7 +318,7 @@ export const AbaSeguranca = ({
             <CheckboxToggle
               rotulo="Alertas de login"
               descricao="Receber notificação quando houver novo login na conta"
-              verificado={seguranca.alertasLogin}
+              _verificado={seguranca.alertasLogin}
               aoAlterar={(v) => handleChange('alertasLogin', v)}
               desabilitado={carregando}
               data-testid="switch-alertas-login"
@@ -326,7 +326,7 @@ export const AbaSeguranca = ({
             <CheckboxToggle
               rotulo="Alertas de novos dispositivos"
               descricao="Notificar quando um novo dispositivo acessar a conta"
-              verificado={seguranca.alertasNovosDispositivos}
+              _verificado={seguranca.alertasNovosDispositivos}
               aoAlterar={(v) => handleChange('alertasNovosDispositivos', v)}
               desabilitado={carregando}
               data-testid="switch-alertas-novos-dispositivos"

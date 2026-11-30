@@ -5,11 +5,11 @@
 
 import { handleApiError } from '../rules';
 import type {
-  ConfiguracoesConta,
-  ConfiguracoesAparencia,
-  ConfiguracoesNotificacoes,
-  ConfiguracoesPrivacidade,
-  ConfiguracoesSeguranca,
+  ConfiguracaoConta,
+  ConfiguracaoAparencia,
+  ConfiguracaoNotificacoes,
+  ConfiguracaoPrivacidade,
+  ConfiguracaoSeguranca,
 } from '../types';
 import type { ConfiguracoesResult } from '../types';
 
@@ -19,27 +19,27 @@ import type { ConfiguracoesResult } from '../types';
 
 export interface IConfiguracoesService {
   // Conta
-  buscarConta(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesConta>>;
-  atualizarConta(dados: Partial<ConfiguracoesConta>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesConta>>;
+  buscarConta(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoConta>>;
+  atualizarConta(dados: Partial<ConfiguracaoConta>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoConta>>;
   alterarSenha(senhaAtual: string, novaSenha: string, signal?: AbortSignal): Promise<ConfiguracoesResult<void>>;
   excluirConta(senha: string, confirmacao: string, signal?: AbortSignal): Promise<ConfiguracoesResult<void>>;
   exportarDados(signal?: AbortSignal): Promise<ConfiguracoesResult<Blob>>;
 
   // Aparência
-  buscarAparencia(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesAparencia>>;
-  atualizarAparencia(dados: Partial<ConfiguracoesAparencia>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesAparencia>>;
+  buscarAparencia(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoAparencia>>;
+  atualizarAparencia(dados: Partial<ConfiguracaoAparencia>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoAparencia>>;
 
   // Notificações
-  buscarNotificacoes(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesNotificacoes>>;
-  atualizarNotificacoes(dados: Partial<ConfiguracoesNotificacoes>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesNotificacoes>>;
+  buscarNotificacoes(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoNotificacoes>>;
+  atualizarNotificacoes(dados: Partial<ConfiguracaoNotificacoes>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoNotificacoes>>;
 
   // Privacidade
-  buscarPrivacidade(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesPrivacidade>>;
-  atualizarPrivacidade(dados: Partial<ConfiguracoesPrivacidade>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesPrivacidade>>;
+  buscarPrivacidade(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoPrivacidade>>;
+  atualizarPrivacidade(dados: Partial<ConfiguracaoPrivacidade>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoPrivacidade>>;
 
   // Segurança
-  buscarSeguranca(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesSeguranca>>;
-  atualizarSeguranca(dados: Partial<ConfiguracoesSeguranca>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracoesSeguranca>>;
+  buscarSeguranca(signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoSeguranca>>;
+  atualizarSeguranca(dados: Partial<ConfiguracaoSeguranca>, signal?: AbortSignal): Promise<ConfiguracoesResult<ConfiguracaoSeguranca>>;
   ativarDoisFatores(metodo: 'app' | 'sms' | 'email', codigo: string, signal?: AbortSignal): Promise<ConfiguracoesResult<{ secret?: string; qrCode?: string }>>;
   desativarDoisFatores(senha: string, signal?: AbortSignal): Promise<ConfiguracoesResult<void>>;
   revogarSessao(sessaoId: string, signal?: AbortSignal): Promise<ConfiguracoesResult<void>>;
@@ -121,11 +121,11 @@ export class ConfiguracoesService implements IConfiguracoesService {
 
   // Conta
   async buscarConta(signal?: AbortSignal) {
-    return this.request<ConfiguracoesConta>(ENDPOINTS.conta, { signal });
+    return this.request<ConfiguracaoConta>(ENDPOINTS.conta, { signal });
   }
 
-  async atualizarConta(dados: Partial<ConfiguracoesConta>, signal?: AbortSignal) {
-    return this.request<ConfiguracoesConta>(ENDPOINTS.conta, {
+  async atualizarConta(dados: Partial<ConfiguracaoConta>, signal?: AbortSignal) {
+    return this.request<ConfiguracaoConta>(ENDPOINTS.conta, {
       method: 'PATCH',
       body: JSON.stringify(dados),
       signal,
@@ -154,11 +154,11 @@ export class ConfiguracoesService implements IConfiguracoesService {
 
   // Aparência
   async buscarAparencia(signal?: AbortSignal) {
-    return this.request<ConfiguracoesAparencia>(ENDPOINTS.aparencia, { signal });
+    return this.request<ConfiguracaoAparencia>(ENDPOINTS.aparencia, { signal });
   }
 
-  async atualizarAparencia(dados: Partial<ConfiguracoesAparencia>, signal?: AbortSignal) {
-    return this.request<ConfiguracoesAparencia>(ENDPOINTS.aparencia, {
+  async atualizarAparencia(dados: Partial<ConfiguracaoAparencia>, signal?: AbortSignal) {
+    return this.request<ConfiguracaoAparencia>(ENDPOINTS.aparencia, {
       method: 'PATCH',
       body: JSON.stringify(dados),
       signal,
@@ -167,11 +167,11 @@ export class ConfiguracoesService implements IConfiguracoesService {
 
   // Notificações
   async buscarNotificacoes(signal?: AbortSignal) {
-    return this.request<ConfiguracoesNotificacoes>(ENDPOINTS.notificacoes, { signal });
+    return this.request<ConfiguracaoNotificacoes>(ENDPOINTS.notificacoes, { signal });
   }
 
-  async atualizarNotificacoes(dados: Partial<ConfiguracoesNotificacoes>, signal?: AbortSignal) {
-    return this.request<ConfiguracoesNotificacoes>(ENDPOINTS.notificacoes, {
+  async atualizarNotificacoes(dados: Partial<ConfiguracaoNotificacoes>, signal?: AbortSignal) {
+    return this.request<ConfiguracaoNotificacoes>(ENDPOINTS.notificacoes, {
       method: 'PATCH',
       body: JSON.stringify(dados),
       signal,
@@ -180,11 +180,11 @@ export class ConfiguracoesService implements IConfiguracoesService {
 
   // Privacidade
   async buscarPrivacidade(signal?: AbortSignal) {
-    return this.request<ConfiguracoesPrivacidade>(ENDPOINTS.privacidade, { signal });
+    return this.request<ConfiguracaoPrivacidade>(ENDPOINTS.privacidade, { signal });
   }
 
-  async atualizarPrivacidade(dados: Partial<ConfiguracoesPrivacidade>, signal?: AbortSignal) {
-    return this.request<ConfiguracoesPrivacidade>(ENDPOINTS.privacidade, {
+  async atualizarPrivacidade(dados: Partial<ConfiguracaoPrivacidade>, signal?: AbortSignal) {
+    return this.request<ConfiguracaoPrivacidade>(ENDPOINTS.privacidade, {
       method: 'PATCH',
       body: JSON.stringify(dados),
       signal,
@@ -193,11 +193,11 @@ export class ConfiguracoesService implements IConfiguracoesService {
 
   // Segurança
   async buscarSeguranca(signal?: AbortSignal) {
-    return this.request<ConfiguracoesSeguranca>(ENDPOINTS.seguranca, { signal });
+    return this.request<ConfiguracaoSeguranca>(ENDPOINTS.seguranca, { signal });
   }
 
-  async atualizarSeguranca(dados: Partial<ConfiguracoesSeguranca>, signal?: AbortSignal) {
-    return this.request<ConfiguracoesSeguranca>(ENDPOINTS.seguranca, {
+  async atualizarSeguranca(dados: Partial<ConfiguracaoSeguranca>, signal?: AbortSignal) {
+    return this.request<ConfiguracaoSeguranca>(ENDPOINTS.seguranca, {
       method: 'PATCH',
       body: JSON.stringify(dados),
       signal,
@@ -269,19 +269,19 @@ export function createConfiguracoesService(baseUrl?: string, getToken?: () => st
 // Mock para testes
 export const createMockConfiguracoesService = (): IConfiguracoesService => {
   return {
-    async buscarConta() { return { sucesso: true, dados: {} as ConfiguracoesConta }; },
-    async atualizarConta() { return { sucesso: true, dados: {} as ConfiguracoesConta }; },
+    async buscarConta() { return { sucesso: true, dados: {} as ConfiguracaoConta }; },
+    async atualizarConta() { return { sucesso: true, dados: {} as ConfiguracaoConta }; },
     async alterarSenha() { return { sucesso: true, dados: undefined }; },
     async excluirConta() { return { sucesso: true, dados: undefined }; },
     async exportarDados() { return { sucesso: true, dados: new Blob() }; },
-    async buscarAparencia() { return { sucesso: true, dados: {} as ConfiguracoesAparencia }; },
-    async atualizarAparencia() { return { sucesso: true, dados: {} as ConfiguracoesAparencia }; },
-    async buscarNotificacoes() { return { sucesso: true, dados: {} as ConfiguracoesNotificacoes }; },
-    async atualizarNotificacoes() { return { sucesso: true, dados: {} as ConfiguracoesNotificacoes }; },
-    async buscarPrivacidade() { return { sucesso: true, dados: {} as ConfiguracoesPrivacidade }; },
-    async atualizarPrivacidade() { return { sucesso: true, dados: {} as ConfiguracoesPrivacidade }; },
-    async buscarSeguranca() { return { sucesso: true, dados: {} as ConfiguracoesSeguranca }; },
-    async atualizarSeguranca() { return { sucesso: true, dados: {} as ConfiguracoesSeguranca }; },
+    async buscarAparencia() { return { sucesso: true, dados: {} as ConfiguracaoAparencia }; },
+    async atualizarAparencia() { return { sucesso: true, dados: {} as ConfiguracaoAparencia }; },
+    async buscarNotificacoes() { return { sucesso: true, dados: {} as ConfiguracaoNotificacoes }; },
+    async atualizarNotificacoes() { return { sucesso: true, dados: {} as ConfiguracaoNotificacoes }; },
+    async buscarPrivacidade() { return { sucesso: true, dados: {} as ConfiguracaoPrivacidade }; },
+    async atualizarPrivacidade() { return { sucesso: true, dados: {} as ConfiguracaoPrivacidade }; },
+    async buscarSeguranca() { return { sucesso: true, dados: {} as ConfiguracaoSeguranca }; },
+    async atualizarSeguranca() { return { sucesso: true, dados: {} as ConfiguracaoSeguranca }; },
     async ativarDoisFatores() { return { sucesso: true, dados: { secret: '', qrCode: '' } }; },
     async desativarDoisFatores() { return { sucesso: true, dados: undefined }; },
     async revogarSessao() { return { sucesso: true, dados: undefined }; },

@@ -4,10 +4,10 @@
  * Usa ServiceProvider (DIP) para injeção de dependência.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAgendamentosService, useEstabelecimentosService } from '@/contexto/ServiceHooks';
 import { useAuth } from './useAuth';
-import type { Agendamento, StatusPagamento, StatusAgendamento } from '@/tipos';
+import type { Agendamento, StatusAgendamento } from '@/tipos';
 
 export interface EstadoAgendamentos {
   agendamentos: Agendamento[];
@@ -57,7 +57,7 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
     setPagina(1);
 
     try {
-      const resposta = await agendamentosService.listarCliente(usuario.email);
+      const resposta = await agendamentosService.listarAgendamentosCliente(usuario.email);
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -95,7 +95,7 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
     setCarregando(true);
 
     try {
-      const resposta = await agendamentosService.listarCliente(usuario.email);
+      const resposta = await agendamentosService.listarAgendamentosCliente(usuario.email);
 
       if (resposta.sucesso && resposta.dados) {
         const todos = resposta.dados;
@@ -129,18 +129,18 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
 
     try {
       // Busca detalhes dos serviços para calcular valor total
-      const estResposta = await estabelecimentosService.obter(dados.estabelecimentoId);
+      const estResposta = await estabelecimentosService.buscarEstabelecimentoPorId(dados.estabelecimentoId);
       if (!estResposta.sucesso || !estResposta.dados) {
         return { sucesso: false, erro: 'Estabelecimento não encontrado' };
       }
       const estabelecimento = estResposta.dados;
 
       const servicos = estabelecimento.servicos.filter((s) => dados.servicosIds.includes(s.id));
-      const valorTotal = servicos.reduce((acc, s) => acc + s.preco, 0);
-      const duracaoMinutos = servicos.reduce((acc, s) => acc + s.duracaoMinutos, 0);
+      const valorTotal = servicos.reduce((acc: number, s) => acc + s.preco, 0);
+      const duracaoMinutos = servicos.reduce((acc: number, s) => acc + s.duracaoMinutos, 0);
       const servicosNomes = servicos.map((s) => s.nome).join(' + ');
 
-      const resposta = await agendamentosService.criar({
+      const resposta = await agendamentosService.criarAgendamento({
         estabelecimentoId: dados.estabelecimentoId,
         usuarioId: usuario.email,
         dia: dados.dia,
@@ -170,7 +170,7 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
     setErro(null);
 
     try {
-      const resposta = await agendamentosService.reagendar(id, novoDia, novoHorario);
+      const resposta = await agendamentosService.reagendarAgendamento(id, novoDia, novoHorario);
 
       if (resposta.sucesso && resposta.dados) {
         setAgendamentos((prev) =>
@@ -189,7 +189,7 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
     setErro(null);
 
     try {
-      const resposta = await agendamentosService.cancelar(id);
+      const resposta = await agendamentosService.cancelarAgendamento(id);
 
       if (resposta.sucesso) {
         setAgendamentos((prev) => prev.filter((a) => a.id !== id));
@@ -225,7 +225,7 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
     setErro(null);
 
     try {
-      const resposta = await agendamentosService.avaliar(id, nota, comentario || '');
+      const resposta = await agendamentosService.avaliarAgendamento(id, nota, comentario || '');
 
       if (resposta.sucesso) {
         setAgendamentos((prev) =>
@@ -244,13 +244,13 @@ export const useAgendamentos = (): EstadoAgendamentos & AcoesAgendamentos => {
 
   // Computados
   const agora = new Date();
-  const proximos = agendamentos
+  const proximos = useMemo(() => agendamentos
     .filter((a) => new Date(`${a.dia}T${a.horario}`) >= agora && !['cancelado', 'concluido'].includes(a.status))
-    .sort((a, b) => new Date(`${a.dia}T${a.horario}`).getTime() - new Date(`${b.dia}T${b.horario}`).getTime());
+    .sort((a, b) => new Date(`${a.dia}T${a.horario}`).getTime() - new Date(`${b.dia}T${b.horario}`).getTime()), [agendamentos]);
 
-  const passados = agendamentos
+  const passados = useMemo(() => agendamentos
     .filter((a) => new Date(`${a.dia}T${a.horario}`) < agora || ['cancelado', 'concluido'].includes(a.status))
-    .sort((a, b) => new Date(`${b.dia}T${b.horario}`).getTime() - new Date(`${a.dia}T${a.horario}`).getTime());
+    .sort((a, b) => new Date(`${b.dia}T${b.horario}`).getTime() - new Date(`${a.dia}T${a.horario}`).getTime()), [agendamentos]);
 
   return {
     agendamentos,
@@ -279,7 +279,7 @@ export const useAgendamentosBarbeiro = (estabelecimentoId?: string) => {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [filtros, setFiltros] = useState<{
-    status?: StatusPagamento;
+    status?: string;
     dataInicio?: string;
     dataFim?: string;
   }>({});
@@ -291,7 +291,7 @@ export const useAgendamentosBarbeiro = (estabelecimentoId?: string) => {
     setErro(null);
 
     try {
-      const resposta = await agendamentosService.listarEstabelecimento(estabelecimentoId);
+      const resposta = await agendamentosService.listarAgendamentosEstabelecimento(estabelecimentoId);
 
       if (resposta.sucesso && resposta.dados) {
         let filtrados = resposta.dados;
@@ -323,7 +323,7 @@ export const useAgendamentosBarbeiro = (estabelecimentoId?: string) => {
     }
   }, [usuario, recarregar, filtros, estabelecimentoId]);
 
-  const atualizarStatus = useCallback(async (id: string, status: StatusPagamento) => {
+  const atualizarStatus = useCallback(async (id: string, status: StatusAgendamento) => {
     setErro(null);
 
     try {
@@ -334,7 +334,7 @@ export const useAgendamentosBarbeiro = (estabelecimentoId?: string) => {
 
       if (resposta.sucesso) {
         setAgendamentos((prev) =>
-          prev.map((a) => (a.id === id ? { ...a, statusPagamento: status } : a))
+          prev.map((a) => (a.id === id ? { ...a, status } : a))
         );
         return { sucesso: true };
       }
@@ -352,7 +352,7 @@ export const useAgendamentosBarbeiro = (estabelecimentoId?: string) => {
       const agendamento = agendamentos.find((a) => a.id === id);
       if (!agendamento) return { sucesso: false, erro: 'Agendamento não encontrado' };
 
-      const resposta = await agendamentosService.cancelar(id);
+      const resposta = await agendamentosService.cancelarAgendamento(id);
 
       if (resposta.sucesso) {
         setAgendamentos((prev) =>

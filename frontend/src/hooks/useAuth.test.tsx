@@ -6,7 +6,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { ServicesContext } from '@/contexto/ServicesContext';
+import { ServicosContext } from '@/contexto/ServiceProvider';
 import type { IAuthService } from '@/features/auth/services/IAuthService';
 import type { IEstabelecimentosService } from '@/features/estabelecimentos/services/IEstabelecimentosService';
 import type { IAgendamentosService } from '@/features/agendamentos/services/IAgendamentosService';
@@ -18,15 +18,13 @@ import type { IAdminService } from '@/features/admin/services/IAdminService';
 import type { IMensagensService } from '@/features/mensagens/services/IMensagensService';
 
 interface Services {
-  auth: IAuthService;
+  autenticacao: IAuthService;
   estabelecimentos: IEstabelecimentosService;
   agendamentos: IAgendamentosService;
   feed: IFeedService;
   notificacoes: INotificacoesService;
-  perfil: IPerfilService;
   barbeiro: IBarbeiroService;
   admin: IAdminService;
-  mensagens: IMensagensService;
 }
 
 // Mock do atrasar para resolver imediatamente
@@ -91,21 +89,19 @@ const createMockAuthService = () => ({
 // Provider de teste que usa mock services
 const TestServiceProvider = ({ children, authService }: { children: ReactNode; authService: IAuthService }) => {
   const mockServices: Services = {
-    auth: authService,
+    autenticacao: authService,
     estabelecimentos: {} as IEstabelecimentosService,
     agendamentos: {} as IAgendamentosService,
     feed: {} as IFeedService,
     notificacoes: {} as INotificacoesService,
-    perfil: {} as IPerfilService,
     barbeiro: {} as IBarbeiroService,
     admin: {} as IAdminService,
-    mensagens: {} as IMensagensService,
   };
 
   return (
-    <ServicesContext.Provider value={mockServices}>
+    <ServicosContext.Provider value={mockServices}>
       {children}
-    </ServicesContext.Provider>
+    </ServicosContext.Provider>
   );
 };
 
@@ -153,7 +149,7 @@ describe('useAuth', () => {
 
       await waitFor(() => expect(result.current.carregando).toBe(false), { timeout: 2000 });
 
-      expect(mockAuthService.validarToken).toHaveBeenCalledWith('mock-token-123');
+      expect(mockAuthService.validarToken).toHaveBeenCalledWith();
       expect(result.current.usuario).toMatchObject({
         papel: 'cliente',
         email: 'cliente@demo.com',
@@ -173,7 +169,7 @@ describe('useAuth', () => {
       await waitFor(() => expect(result.current.carregando).toBe(false), { timeout: 2000 });
 
       expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-usuario');
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-token');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('cr_token');
       expect(result.current.usuario).toBeNull();
     });
 
@@ -187,7 +183,7 @@ describe('useAuth', () => {
       await waitFor(() => expect(result.current.carregando).toBe(false), { timeout: 2000 });
 
       expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-usuario');
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-token');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('cr_token');
     });
   });
 
@@ -212,7 +208,7 @@ describe('useAuth', () => {
         nome: 'João Cliente',
       });
       expect(localStorageMock.setItem).toHaveBeenCalledWith('corte-rapido-usuario', expect.any(String));
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('corte-rapido-token', expect.any(String));
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('cr_token', expect.any(String));
     });
 
     it('deve retornar erro para credenciais inválidas', async () => {
@@ -276,7 +272,7 @@ describe('useAuth', () => {
       expect(cadastroResult.sucesso).toBe(true);
       expect(result.current.autenticado).toBe(true);
       expect(localStorageMock.setItem).toHaveBeenCalledWith('corte-rapido-usuario', expect.any(String));
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('corte-rapido-token', expect.any(String));
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('cr_token', expect.any(String));
     });
 
     it('deve retornar erro se e-mail já cadastrado', async () => {
@@ -403,6 +399,9 @@ describe('useAuth', () => {
       expect(result.current.usuario).toBeNull();
       expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-usuario');
       expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-token');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-config');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-feed-cache');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('corte-rapido-estab-cache');
     });
   });
 

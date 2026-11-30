@@ -13,17 +13,17 @@ import {
   ErrorState,
   Divisor,
   Modal,
-  Icone,
+  IconeSvg,
 } from '@/componentes';
-import type { ConfiguracoesConta, ConfiguracoesSeguranca } from '../types';
+import type { ConfiguracaoConta, ConfiguracaoSeguranca } from '../types';
 import { validarSenha, validarExclusaoConta, validarConfiguracoesConta } from '../rules';
 import './AbaConta.css';
 
 interface AbaContaProps {
-  conta: ConfiguracoesConta | null;
-  seguranca: ConfiguracoesSeguranca | null;
+  conta: ConfiguracaoConta | null;
+  seguranca: ConfiguracaoSeguranca | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesConta>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoConta>) => Promise<void>;
   aoAlterarSenha: (senhaAtual: string, novaSenha: string) => Promise<void>;
   aoAtivar2FA: (metodo: 'app' | 'sms' | 'email', codigo: string) => Promise<{ secret?: string; qrCode?: string } | void>;
   aoDesativar2FA: (senha: string) => Promise<void>;
@@ -42,7 +42,7 @@ export const AbaConta = ({
   aoExcluirConta,
   aoExportarDados,
 }: AbaContaProps) => {
-  const [dados, setDados] = useState<Partial<ConfiguracoesConta>>({});
+  const [dados, setDados] = useState<Partial<ConfiguracaoConta>>({});
   const [erros, setErros] = useState<Record<string, string | null>>({});
   const [erroGeral, setErroGeral] = useState<string | null>(null);
 
@@ -65,10 +65,10 @@ export const AbaConta = ({
   const [senhaExcluir, setSenhaExcluir] = useState('');
   const [erroExcluir, setErroExcluir] = useState<string | null>(null);
 
-  const handleChange = useCallback((campo: keyof ConfiguracoesConta, valor: string) => {
-    setDados((prev) => ({ ...prev, [campo]: valor }));
+  const handleChange = useCallback((campo: keyof ConfiguracaoConta, valor: string) => {
+    setDados((prev: Partial<ConfiguracaoConta>) => ({ ...prev, [campo]: valor }));
     const erro = validarCampoIndividual(campo, valor);
-    setErros((prev) => ({ ...prev, [campo]: erro }));
+    setErros((prev: Record<string, string | null>) => ({ ...prev, [campo]: erro }));
   }, []);
 
   const validarCampoIndividual = (campo: string, valor: string): string | null => {
@@ -210,7 +210,7 @@ export const AbaConta = ({
               <h4>Senha</h4>
               <p>Alterar sua senha de acesso</p>
             </div>
-            <Botao aoClicar={() => setMostrarModalSenha(true)} variante="secundario" iconeEsquerda={<Icone nome="cadeado" />} desabilitado={carregando} data-testid="btn-alterar-senha">Alterar senha</Botao>
+            <Botao aoClicar={() => setMostrarModalSenha(true)} variante="secundario" iconeEsquerda={<IconeSvg nome="cadeado" />} desabilitado={carregando} data-testid="btn-alterar-senha">Alterar senha</Botao>
           </div>
 
           <Divisor />
@@ -221,9 +221,9 @@ export const AbaConta = ({
               <p>{seguranca?.doisFatoresAtivo ? 'Ativo - Adiciona uma camada extra de segurança' : 'Inativo - Ative para maior proteção'}</p>
             </div>
             {seguranca?.doisFatoresAtivo ? (
-              <Botao aoClicar={() => { setMostrarModal2FA('desativar'); setErro2FA(null); setSenhaDesativar2FA(''); }} variante="perigo" iconeEsquerda={<Icone nome="cadeado" />} desabilitado={carregando} data-testid="btn-desativar-2fa">Desativar 2FA</Botao>
+              <Botao aoClicar={() => { setMostrarModal2FA('desativar'); setErro2FA(null); setSenhaDesativar2FA(''); }} variante="perigo" iconeEsquerda={<IconeSvg nome="cadeado" />} desabilitado={carregando} data-testid="btn-desativar-2fa">Desativar 2FA</Botao>
             ) : (
-              <Botao aoClicar={() => { setMostrarModal2FA('ativar'); setErro2FA(null); setCodigo2FA(''); setQrCode2FA(null); setSecret2FA(null); }} variante="primario" iconeEsquerda={<Icone nome="cadeado" />} desabilitado={carregando} data-testid="btn-ativar-2fa">Ativar 2FA</Botao>
+              <Botao aoClicar={() => { setMostrarModal2FA('ativar'); setErro2FA(null); setCodigo2FA(''); setQrCode2FA(null); setSecret2FA(null); }} variante="primario" iconeEsquerda={<IconeSvg nome="cadeado" />} desabilitado={carregando} data-testid="btn-ativar-2fa">Ativar 2FA</Botao>
             )}
           </div>
         </CartaoCorpo>
@@ -243,7 +243,7 @@ export const AbaConta = ({
               <h4>Exportar dados</h4>
               <p>Baixe uma cópia de todos os seus dados em formato JSON</p>
             </div>
-            <Botao aoClicar={handleExportar} variante="secundario" iconeEsquerda={<Icone nome="salvar" />} desabilitado={carregando} data-testid="btn-exportar">Exportar dados</Botao>
+            <Botao aoClicar={handleExportar} variante="secundario" iconeEsquerda={<IconeSvg nome="salvar" />} desabilitado={carregando} data-testid="btn-exportar">Exportar dados</Botao>
           </div>
 
           <Divisor />
@@ -253,7 +253,7 @@ export const AbaConta = ({
               <h4>Excluir conta</h4>
               <p>Exclusão permanente e irreversível de todos os seus dados</p>
             </div>
-            <Botao aoClicar={() => { setMostrarModalExcluir(true); setErroExcluir(null); setConfirmacaoExcluir(''); setSenhaExcluir(''); }} variante="perigo" iconeEsquerda={<Icone nome="lixeira" />} desabilitado={carregando} data-testid="btn-excluir-conta">Excluir minha conta</Botao>
+            <Botao aoClicar={() => { setMostrarModalExcluir(true); setErroExcluir(null); setConfirmacaoExcluir(''); setSenhaExcluir(''); }} variante="perigo" iconeEsquerda={<IconeSvg nome="lixeira" />} desabilitado={carregando} data-testid="btn-excluir-conta">Excluir minha conta</Botao>
           </div>
         </CartaoCorpo>
       </Cartao>
@@ -320,7 +320,7 @@ export const AbaConta = ({
       {/* Modal Excluir Conta */}
       <Modal aberto={mostrarModalExcluir} aoFechar={() => { setMostrarModalExcluir(false); setConfirmacaoExcluir(''); setSenhaExcluir(''); setErroExcluir(null); }} titulo="Excluir minha conta" tamanho="medio" className="aba-conta__modal aba-conta__modal--perigo" data-testid="modal-excluir">
         <div className="aba-conta__excluir-aviso">
-          <Icone nome="alerta" tamanho={32} className="aba-conta__excluir-icone" />
+          <IconeSvg nome="alerta" tamanho={32} className="aba-conta__excluir-icone" />
           <h3>Esta ação é irreversível</h3>
           <p>Todos os seus dados, agendamentos, histórico e configurações serão permanentemente excluídos.</p>
         </div>

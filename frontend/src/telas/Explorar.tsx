@@ -17,8 +17,7 @@ import {
   Select,
   Modal,
   BotaoSecundario,
-  Mapa,
-  Icone,
+  IconeSvg,
 } from '@/componentes';
 import { NICHOS } from '@/constantes';
 import './Explorar.css';
@@ -32,7 +31,7 @@ const Explorar = () => {
   const [apenasAbertos, setApenasAbertos] = useState(false);
   const [avaliacaoMinima, setAvaliacaoMinima] = useState(0);
   const [precoMaximo, setPrecoMaximo] = useState(500);
-  const [visualizacao, setVisualizacao] = useState<'grid' | 'lista' | 'mapa'>('grid');
+  const [visualizacao, setVisualizacao] = useState<'grid' | 'lista'>('grid');
 
   const { nichos } = useNichos();
   const { cidades: cidadesHook } = useCidades();
@@ -135,24 +134,14 @@ const Explorar = () => {
 
         <div className="explorar__acoes">
           <BotaoIcone
-            icone={
-              visualizacao === 'grid' ? <Icone nome="lista" tamanho={20} /> :
-              visualizacao === 'lista' ? <Icone nome="mapa" tamanho={20} /> :
-              <Icone nome="grade" tamanho={20} />
-            }
+            icone={visualizacao === 'grid' ? <IconeSvg nome="lista" /> : <IconeSvg nome="grade" />}
             variante="fantasma"
-            aoClicar={() => setVisualizacao((v) =>
-              v === 'grid' ? 'lista' : v === 'lista' ? 'mapa' : 'grid'
-            )}
-            ariaLabel={
-              visualizacao === 'grid' ? 'Visualizar como lista' :
-              visualizacao === 'lista' ? 'Visualizar no mapa' :
-              'Visualizar como grade'
-            }
+            aoClicar={() => setVisualizacao((v) => v === 'grid' ? 'lista' : 'grid')}
+            ariaLabel={visualizacao === 'grid' ? 'Visualizar como lista' : 'Visualizar como grade'}
             data-testid="explorar-toggle-visualizacao"
           />
           <BotaoIcone
-            icone={temFiltrosAtivos ? <Icone nome="filtroAtivo" tamanho={20} /> : <Icone nome="filtro" tamanho={20} />}
+            icone={temFiltrosAtivos ? <IconeSvg nome="filtroAtivo" /> : <IconeSvg nome="filtro" />}
             variante="fantasma"
             aoClicar={() => setFiltrosAbertos(true)}
             ariaLabel="Filtros"
@@ -233,7 +222,7 @@ const Explorar = () => {
                   onClick={() => setAvaliacaoMinima(n)}
                   aria-label={`${n} estrela${n > 1 ? 's' : ''} ou mais`}
                 >
-                  <Icone nome="estrela" tamanho={16} />
+                  <IconeSvg nome="estrela" />
                 </button>
               ))}
             </div>
@@ -284,7 +273,7 @@ const Explorar = () => {
                   </Link>
                 ))}
               </div>
-            ) : visualizacao === 'lista' ? (
+            ) : (
               <div className="explorar__lista" role="list" aria-label="Estabelecimentos">
                 {estabelecimentos.map((estabelecimento) => (
                   <Link
@@ -300,15 +289,9 @@ const Explorar = () => {
                   </Link>
                 ))}
               </div>
-            ) : (
-              <Mapa
-                estabelecimentos={estabelecimentos}
-                aoSelecionar={() => {}}
-                data-testid="explorar-mapa"
-              />
             )}
 
-            {visualizacao !== 'mapa' && temMais && (
+            {temMais && (
               <div className="explorar__carregar-mais">
                 <BotaoSecundario aoClicar={carregarMais} desabilitado={carregando}>
                   {carregando ? 'Carregando...' : 'Carregar mais'}
@@ -318,7 +301,7 @@ const Explorar = () => {
           </>
         ) : (
           <div className="explorar__vazio" data-testid="explorar-vazio">
-            <div className="explorar__vazio-icone"><Icone nome="busca" tamanho={48} /></div>
+            <div className="explorar__vazio-icone"><IconeSvg nome="busca" /></div>
             <h2 className="explorar__vazio-titulo">Nenhum estabelecimento encontrado</h2>
             <p className="explorar__vazio-texto">
               {temFiltrosAtivos
@@ -333,7 +316,7 @@ const Explorar = () => {
 
         {erro && (
           <div className="explorar__erro" role="alert">
-            <span><Icone nome="alerta" tamanho={20} /></span>
+            <span><IconeSvg nome="alerta" /></span>
             <p>{erro}</p>
             <BotaoSecundario aoClicar={recarregar}>Tentar novamente</BotaoSecundario>
           </div>

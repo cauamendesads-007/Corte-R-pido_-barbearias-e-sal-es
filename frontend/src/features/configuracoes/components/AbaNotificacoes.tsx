@@ -11,13 +11,13 @@ import {
   Divisor,
   CampoTexto,
 } from '@/componentes';
-import type { ConfiguracoesNotificacoes } from '../types';
+import type { ConfiguracaoNotificacoes } from '../types';
 import './AbaNotificacoes.css';
 
 interface AbaNotificacoesProps {
-  notificacoes: ConfiguracoesNotificacoes | null;
+  notificacoes: ConfiguracaoNotificacoes | null;
   carregando: boolean;
-  aoAtualizar: (dados: Partial<ConfiguracoesNotificacoes>) => Promise<void>;
+  aoAtualizar: (dados: Partial<ConfiguracaoNotificacoes>) => Promise<void>;
 }
 
 export const AbaNotificacoes = ({
@@ -25,7 +25,7 @@ export const AbaNotificacoes = ({
   carregando,
   aoAtualizar,
 }: AbaNotificacoesProps) => {
-  const handleChange = useCallback(<K extends keyof ConfiguracoesNotificacoes>(campo: K, valor: ConfiguracoesNotificacoes[K]) => {
+  const handleChange = useCallback(<K extends keyof ConfiguracaoNotificacoes>(campo: K, valor: ConfiguracaoNotificacoes[K]) => {
     aoAtualizar({ [campo]: valor });
   }, [aoAtualizar]);
 
@@ -36,7 +36,7 @@ export const AbaNotificacoes = ({
     if (carregando) return true;
     const masterKeys = ['pushAtivo', 'emailAtivo', 'smsAtivo'];
     if (masterKeys.includes(chave)) return false;
-    const masterKey = chave.replace('Ativo', '').toLowerCase() as keyof ConfiguracoesNotificacoes;
+    const masterKey = chave.replace('Ativo', '').toLowerCase() as keyof ConfiguracaoNotificacoes;
     return !notificacoes[masterKey];
   };
 
@@ -98,8 +98,8 @@ export const AbaNotificacoes = ({
                 key={item.chave}
                 rotulo={item.rotulo}
                 descricao={item.descricao}
-                verificado={notificacoes[item.chave] as boolean}
-                aoAlterar={(v) => handleChange(item.chave, v as ConfiguracoesNotificacoes[typeof item.chave])}
+                _verificado={notificacoes[item.chave] as boolean}
+                aoAlterar={(v) => handleChange(item.chave, v as ConfiguracaoNotificacoes[typeof item.chave])}
                 desabilitado={isSwitchDisabled(item.chave)}
                 data-testid={`switch-${item.chave}`}
               />

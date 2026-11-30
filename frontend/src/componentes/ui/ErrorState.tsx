@@ -4,13 +4,13 @@
  */
 
 import React from 'react';
-import { Icone } from './Icone';
+import { Icone, type NomeIcone } from './Icone';
 import { BotaoPrimario, BotaoSecundario } from './Botao';
 import './ErrorState.css';
 
 export interface ErrorStateProps {
   /** Ícone (chave de ICONES) */
-  icone?: string;
+  icone?: NomeIcone;
   /** Título principal */
   titulo: string;
   /** Mensagem descritiva do erro */
@@ -49,7 +49,7 @@ export const ErrorState = ({
     <div className={`error-state ${className}`} data-testid={testId} role="alert">
       <div className="error-state__container">
         <div className="error-state__icone" aria-hidden="true">
-          <Icone nome={icone as any} tamanho={64} cor="var(--cor-perigo)" />
+          <Icone nome={icone} tamanho={64} cor="var(--cor-perigo)" />
         </div>
         <h2 className="error-state__titulo">{titulo}</h2>
         <p className="error-state__mensagem">{mensagem}</p>
