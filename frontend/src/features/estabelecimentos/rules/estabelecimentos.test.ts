@@ -4,6 +4,12 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import type {
+  Estabelecimento,
+  AvaliacaoEstabelecimento,
+  ServicoInput,
+  HorarioFuncionamento,
+} from '../types';
 import {
   validarCriarEstabelecimento,
   validarAtualizarEstabelecimento,
@@ -19,7 +25,6 @@ import {
   normalizarTelefone,
   validarHorarioFuncionamento,
 } from './index';
-import type { Estabelecimento, AvaliacaoEstabelecimento, ServicoEstabelecimento, HorarioFuncionamento } from '../types';
 
 describe('estabelecimentos rules - boundary tests', () => {
   // ==================== validarCriarEstabelecimento ====================
@@ -188,55 +193,52 @@ describe('estabelecimentos rules - boundary tests', () => {
 
   // ==================== validarServico ====================
   describe('validarServico', () => {
-    const servicoValido: Partial<ServicoEstabelecimento> = {
-      estabelecimentoId: '1',
+    const servicoValido: Partial<ServicoInput> = {
       nome: 'Corte',
-      descricao: 'Corte de cabelo',
-      duracaoMinutos: 30,
       preco: 50.00,
-      categoria: 'corte',
-      ativo: true,
+      duracaoMinutos: 30,
+      tag: 'corte',
     };
 
     it('deve retornar sucesso para serviço válido', () => {
       const resultado = validarServico(servicoValido);
-      expect(resultado.sucesso).toBe(true);
+      expect(resultado).toBeNull();
     });
 
     it('deve falhar com nome vazio', () => {
       const resultado = validarServico({ ...servicoValido, nome: '' });
-      expect(resultado.sucesso).toBe(false);
+      expect(resultado).not.toBeNull();
     });
 
     it('deve falhar com duracaoMinutos < 15', () => {
       const resultado = validarServico({ ...servicoValido, duracaoMinutos: 10 });
-      expect(resultado.sucesso).toBe(false);
+      expect(resultado).not.toBeNull();
     });
 
     it('deve falhar com duracaoMinutos > 240', () => {
       const resultado = validarServico({ ...servicoValido, duracaoMinutos: 300 });
-      expect(resultado.sucesso).toBe(false);
+      expect(resultado).not.toBeNull();
     });
 
     it('deve falhar com preco < 0', () => {
       const resultado = validarServico({ ...servicoValido, preco: -10 });
-      expect(resultado.sucesso).toBe(false);
+      expect(resultado).not.toBeNull();
     });
 
     it('deve falhar com preco > 10000', () => {
       const resultado = validarServico({ ...servicoValido, preco: 15000 });
-      expect(resultado.sucesso).toBe(false);
+      expect(resultado).not.toBeNull();
     });
 
-    it('deve falhar com categoria inválida', () => {
-      const resultado = validarServico({ ...servicoValido, categoria: 'invalida' as any });
-      expect(resultado.sucesso).toBe(false);
+    it('deve falhar com tag inválida (vazia)', () => {
+      const resultado = validarServico({ ...servicoValido, tag: '' });
+      expect(resultado).not.toBeNull();
     });
 
-    it('deve aceitar categorias válidas', () => {
-      const categorias = ['corte', 'barba', 'sobrancelha', 'hidratacao', 'coloração', 'outro'];
-      categorias.forEach(cat => {
-        expect(validarServico({ ...servicoValido, categoria: cat as any }).sucesso).toBe(true);
+    it('deve aceitar tags válidas', () => {
+      const tags = ['corte', 'barba', 'sobrancelha', 'hidratacao', 'coloracao', 'outro'];
+      tags.forEach(tag => {
+        expect(validarServico({ ...servicoValido, tag })).toBeNull();
       });
     });
   });
@@ -244,7 +246,7 @@ describe('estabelecimentos rules - boundary tests', () => {
   // ==================== sanitizarEstabelecimento ====================
   describe('sanitizarEstabelecimento', () => {
     it('deve remover campos undefined', () => {
-      const resultado = sanitizarEstabelecimento({ nome: 'Teste', telefone: undefined } as any);
+      const resultado = sanitizarEstabelecimento({ nome: 'Teste', telefone: undefined } as Partial<Estabelecimento>);
       expect(resultado.nome).toBe('Teste');
       expect(resultado.telefone).toBeUndefined();
     });
@@ -289,9 +291,9 @@ describe('estabelecimentos rules - boundary tests', () => {
   // ==================== filtrarEstabelecimentos ====================
   describe('filtrarEstabelecimentos', () => {
     const estabelecimentos: Estabelecimento[] = [
-      { id: '1', nome: 'Alpha', cidade: 'São Paulo', estado: 'SP', ativo: true, avaliacaoMedia: 4.5, distancia: 2 } as any,
-      { id: '2', nome: 'Beta', cidade: 'Rio de Janeiro', estado: 'RJ', ativo: true, avaliacaoMedia: 4.0, distancia: 10 } as any,
-      { id: '3', nome: 'Gamma', cidade: 'São Paulo', estado: 'SP', ativo: false, avaliacaoMedia: 3.5, distancia: 1 } as any,
+      { id: '1', nome: 'Alpha', cidade: 'São Paulo', estado: 'SP', ativo: true, avaliacaoMedia: 4.5, distancia: 2, nicho: 'barbearia', slug: 'alpha', status: 'aprovado', responsavel: '', whatsapp: '', endereco: '', sobre: '', tema: { cor: '', layout: 'classico', titulo: '', subtitulo: '' }, servicos: [], galeria: [], fila: [], tempoMedioAtendimento: 0, horarioFuncionamento: '', permiteAutoEdicao: false, configuracaoPix: { modo: 'opcional', chave: '', percentualSinal: 0 }, avaliacoes: [], seguidores: 0, taxaFidelidade: 0 },
+      { id: '2', nome: 'Beta', cidade: 'Rio de Janeiro', estado: 'RJ', ativo: true, avaliacaoMedia: 4.0, distancia: 10, nicho: 'barbearia', slug: 'beta', status: 'aprovado', responsavel: '', whatsapp: '', endereco: '', sobre: '', tema: { cor: '', layout: 'classico', titulo: '', subtitulo: '' }, servicos: [], galeria: [], fila: [], tempoMedioAtendimento: 0, horarioFuncionamento: '', permiteAutoEdicao: false, configuracaoPix: { modo: 'opcional', chave: '', percentualSinal: 0 }, avaliacoes: [], seguidores: 0, taxaFidelidade: 0 },
+      { id: '3', nome: 'Gamma', cidade: 'São Paulo', estado: 'SP', ativo: false, avaliacaoMedia: 3.5, distancia: 1, nicho: 'barbearia', slug: 'gamma', status: 'aprovado', responsavel: '', whatsapp: '', endereco: '', sobre: '', tema: { cor: '', layout: 'classico', titulo: '', subtitulo: '' }, servicos: [], galeria: [], fila: [], tempoMedioAtendimento: 0, horarioFuncionamento: '', permiteAutoEdicao: false, configuracaoPix: { modo: 'opcional', chave: '', percentualSinal: 0 }, avaliacoes: [], seguidores: 0, taxaFidelidade: 0 },
     ];
 
     it('deve filtrar por cidade', () => {
@@ -327,10 +329,31 @@ describe('estabelecimentos rules - boundary tests', () => {
 
   // ==================== ordenarEstabelecimentos ====================
   describe('ordenarEstabelecimentos', () => {
+    const baseEstabelecimento = {
+      nicho: 'barbearia' as const,
+      slug: 'teste',
+      status: 'aprovado' as const,
+      responsavel: '',
+      whatsapp: '',
+      endereco: '',
+      sobre: '',
+      tema: { cor: '', layout: 'classico' as const, titulo: '', subtitulo: '' },
+      servicos: [],
+      galeria: [],
+      fila: [],
+      tempoMedioAtendimento: 0,
+      horarioFuncionamento: '',
+      permiteAutoEdicao: false,
+      configuracaoPix: { modo: 'opcional' as const, chave: '', percentualSinal: 0 },
+      avaliacoes: [],
+      seguidores: 0,
+      taxaFidelidade: 0,
+    };
+
     const estabelecimentos: Estabelecimento[] = [
-      { id: '1', nome: 'C', avaliacaoMedia: 4.0, distancia: 5 } as any,
-      { id: '2', nome: 'A', avaliacaoMedia: 4.5, distancia: 2 } as any,
-      { id: '3', nome: 'B', avaliacaoMedia: 3.5, distancia: 10 } as any,
+      { id: '1', nome: 'C', avaliacaoMedia: 4.0, distancia: 5, cidade: 'SP', estado: 'SP', ativo: true, ...baseEstabelecimento },
+      { id: '2', nome: 'A', avaliacaoMedia: 4.5, distancia: 2, cidade: 'SP', estado: 'SP', ativo: true, ...baseEstabelecimento },
+      { id: '3', nome: 'B', avaliacaoMedia: 3.5, distancia: 10, cidade: 'SP', estado: 'SP', ativo: true, ...baseEstabelecimento },
     ];
 
     it('deve ordenar por nome asc', () => {
@@ -351,7 +374,7 @@ describe('estabelecimentos rules - boundary tests', () => {
 
   // ==================== paginarEstabelecimentos ====================
   describe('paginarEstabelecimentos', () => {
-    const items = Array.from({ length: 25 }, (_, i) => ({ id: String(i + 1), nome: `Item ${i + 1}` } as any));
+    const items = Array.from({ length: 25 }, (_, i) => ({ id: String(i + 1), nome: `Item ${i + 1}` }));
 
     it('deve retornar primeira página', () => {
       const resultado = paginarEstabelecimentos(items, 1, 10);
@@ -367,10 +390,33 @@ describe('estabelecimentos rules - boundary tests', () => {
 
   // ==================== agruparPorCidade ====================
   describe('agruparPorCidade', () => {
+    const baseEstabelecimento = {
+      nicho: 'barbearia' as const,
+      slug: 'teste',
+      status: 'aprovado' as const,
+      responsavel: '',
+      whatsapp: '',
+      endereco: '',
+      sobre: '',
+      tema: { cor: '', layout: 'classico' as const, titulo: '', subtitulo: '' },
+      servicos: [],
+      galeria: [],
+      fila: [],
+      tempoMedioAtendimento: 0,
+      horarioFuncionamento: '',
+      permiteAutoEdicao: false,
+      configuracaoPix: { modo: 'opcional' as const, chave: '', percentualSinal: 0 },
+      avaliacoes: [],
+      seguidores: 0,
+      taxaFidelidade: 0,
+      ativo: true,
+      avaliacaoMedia: 4.0,
+    };
+
     const estabelecimentos: Estabelecimento[] = [
-      { id: '1', nome: 'A', cidade: 'São Paulo', estado: 'SP' } as any,
-      { id: '2', nome: 'B', cidade: 'São Paulo', estado: 'SP' } as any,
-      { id: '3', nome: 'C', cidade: 'Rio de Janeiro', estado: 'RJ' } as any,
+      { id: '1', nome: 'A', cidade: 'São Paulo', estado: 'SP', ...baseEstabelecimento },
+      { id: '2', nome: 'B', cidade: 'São Paulo', estado: 'SP', ...baseEstabelecimento },
+      { id: '3', nome: 'C', cidade: 'Rio de Janeiro', estado: 'RJ', ...baseEstabelecimento },
     ];
 
     it('deve agrupar por cidade', () => {

@@ -15,6 +15,8 @@ interface ErrorBoundaryProps {
   showDetails?: boolean;
   resetKeys?: unknown[];
   resetOnPropsChange?: boolean;
+  /** Error tracker from observabilidade hook */
+  errorTracker?: ReturnType<typeof useErrorTracker>;
 }
 
 interface ErrorBoundaryState {
@@ -23,9 +25,7 @@ interface ErrorBoundaryState {
   errorInfo: ErrorInfo | null;
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  private errorTracker = useErrorTracker();
-
+class ErrorBoundaryClass extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {
@@ -49,7 +49,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     });
 
     // Reportar para observabilidade
-    this.errorTracker.captureError(error, {
+    this.props.errorTracker?.captureError(error, {
       componentStack: errorInfo.componentStack,
       handled: true,
     });
@@ -190,6 +190,12 @@ const DefaultErrorFallback: React.FC<DefaultErrorFallbackProps> = ({
   );
 };
 
+/** Wrapper funcional que injeta o errorTracker via hook */
+const ErrorBoundaryWithTracker: React.FC<Omit<ErrorBoundaryProps, 'errorTracker'>> = (props) => {
+  const errorTracker = useErrorTracker();
+  return <ErrorBoundaryClass {...props} errorTracker={errorTracker} />;
+};
+
 // Hook para usar ErrorBoundary em componentes funcionais
 export function useErrorBoundary() {
   const [error, setError] = React.useState<Error | null>(null);
@@ -223,11 +229,12 @@ export function withErrorBoundary<P extends object>(
 ): React.FC<P> {
   return function WithErrorBoundary(props: P) {
     return (
-      <ErrorBoundary {...errorBoundaryProps}>
+      <ErrorBoundaryWithTracker {...errorBoundaryProps}>
         <WrappedComponent {...props} />
-      </ErrorBoundary>
+      </ErrorBoundaryWithTracker>
     );
   };
 }
 
+export const ErrorBoundary = ErrorBoundaryWithTracker;
 export default ErrorBoundary;

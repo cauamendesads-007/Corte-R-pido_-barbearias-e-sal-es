@@ -9,7 +9,6 @@ import {
   BotaoPrimario,
   BotaoSecundario,
   Switch,
-  Select,
 } from '@/componentes';
 import { ICONES } from '@/constantes';
 import type { EtapaPreferenciasProps } from '../types';
@@ -24,7 +23,7 @@ const OPCOES_TEMA = [
 export const EtapaPreferencias = ({
   dados,
   aoAlterar,
-  aoAvancar,
+  _aoAvancar,
   aoVoltar,
   aoConcluir,
   carregando = false,

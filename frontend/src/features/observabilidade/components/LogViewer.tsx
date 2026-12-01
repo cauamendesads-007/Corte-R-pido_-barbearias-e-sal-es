@@ -5,7 +5,6 @@
 
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type { LogEntry, LogLevel } from '../types';
-import { LOG_LEVELS } from '../types';
 import './LogViewer.css';
 
 interface LogViewerProps {

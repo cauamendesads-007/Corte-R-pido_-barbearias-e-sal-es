@@ -13,12 +13,9 @@ import type {
 } from '../types';
 
 import {
-  LOG_LEVELS,
   DEFAULT_CONFIG,
   gerarId,
-  gerarTraceId,
   gerarSpanId,
-  sanitizarContexto,
   gerarFingerprintErro,
   nivelLogValido,
   deveLogar,
@@ -152,9 +149,9 @@ export function criarErrorEntry(
 }
 
 export function criarSpan(
-  name: string,
+  _name: string,
   traceId: string,
-  parentSpanId?: string
+  _parentSpanId?: string
 ): { spanId: string; traceId: string } {
   return {
     spanId: gerarSpanId(),

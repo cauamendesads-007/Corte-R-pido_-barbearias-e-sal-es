@@ -73,7 +73,7 @@ async function request<T>(
 // AUTENTICAÇÃO
 // ============================================================================
 
-export async function login(email: string, senha: string): Promise<ResultadoServico<SessaoUsuario>> {
+export async function login(email: string, senha: string, _tipo?: string): Promise<ResultadoServico<SessaoUsuario>> {
   const result = await request<{ usuario: { sub: string; email: string; tipo: string; estabelecimentoId?: string }; token: string }>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, senha }),

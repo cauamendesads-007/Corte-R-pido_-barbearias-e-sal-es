@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import type {
   LogLevel,
   LogEntry,
-  MetricEntry,
   ErrorEntry,
   TraceSpan,
   SessionContext,
@@ -18,8 +17,6 @@ import type {
 import {
   getObservabilityService,
   createObservabilityService,
-  resetObservabilityService,
-  observability,
 } from '../services';
 
 // ============================================
@@ -385,7 +382,7 @@ export function useWebVitals() {
     let clsValue = 0;
     const clsObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        const layoutShift = entry as any;
+        const layoutShift = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
         if (!layoutShift.hadRecentInput) {
           clsValue += layoutShift.value;
           metrics.gauge('webvitals.cls', clsValue, { type: 'cls' });

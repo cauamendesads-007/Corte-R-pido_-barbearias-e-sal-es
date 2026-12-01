@@ -64,7 +64,7 @@ export const EtapaEndereco = ({
               label="CEP *"
               value={dados.cep || ''}
               onChange={handleCEPChange}
-              onBlur={(e) => aoBlur('cep')}
+              onBlur={(_e) => aoBlur('cep')}
               erro={touched.cep ? erros.cep : undefined}
               placeholder="00000-000"
               inputMode="numeric"
@@ -78,8 +78,8 @@ export const EtapaEndereco = ({
             <Input
               label="Logradouro *"
               value={dados.logradouro || ''}
-              onChange={(e) => aoAlterar('logradouro', e.target.value.trim())}
-              onBlur={(e) => aoBlur('logradouro')}
+              onChange={(_e) => aoAlterar('logradouro', _e.target.value.trim())}
+              onBlur={(_e) => aoBlur('logradouro')}
               erro={touched.logradouro ? erros.logradouro : undefined}
               placeholder="Rua, Avenida, etc."
               inputMode="text"
@@ -92,8 +92,8 @@ export const EtapaEndereco = ({
             <Input
               label="Número *"
               value={dados.numero || ''}
-              onChange={(e) => aoAlterar('numero', e.target.value.trim())}
-              onBlur={(e) => aoBlur('numero')}
+              onChange={(_e) => aoAlterar('numero', _e.target.value.trim())}
+              onBlur={(_e) => aoBlur('numero')}
               erro={touched.numero ? erros.numero : undefined}
               placeholder="123"
               inputMode="text"
@@ -106,8 +106,8 @@ export const EtapaEndereco = ({
             <Input
               label="Complemento"
               value={dados.complemento || ''}
-              onChange={(e) => aoAlterar('complemento', e.target.value.trim())}
-              onBlur={(e) => aoBlur('complemento')}
+              onChange={(_e) => aoAlterar('complemento', _e.target.value.trim())}
+              onBlur={(_e) => aoBlur('complemento')}
               erro={touched.complemento ? erros.complemento : undefined}
               placeholder="Apto, Bloco, etc."
               inputMode="text"
@@ -119,8 +119,8 @@ export const EtapaEndereco = ({
             <Input
               label="Bairro *"
               value={dados.bairro || ''}
-              onChange={(e) => aoAlterar('bairro', e.target.value.trim())}
-              onBlur={(e) => aoBlur('bairro')}
+              onChange={(_e) => aoAlterar('bairro', _e.target.value.trim())}
+              onBlur={(_e) => aoBlur('bairro')}
               erro={touched.bairro ? erros.bairro : undefined}
               placeholder="Centro"
               inputMode="text"
@@ -133,8 +133,8 @@ export const EtapaEndereco = ({
             <Input
               label="Cidade *"
               value={dados.cidade || ''}
-              onChange={(e) => aoAlterar('cidade', e.target.value.trim())}
-              onBlur={(e) => aoBlur('cidade')}
+              onChange={(_e) => aoAlterar('cidade', _e.target.value.trim())}
+              onBlur={(_e) => aoBlur('cidade')}
               erro={touched.cidade ? erros.cidade : undefined}
               placeholder="São Paulo"
               inputMode="text"
@@ -147,8 +147,8 @@ export const EtapaEndereco = ({
             <Select
               label="Estado *"
               value={dados.estado || ''}
-              onChange={(e) => aoAlterar('estado', e.target.value.toUpperCase())}
-              onBlur={(e) => aoBlur('estado')}
+              onChange={(_e) => aoAlterar('estado', _e.target.value.toUpperCase())}
+              onBlur={(_e) => aoBlur('estado')}
               erro={touched.estado ? erros.estado : undefined}
               opcoes={ESTADOS_BR.map((uf) => ({ valor: uf, rotulo: uf }))}
               placeholder="SP"

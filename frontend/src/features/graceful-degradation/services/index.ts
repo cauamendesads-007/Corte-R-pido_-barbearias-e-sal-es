@@ -272,7 +272,6 @@ class GracefulDegradationService implements IDegradationService {
     if (idx === -1) return null;
 
     const recursoAtual = this.config.recursos[idx];
-    // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
     const { id: _id, degradadoEm: _degradadoEm, restauradoEm: _restauradoEm, ...dadosPermitidos } = dados;
     const recursoAtualizado = { ...recursoAtual, ...dadosPermitidos };
 

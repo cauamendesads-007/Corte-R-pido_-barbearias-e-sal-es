@@ -4,6 +4,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import type {
+  ConfiguracaoAparencia,
+  ConfiguracaoPrivacidade,
+  ConfiguracaoConta,
+  ConfiguracaoSeguranca,
+  ConfiguracaoNotificacoes,
+} from '../types';
 import {
   validarConfiguracoesConta,
   validarConfiguracoesAparencia,
@@ -93,7 +100,7 @@ describe('configuracoes rules - boundary tests', () => {
     });
 
     it('deve falhar com gênero inválido', () => {
-      const resultado = validarConfiguracoesConta({ ...contaValida, genero: 'invalido' as any });
+      const resultado = validarConfiguracoesConta({ ...contaValida, genero: 'invalido' as ConfiguracaoConta['genero'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Gênero');
     });
@@ -127,13 +134,13 @@ describe('configuracoes rules - boundary tests', () => {
     });
 
     it('deve falhar com tema inválido', () => {
-      const resultado = validarConfiguracoesAparencia({ tema: 'invalido' as any });
+      const resultado = validarConfiguracoesAparencia({ tema: 'invalido' as ConfiguracaoAparencia['tema'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Tema');
     });
 
     it('deve falhar com fonteTamanho inválido', () => {
-      const resultado = validarConfiguracoesAparencia({ fonteTamanho: 'invalido' as any });
+      const resultado = validarConfiguracoesAparencia({ fonteTamanho: 'invalido' as ConfiguracaoAparencia['fonteTamanho'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Tamanho da fonte');
     });
@@ -145,13 +152,13 @@ describe('configuracoes rules - boundary tests', () => {
     });
 
     it('deve falhar com formatoHora inválido', () => {
-      const resultado = validarConfiguracoesAparencia({ formatoHora: 'invalido' as any });
+      const resultado = validarConfiguracoesAparencia({ formatoHora: 'invalido' as ConfiguracaoAparencia['formatoHora'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Formato de hora');
     });
 
     it('deve falhar com primeiraDiaSemana inválido (fora do range 0-6)', () => {
-      const resultado = validarConfiguracoesAparencia({ primeiraDiaSemana: 7 as any });
+      const resultado = validarConfiguracoesAparencia({ primeiraDiaSemana: 7 as ConfiguracaoAparencia['primeiraDiaSemana'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Primeiro dia da semana');
     });
@@ -235,19 +242,19 @@ describe('configuracoes rules - boundary tests', () => {
     });
 
     it('deve falhar com visibilidadePerfil inválido', () => {
-      const resultado = validarConfiguracoesPrivacidade({ visibilidadePerfil: 'invalido' as any });
+      const resultado = validarConfiguracoesPrivacidade({ visibilidadePerfil: 'invalido' as ConfiguracaoPrivacidade['visibilidadePerfil'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Visibilidade');
     });
 
     it('deve falhar com quemPodeMensagens inválido', () => {
-      const resultado = validarConfiguracoesPrivacidade({ quemPodeMensagens: 'invalido' as any });
+      const resultado = validarConfiguracoesPrivacidade({ quemPodeMensagens: 'invalido' as ConfiguracaoPrivacidade['permitirMensagens'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Mensagens');
     });
 
     it('deve falhar com quemPodeVerAvaliacoes inválido', () => {
-      const resultado = validarConfiguracoesPrivacidade({ quemPodeVerAvaliacoes: 'invalido' as any });
+      const resultado = validarConfiguracoesPrivacidade({ quemPodeVerAvaliacoes: 'invalido' as ConfiguracaoPrivacidade['mostrarAvaliacoes'] });
       expect(resultado.sucesso).toBe(false);
       expect(resultado.erro).toContain('Avaliações');
     });
@@ -369,7 +376,7 @@ describe('configuracoes rules - boundary tests', () => {
   describe('sanitizarConfiguracoesConta', () => {
     it('deve remover campos undefined/null', () => {
       const entrada = { nome: 'João', email: undefined, telefone: null, cpf: '123' };
-      const resultado = sanitizarConfiguracoesConta(entrada as any);
+      const resultado = sanitizarConfiguracoesConta(entrada as Partial<ConfiguracaoConta>);
       expect(resultado.nome).toBe('João');
       expect(resultado.email).toBeUndefined();
       expect(resultado.telefone).toBeUndefined();
@@ -385,7 +392,7 @@ describe('configuracoes rules - boundary tests', () => {
 
   describe('sanitizarConfiguracoesAparencia', () => {
     it('deve remover campos undefined', () => {
-      const resultado = sanitizarConfiguracoesAparencia({ tema: 'escuro', fonteTamanho: undefined } as any);
+      const resultado = sanitizarConfiguracoesAparencia({ tema: 'escuro', fonteTamanho: undefined } as Partial<ConfiguracaoAparencia>);
       expect(resultado.tema).toBe('escuro');
       expect(resultado.fonteTamanho).toBeUndefined();
     });
@@ -393,7 +400,7 @@ describe('configuracoes rules - boundary tests', () => {
 
   describe('sanitizarConfiguracoesNotificacoes', () => {
     it('deve remover campos undefined', () => {
-      const resultado = sanitizarConfiguracoesNotificacoes({ pushAtivo: true, pushAgendamentos: undefined } as any);
+      const resultado = sanitizarConfiguracoesNotificacoes({ pushAtivo: true, pushAgendamentos: undefined } as Partial<ConfiguracaoNotificacoes>);
       expect(resultado.pushAtivo).toBe(true);
       expect(resultado.pushAgendamentos).toBeUndefined();
     });
@@ -401,7 +408,7 @@ describe('configuracoes rules - boundary tests', () => {
 
   describe('sanitizarConfiguracoesPrivacidade', () => {
     it('deve remover campos undefined', () => {
-      const resultado = sanitizarConfiguracoesPrivacidade({ visibilidadePerfil: 'publico', mostrarNome: undefined } as any);
+      const resultado = sanitizarConfiguracoesPrivacidade({ visibilidadePerfil: 'publico', mostrarNome: undefined } as Partial<ConfiguracaoPrivacidade>);
       expect(resultado.visibilidadePerfil).toBe('publico');
       expect(resultado.mostrarNome).toBeUndefined();
     });
@@ -409,7 +416,7 @@ describe('configuracoes rules - boundary tests', () => {
 
   describe('sanitizarConfiguracoesSeguranca', () => {
     it('deve remover campos undefined', () => {
-      const resultado = sanitizarConfiguracoesSeguranca({ duasFatoresAtivo: true, metodo2FA: undefined } as any);
+      const resultado = sanitizarConfiguracoesSeguranca({ duasFatoresAtivo: true, metodo2FA: undefined } as Partial<ConfiguracaoSeguranca>);
       expect(resultado.duasFatoresAtivo).toBe(true);
       expect(resultado.metodo2FA).toBeUndefined();
     });
@@ -424,7 +431,7 @@ describe('configuracoes rules - boundary tests', () => {
     });
 
     it('deve retornar valor para tema desconhecido', () => {
-      expect(obterLabelTema('desconhecido' as any)).toBe('desconhecido');
+      expect(obterLabelTema('desconhecido' as ConfiguracaoAparencia['tema'])).toBe('desconhecido');
     });
   });
 

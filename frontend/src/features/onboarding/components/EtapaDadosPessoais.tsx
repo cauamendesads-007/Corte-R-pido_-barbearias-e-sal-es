@@ -69,8 +69,8 @@ export const EtapaDadosPessoais = ({
             <Input
               label="Nome completo *"
               value={dados.nome || ''}
-              onChange={(e) => aoAlterar('nome', e.target.value.trim())}
-              onBlur={(e) => aoBlur('nome')}
+              onChange={(_e) => aoAlterar('nome', _e.target.value.trim())}
+              onBlur={(_e) => aoBlur('nome')}
               erro={touched.nome ? erros.nome : undefined}
               placeholder="João da Silva"
               inputMode="text"
@@ -83,8 +83,8 @@ export const EtapaDadosPessoais = ({
             <Input
               label="E-mail *"
               value={dados.email || ''}
-              onChange={(e) => aoAlterar('email', e.target.value.trim().toLowerCase())}
-              onBlur={(e) => aoBlur('email')}
+              onChange={(_e) => aoAlterar('email', _e.target.value.trim().toLowerCase())}
+              onBlur={(_e) => aoBlur('email')}
               erro={touched.email ? erros.email : undefined}
               placeholder="joao@email.com"
               type="email"
@@ -99,7 +99,7 @@ export const EtapaDadosPessoais = ({
               label="Telefone *"
               value={dados.telefone || ''}
               onChange={handleTelefoneChange}
-              onBlur={(e) => aoBlur('telefone')}
+              onBlur={(_e) => aoBlur('telefone')}
               erro={touched.telefone ? erros.telefone : undefined}
               placeholder="(11) 99999-9999"
               inputMode="tel"
@@ -114,7 +114,7 @@ export const EtapaDadosPessoais = ({
               label="CPF"
               value={dados.cpf || ''}
               onChange={handleCPFChange}
-              onBlur={(e) => aoBlur('cpf')}
+              onBlur={(_e) => aoBlur('cpf')}
               erro={touched.cpf ? erros.cpf : undefined}
               placeholder="000.000.000-00"
               inputMode="numeric"
@@ -128,8 +128,8 @@ export const EtapaDadosPessoais = ({
               label="Data de nascimento"
               type="date"
               value={dados.dataNascimento || ''}
-              onChange={(e) => aoAlterar('dataNascimento', e.target.value)}
-              onBlur={(e) => aoBlur('dataNascimento')}
+              onChange={(_e) => aoAlterar('dataNascimento', _e.target.value)}
+              onBlur={(_e) => aoBlur('dataNascimento')}
               erro={touched.dataNascimento ? erros.dataNascimento : undefined}
               max={new Date().toISOString().split('T')[0]}
               desabilitado={carregando}
@@ -139,8 +139,8 @@ export const EtapaDadosPessoais = ({
             <Input
               label="Gênero"
               value={dados.genero || ''}
-              onChange={(e) => aoAlterar('genero', e.target.value as any)}
-              onBlur={(e) => aoBlur('genero')}
+              onChange={(_e) => aoAlterar('genero', _e.target.value)}
+              onBlur={(_e) => aoBlur('genero')}
               erro={touched.genero ? erros.genero : undefined}
               placeholder="Selecione"
               // Using select via Input with select prop would be better
@@ -154,7 +154,7 @@ export const EtapaDadosPessoais = ({
               type="password"
               value={dados.senha || ''}
               onChange={handleSenhaChange}
-              onBlur={(e) => aoBlur('senha')}
+              onBlur={(_e) => aoBlur('senha')}
               erro={touched.senha ? erros.senha : undefined}
               placeholder="Mínimo 8 caracteres"
               autoComplete="new-password"
@@ -168,7 +168,7 @@ export const EtapaDadosPessoais = ({
               type="password"
               value={dados.confirmarSenha || ''}
               onChange={handleConfirmarSenhaChange}
-              onBlur={(e) => aoBlur('confirmarSenha')}
+              onBlur={(_e) => aoBlur('confirmarSenha')}
               erro={touched.confirmarSenha ? erros.confirmarSenha : undefined}
               placeholder="Repita a senha"
               autoComplete="new-password"

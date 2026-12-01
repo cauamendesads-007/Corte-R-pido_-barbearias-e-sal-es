@@ -325,7 +325,7 @@ export function deserializarFlagsDoCache(data: string): { flags: FeatureFlag[]; 
     if (idade > CONFIG_PADRAO.cacheTtlMs) return null;
 
     return {
-      flags: parsed.flags.map((f: any) => ({
+      flags: parsed.flags.map((f: FeatureFlag) => ({
         ...f,
         descricao: f.descricao,
         tags: f.tags,

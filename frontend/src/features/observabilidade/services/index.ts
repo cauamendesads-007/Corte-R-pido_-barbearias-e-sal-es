@@ -19,14 +19,10 @@ import type {
 
 import {
   DEFAULT_CONFIG,
-  gerarId,
   gerarTraceId,
   gerarSpanId,
   sanitizarContexto,
-  gerarFingerprintErro,
-  LOG_LEVELS,
   deveLogar,
-  amostrarTrace,
   deveIgnorarErro,
   criarSessao,
   atualizarAtividadeSessao,
@@ -43,7 +39,6 @@ import {
   criarLogEntry,
   criarMetricEntry,
   criarErrorEntry,
-  filtrarLogs,
   agregarMetricas,
 } from '../rules';
 
